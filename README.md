@@ -1,6 +1,6 @@
 # Trilhos do Horizonte
 
-Jogo de trem em 3D, em primeira pessoa, que roda no navegador. A ambientação é o País de Gales do fim dos anos 40: as locomotivas a vapor de bitola estreita rodam numa ilha com serra, rios, vilas, pedreiras de ardósia e uma malha de linhas com estações e entroncamentos. O mapa da ilha (tecla M) mostra onde o trem está e marca um destino; o progresso é salvo no navegador ("Continuar viagem").
+Jogo de trem em 3D, em primeira pessoa, que roda no navegador. A ambientação é o País de Gales do fim dos anos 40: as locomotivas a vapor de bitola estreita rodam numa ilha com serra, rios, vilas, pedreiras de ardósia e uma malha de linhas com estações e entroncamentos. Um minimapa redondo no canto acompanha o trem, e o mapa da ilha (tecla M ou clique no minimapa) mostra onde ele está e marca um destino; o progresso é salvo no navegador ("Continuar viagem").
 
 A diesel e o trem-bala ainda rodam na linha sem fim antiga.
 

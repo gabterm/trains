@@ -128,6 +128,13 @@ button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 #toast.show{opacity:1}
 #toast small{display:block;font-family:var(--body);font-weight:600;font-size:14px;color:var(--signal);letter-spacing:.02em}
 
+.minimap{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + clamp(86px,24vw,116px) + 26px);width:176px;height:176px;border-radius:50%;
+  pointer-events:auto;cursor:pointer;border:3px solid rgba(20,22,26,.85);box-shadow:0 0 0 1.5px rgba(255,255,255,.22),0 8px 22px rgba(0,0,0,.45);overflow:hidden;background:#16303d}
+.minimap canvas{width:100%;height:100%;display:block}
+.minimap .mmN{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#1b1d22;color:#f4efe2;font:800 11px/20px var(--body);text-align:center;pointer-events:none}
+.minimap .mmD{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:1px 7px;border-radius:8px;background:rgba(20,22,26,.8);color:#f4efe2;font:700 11px var(--body);white-space:nowrap;pointer-events:none}
+#ui.clean .minimap{opacity:.85}
+@media (max-width:760px){.minimap{width:124px;height:124px}}
 #mapOv{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(8,12,16,.62);opacity:0;transition:opacity .22s ease}
 #mapOv.show{opacity:1}
 .mapbox{position:relative;width:min(96vw,1500px);height:min(92vh,1060px);border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);transform:scale(.965);transition:transform .22s ease;background:#16303d}
@@ -272,6 +279,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
       <button class="ibtn" id="muteBtn" title="Som" aria-label="Desligar som"><svg class="ic" aria-hidden="true"><use id="muteUse" href="#i-sound"/></svg></button>
     </div>
   </div>
+  <button class="minimap" id="miniWrap" hidden aria-label="Minimapa: abrir o mapa da ilha (M)" title="Abrir o mapa (M)"><canvas id="miniCv"></canvas><span class="mmN" id="mmN">N</span><span class="mmD" id="mmD" hidden></span></button>
   <div class="bottom">
     <button class="pedal" id="brake" aria-label="Frear (segure)">Frear<span>segure</span></button>
     <div class="mid">
@@ -3166,6 +3174,41 @@ function openMapInfo(id){const I=MAP.I,n=I.nodes[id],box=$('mapInfo');MAP.sel=id
   $('mapClose').addEventListener('click',()=>toggleMap(false));$('mapIn').addEventListener('click',()=>zoomMap(1.4));$('mapOut').addEventListener('click',()=>zoomMap(1/1.4));$('mapFit').addEventListener('click',()=>{fitMap();drawMap();});
   $('mapBtn').addEventListener('click',()=>toggleMap());$('mapOv').addEventListener('click',e=>{if(e.target.id==='mapOv')toggleMap(false);});
   window.addEventListener('resize',()=>{if(MAP.open){fitMap();drawMap();}});}
+// ---------- minimapa (canto inferior esquerdo): a frente do trem para cima, zoom com a velocidade ----------
+const MM={n:0};
+function drawMinimap(){
+  const wrap=$('miniWrap');if(!ISL||S.mode!=='play'){if(!wrap.hidden)wrap.hidden=true;return;}if(wrap.hidden)wrap.hidden=false;
+  if((MM.n=(MM.n+1)%3))return;mapIsland();
+  const cv=$('miniCv'),dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth;if(!W)return;if(cv.width!==Math.round(W*dpr)){cv.width=cv.height=Math.round(W*dpr);}
+  const g=cv.getContext('2d'),R=W/2,p=poseAt(S.s),hd=p.h+(S.dir<0?Math.PI:0),a=-(hd+Math.PI/2),radM=260+S.v*18,sc=R/radM;
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#16303d';g.fillRect(0,0,W,W);
+  const T=(x,z)=>{const dx=x-p.x,dz=z-p.z;return[R+(dx*Math.cos(a)-dz*Math.sin(a))*sc,R+(dx*Math.sin(a)+dz*Math.cos(a))*sc];};
+  g.save();g.translate(R,R);g.rotate(a);g.scale(sc,sc);g.translate(-p.x,-p.z);g.imageSmoothingEnabled=true;g.drawImage(MAP.base,-IS_W/2,-IS_H/2,IS_W,IS_H);
+  // linhas por perto (contorno escuro e cor da linha), trajeto do destino por cima
+  g.lineCap='round';g.lineJoin='round';const near=(q)=>Math.abs(q.x-p.x)<radM*1.5&&Math.abs(q.z-p.z)<radM*1.5;
+  const strokeEdge=(e,col,wpx)=>{g.beginPath();let on=false;for(let i=0;i<e.pts.length;i+=3){const q=e.pts[i];if(!near(q)){on=false;continue;}on?g.lineTo(q.x,q.z):g.moveTo(q.x,q.z);on=true;}g.strokeStyle=col;g.lineWidth=wpx/sc;g.stroke();};
+  for(const e of ISL.edges){strokeEdge(e,'rgba(20,22,26,.9)',7);strokeEdge(e,ISL.lines[e.line].color,4);}
+  if(ISL.depot){strokeEdge(ISL.depot.edge,'rgba(20,22,26,.9)',5);strokeEdge(ISL.depot.edge,'#b8b2a4',2.5);}
+  if(MAP.route)for(const id of MAP.route.edges)strokeEdge(ISL.edges[id],'#ff4fd8',3.2);
+  // trechos retos das estações
+  for(const n of ISL.nodes){if(!n.ports[0].edges.length&&!n.ports[1].edges.length)continue;if(!near(n))continue;g.beginPath();g.moveTo(n.ports[0].x,n.ports[0].z);g.lineTo(n.ports[1].x,n.ports[1].z);g.strokeStyle='rgba(20,22,26,.9)';g.lineWidth=7/sc;g.stroke();g.strokeStyle='#f4efe2';g.lineWidth=3.5/sc;g.stroke();}
+  g.restore();
+  // entroncamentos (ponta com dois ramais), paradas, estações com nome e destino; textos sempre na horizontal
+  for(const n of ISL.nodes)for(const pt of n.ports)if(pt.edges.length>1&&near(pt)){const [x,y]=T(pt.x,pt.z);g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillStyle='#ffb21e';g.strokeStyle='#1b1d22';g.lineWidth=1.5;g.fillRect(-3.5,-3.5,7,7);g.strokeRect(-3.5,-3.5,7,7);g.restore();}
+  for(const h of ISL.halts){const q=ISL.edges[h.edge].pts[Math.round(h.s/STEP)];if(!near(q))continue;const [x,y]=T(q.x,q.z);g.fillStyle='#f4efe2';g.strokeStyle='#1b1d22';g.lineWidth=1.5;g.beginPath();g.arc(x,y,3,0,7);g.fill();g.stroke();}
+  g.font='700 11px Barlow, system-ui, sans-serif';g.textBaseline='middle';
+  for(const n of ISL.nodes){if(!near(n))continue;const [x,y]=T(n.x,n.z),k=n.town.kind,live=n.ports[0].edges.length||n.ports[1].edges.length;
+    g.fillStyle=!live?'#9a958a':k==='cidade'?'#ffb21e':k==='pedreira'?'#9aa3ad':'#f4efe2';g.strokeStyle='#1b1d22';g.lineWidth=2;g.beginPath();g.arc(x,y,live?5:3,0,7);g.fill();g.stroke();
+    g.lineWidth=3;g.strokeStyle='rgba(15,17,20,.85)';g.textAlign='left';g.strokeText(n.town.name,x+8,y);g.fillStyle='#f4efe2';g.fillText(n.town.name,x+8,y);}
+  if(MAP.dest!=null){const n=ISL.nodes[MAP.dest];let [x,y]=T(n.x,n.z);const dx=x-R,dy=y-R,d=Math.hypot(dx,dy),lim=R-12;if(d>lim){x=R+dx/d*lim;y=R+dy/d*lim;}
+    g.fillStyle='#e2322a';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y-9,6.5,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(x-4,y-5);g.lineTo(x,y+1);g.lineTo(x+4,y-5);g.fill();}
+  // o trem no centro, apontando para cima
+  g.save();g.translate(R,R);g.fillStyle='rgba(255,178,30,.22)';g.beginPath();g.arc(0,0,14,0,7);g.fill();g.fillStyle='#ffb21e';g.strokeStyle='#1b1d22';g.lineWidth=2.2;g.beginPath();g.moveTo(0,-11);g.lineTo(7.5,8);g.lineTo(0,4);g.lineTo(-7.5,8);g.closePath();g.fill();g.stroke();g.restore();
+  // norte gira na borda
+  {const nx=R+Math.sin(-a)*0,ang=a-Math.PI/2,el=$('mmN');void nx;el.style.transform=`translate(${Math.cos(ang)*(R-12)}px,${Math.sin(ang)*(R-12)}px)`;}
+  const dd=$('mmD');if(MAP.dest!=null&&MAP.route){const km=(MAP.route.len/1000).toFixed(1).replace('.',',');const t=`${ISL.nodes[MAP.dest].town.name} · ${km} km`;if(dd.textContent!==t)dd.textContent=t;dd.hidden=false;}else dd.hidden=true;
+}
+$('miniWrap').addEventListener('click',()=>toggleMap(true));
 function toggleDir(){
   if(S.mode!=='play')return;
   if(S.v>.3){toast('Pare o trem antes de inverter o reversor',`${Math.round(S.v*3.6)} km/h`);return;}
@@ -3598,6 +3641,7 @@ function startGame(){
   audioInit();try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){console.warn(e);}
   S.mode='play';resetWorld();setCam('cab');setText($('revName'),'Frente');$('dirTag').hidden=true;
   $('menu').hidden=true;$('pause').hidden=true;$('ui').hidden=false;
+  if(ISL){mapIsland();if(MAP.dest!=null)MAP.route=mapRoute(MAP.dest);}
   toast(`${TR().name} na linha`,'Segure Acelerar para partir · arraste para olhar');
 }
 function saveBest(){const k=bestKey(S.trainKey),prev=parseInt(store.get(k)||'0',10);if(S.score>prev&&S.score>0)store.set(k,String(S.score));}
@@ -3627,6 +3671,8 @@ function frame(now){
   placeCamera();environment(S.mode==='paused'?0:dt);
   renderer.render(scene,camera);
   if(S.mode==='play')hud();
+  drawMinimap();
+  if(MAP.dest!=null&&ISL&&!MAP.open&&(MAP.tick2=(MAP.tick2||0)+1)%30===0){mapIsland();if(MAP.lastStart!==mapStart().id){MAP.route=mapRoute(MAP.dest);MAP.lastStart=mapStart().id;}}
   if(MAP.open&&(MAP.tick=(MAP.tick||0)+1)%10===0){if(MAP.dest!=null&&MAP.lastStart!==mapStart().id)MAP.route=mapRoute(MAP.dest);drawMap();}
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show');}
   audioTick();
