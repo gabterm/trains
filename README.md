@@ -23,10 +23,13 @@ Depois acesse `http://localhost:8000`.
 | Roda do mouse / pinça | Aproxima ou afasta |
 | C | Troca a câmera: cabine, externa, beira da linha |
 | V | Esconde o painel |
+| R | Inverte o reversor (só com o trem parado): frente ou ré |
 | H | Apito |
 | P | Pausa |
 
 Pare na marca da estação para embarcar passageiros e ganhar pontos. Respeite o limite de velocidade nas pontes.
+
+As locomotivas a vapor gastam água e carvão. Pare com a mangueira da torre d'água sobre o tanque, ou encostado na plataforma de carvão, e espere encher. Se a água ou o carvão acabar, a viagem termina. A linha **Agora** do painel avisa qual é a próxima parada que importa, quando frear e se a água ou o carvão chegam até lá. Se passar do ponto, pare, tecle R e recue.
 
 ## Locomotivas
 

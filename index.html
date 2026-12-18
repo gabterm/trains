@@ -48,6 +48,15 @@ button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 .row .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex:none}
 .row .v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .row .d{font-variant-numeric:tabular-nums;font-weight:700;flex:none}
+.row .meter{display:inline-block;width:64px;height:7px;border-radius:4px;background:rgba(255,255,255,.14);vertical-align:middle;margin-right:6px;overflow:hidden}
+.row .meter b{display:block;height:100%;width:100%;background:#3d9be9;box-shadow:0 0 6px rgba(61,155,233,.6);transition:width .3s}
+#cBar{background:#c98a3c;box-shadow:0 0 6px rgba(201,138,60,.5)}
+.row .meter b.warn,.row .meter b.stop{animation:lowPulse 1s ease-in-out infinite}
+@keyframes lowPulse{50%{opacity:.35}}
+.row.adv{font-size:15px;padding-bottom:4px;margin-bottom:1px;border-bottom:1px solid var(--line)}
+.row.adv .v{white-space:normal;line-height:1.2}
+.row.adv.stop .v{color:#ff9a8c}.row.adv.warn .v{color:#ffd27a}
+#dirTag{margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--stop);color:#fff;font-size:11px;letter-spacing:.08em}
 .lamp{width:9px;height:9px;border-radius:50%;flex:none;background:var(--muted);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 .lamp.ok{background:var(--go);box-shadow:0 0 8px var(--go)}
 .lamp.warn{background:var(--signal);box-shadow:0 0 8px var(--signal)}
@@ -145,7 +154,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
 .ghost{border:2px solid var(--line);border-radius:12px;padding:12px 18px;background:rgba(11,19,35,.7);font-weight:700;font-size:15px}
 .keys{font-size:12px;color:var(--muted);line-height:1.5}
 .err{padding:12px;border-radius:10px;background:rgba(120,30,30,.8);font-size:14px}
-@media (prefers-reduced-motion: reduce){ #toast{transition:none} .pedal{transition:none} }
+@media (prefers-reduced-motion: reduce){ #toast{transition:none} .pedal{transition:none} .row .meter b{animation:none} }
 </style>
 
 <canvas id="cv" aria-label="Trem atravessando a paisagem"></canvas>
@@ -153,13 +162,16 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
 <div id="ui" hidden>
   <div class="top">
     <div class="panel gauge">
-      <div class="num"><span id="spd">0</span><small>km/h</small></div>
+      <div class="num"><span id="spd">0</span><small>km/h</small><small id="dirTag" hidden>RÉ</small></div>
       <div class="bar"><i id="spdBar"></i><b id="limTick"></b></div>
       <div class="brk" id="brkDist">Frenagem: 0 m</div>
     </div>
     <div class="panel board">
+      <div class="row adv" id="rowAdv"><span class="lamp" id="lampAdv"></span><span class="k">Agora</span><span class="v" id="advTxt">—</span><span class="d" id="advD"></span></div>
       <div class="row"><span class="lamp" id="lampSt"></span><span class="k">Estação</span><span class="v" id="stName">—</span><span class="d" id="stDist"></span></div>
       <div class="row"><span class="lamp warn"></span><span class="k">Bifurcação</span><span class="v" id="jnName">—</span><span class="d" id="jnDist"></span></div>
+      <div class="row" id="rowW"><span class="lamp" id="lampW"></span><span class="k">Água</span><span class="v"><i class="meter"><b id="wBar"></b></i><span id="wPct"></span></span><span class="d" id="wDist"></span></div>
+      <div class="row" id="rowC"><span class="lamp" id="lampC"></span><span class="k">Carvão</span><span class="v"><i class="meter"><b id="cBar"></b></i><span id="cPct"></span></span><span class="d" id="cDist"></span></div>
       <div class="row" id="rowLim" hidden><span class="lamp" id="lampLim"></span><span class="k">Ponte</span><span class="v" id="limTxt"></span><span class="d" id="limDist"></span></div>
     </div>
     <div class="panel score">
@@ -170,6 +182,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     <div class="tools">
       <button class="ibtn" id="camBtn"><span class="lbl">Câmera</span><span id="camName">Cabine</span></button>
       <button class="ibtn" id="cleanBtn">Esconder painel</button>
+      <button class="ibtn" id="revBtn" aria-label="Inverter o reversor (R)"><span class="lbl">Reversor</span><span id="revName">Frente</span></button>
       <button class="ibtn" id="pauseBtn" aria-label="Pausar">II</button>
       <button class="ibtn" id="muteBtn" aria-label="Desligar som">♪</button>
     </div>
@@ -203,7 +216,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     <div class="cards" id="cards" role="group" aria-label="Escolha a locomotiva"></div>
     <section class="notice" aria-label="Instruções">
       <h2>Aviso aos maquinistas</h2>
-      <p><b>Condução:</b> ↑ abre o regulador, ↓ freia, ← e → escolhem o ramal na bifurcação. Pare na marca para embarcar passageiros.</p>
+      <p><b>Condução:</b> ↑ abre o regulador, ↓ freia, ← e → escolhem o ramal na bifurcação. Pare na marca para embarcar passageiros. Pare sob a bica da torre d'água e junto à plataforma de carvão para abastecer. Com o trem parado, R inverte o reversor para andar de ré.</p>
       <p><b>Câmera:</b> arraste para olhar em volta, roda do mouse aproxima, C troca entre cabine, externa e beira da linha, V esconde o painel.</p>
       <span class="sig">Por ordem da Gerência · H apita · P pausa</span>
     </section>
@@ -218,8 +231,8 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
 
 <div class="overlay" id="pause" hidden>
   <div class="wrap" style="min-height:100%;justify-content:center">
-    <span class="eyebrow">Trem parado no sinal</span>
-    <h1>Pausa</h1>
+    <span class="eyebrow" id="pauseEye">Trem parado no sinal</span>
+    <h1 id="pauseTitle">Pausa</h1>
     <p class="lead" id="pauseInfo"></p>
     <div class="actions">
       <button class="go" id="resumeBtn">Continuar</button>
@@ -289,14 +302,14 @@ function applyTheme(){DEPOTZ=null;WALES=!!(TRAINS[S.trainKey]&&TRAINS[S.trainKey
 
 // ---------- trens ----------
 // bitola estreita galesa: lenta, curvas fechadas, cabine própria (o modelo é a vista de dentro)
-const NGT={wales:true,gap:.56,vmax:11,acc:.5,brk:.9,turnR:150,turnLen:150,kmax:1/170,gauge:.686,steam:true,ownCab:true,stat:{v:.13,a:.3,b:.35}};
+const NGT={fuel:{w:1,c:1},wales:true,gap:.56,vmax:11,acc:.5,brk:.9,turnR:150,turnLen:150,kmax:1/170,gauge:.686,steam:true,ownCab:true,stat:{v:.13,a:.3,b:.35}};
 const TRAINS={
   talyllyn:{...NGT,name:'Talyllyn',type:'0-4-2ST · Fletcher Jennings, 1864 · Ferrovia Talyllyn (bitola de 686 mm)',consist:['ng_talyllyn'],cabZ:1.82,eye:[.45,2.34,0],preview:[{k:'steam',L:9,c:'#2b4a33'},{k:'coach',L:10,c:'#6a2b20'}]},
-  dolgoch:{...NGT,name:'Dolgoch',type:'0-4-0WT · Fletcher Jennings, 1866 · tanque de poço, entre-eixos longo',consist:['ng_dolgoch'],cabZ:2.20,eye:[.45,2.37,0],preview:[{k:'steam',L:9,c:'#2f5236'},{k:'coach',L:10,c:'#6a2b20'}]},
+  dolgoch:{...NGT,fuel:{w:1.15,c:1},name:'Dolgoch',type:'0-4-0WT · Fletcher Jennings, 1866 · tanque de poço, entre-eixos longo',consist:['ng_dolgoch'],cabZ:2.20,eye:[.45,2.37,0],preview:[{k:'steam',L:9,c:'#2f5236'},{k:'coach',L:10,c:'#6a2b20'}]},
   haydn:{...NGT,name:'Sir Haydn',type:'0-4-2ST · Hughes, 1878 · ex-Ferrovia Corris nº 3',consist:['ng_haydn'],cabZ:1.78,eye:[.45,2.32,0],preview:[{k:'steam',L:9,c:'#7a1f1c'},{k:'coach',L:10,c:'#6a2b20'}]},
   edward:{...NGT,name:'Edward Thomas',type:'0-4-2ST · Kerr Stuart, 1921 · ex-Ferrovia Corris nº 4',consist:['ng_edward'],cabZ:1.78,eye:[.45,2.37,0],preview:[{k:'steam',L:9,c:'#355e3c'},{k:'coach',L:10,c:'#6a2b20'}]},
-  douglas:{...NGT,name:'Douglas',type:'0-4-0WT · Andrew Barclay, 1918 · tanque de poço',consist:['ng_douglas'],cabZ:1.98,eye:[.45,2.27,0],preview:[{k:'steam',L:8,c:'#18181a'},{k:'coach',L:10,c:'#6a2b20'}]},
-  prince:{...NGT,gauge:.597,name:'Prince',type:'0-4-0STT · George England, 1863 · Ferrovia Festiniog (597 mm), com tênder',consist:['ng_prince','ngtender'],cabZ:1.78,eye:[.45,2.25,0],preview:[{k:'steam',L:8,c:'#5e1a22'},{k:'coach',L:10,c:'#6a2b20'}]},
+  douglas:{...NGT,fuel:{w:1.15,c:1.05},name:'Douglas',type:'0-4-0WT · Andrew Barclay, 1918 · tanque de poço',consist:['ng_douglas'],cabZ:1.98,eye:[.45,2.27,0],preview:[{k:'steam',L:8,c:'#18181a'},{k:'coach',L:10,c:'#6a2b20'}]},
+  prince:{...NGT,fuel:{w:1.3,c:.6},gauge:.597,name:'Prince',type:'0-4-0STT · George England, 1863 · Ferrovia Festiniog (597 mm), com tênder',consist:['ng_prince','ngtender'],cabZ:1.78,eye:[.45,2.25,0],preview:[{k:'steam',L:8,c:'#5e1a22'},{k:'coach',L:10,c:'#6a2b20'}]},
   diesel:{name:'Jaguatirica',type:'Diesel de carga com vagão fechado, tanque, contêiner e graneleiro',vmax:36,acc:1.15,brk:1.7,turnR:280,turnLen:210,kmax:1/520,
     consist:['diesel'],cabZ:-5.9,eye:[.6,3.75,0],stat:{v:.43,a:.52,b:.66},
     preview:[{k:'diesel',L:20},{k:'box',L:15,c:'#9a3b26'}]},
@@ -308,12 +321,13 @@ const NAMES=['Ashcombe','Little Brindle','Hadley Cross','Netherby','Kingsmoor','
 const CAMS=[{id:'cab',name:'Cabine'},{id:'orbit',name:'Externa'},{id:'side',name:'Beira da linha'}];
 
 // ---------- estado ----------
-const S={ctlReg:0,ctlBrk:0,mode:'menu',trainKey:'talyllyn',s:0,v:0,segs:[],ghost:null,score:0,served:0,odo:0,day:.2,nameIdx:0,
+const S={dir:1,useW:0,useC:0,water:1,coal:1,press:1,over:false,fuelWarn:{},refill:'',ctlReg:0,ctlBrk:0,mode:'menu',trainKey:'talyllyn',s:0,v:0,segs:[],ghost:null,score:0,served:0,odo:0,day:.2,nameIdx:0,
   input:{acc:false,brk:false},t:0,autoChoiceDone:false,tun:0,cam:'orbit',
   look:{yaw:0,pitch:0},orbit:{az:0,el:.32,dist:46},side:null};
 const TR=()=>TRAINS[S.trainKey];
 const STEP=2,GAP=.9,RAIL_TOP=.34;
 let TRACKS=[0,4.1,8.2],TW=8.2,TC=4.1;   // eixos das vias (o trem anda na da esquerda); no País de Gales a via é singela
+const WATER_AT=6,COAL_AT=44;
 let DEPOTZ=null;
 const inDepot=(x,z,m=0)=>{if(!DEPOTZ)return false;const dx=x-DEPOTZ.x,dz=z-DEPOTZ.z,c=Math.cos(DEPOTZ.h),sn=Math.sin(DEPOTZ.h),u=dx*c+dz*sn,v=-dx*sn+dz*c;return u>DEPOTZ.a-m&&u<DEPOTZ.b+m&&v>DEPOTZ.l0-m&&v<DEPOTZ.l1+m;};
 let WALES=false,TUN={hw:10.4,h:7.8,ow:14.5,oh:10.8};
@@ -1071,6 +1085,43 @@ function genLakes(seg,g){
 function doorWallGeo(W,H,doors,dw,dh){const sh=new THREE.Shape();sh.moveTo(-W/2,-1.2);sh.lineTo(W/2,-1.2);sh.lineTo(W/2,H);sh.lineTo(0,H+W*.18);sh.lineTo(-W/2,H);sh.lineTo(-W/2,-1.2);
   for(const x of doors){const h=new THREE.Path(),r=dw/2;h.moveTo(x-r,-.9);h.lineTo(x+r,-.9);h.lineTo(x+r,dh-r);h.absarc(x,dh-r,r,0,Math.PI,false);h.lineTo(x-r,-.9);sh.holes.push(h);}
   const g=new THREE.ExtrudeGeometry(sh,{depth:.6,bevelEnabled:false,curveSegments:10});g.translate(0,0,-.3);return g;}
+// torre d'água de coluna (como as de Crewe e Grosmont): tanque cilíndrico rebitado sobre uma coluna de ferro fundido,
+// guarda-corpo em cima, escada, registro com volante e bica com mangueira de couro pendurada sobre a linha
+let WTM=null;
+function waterTower(g,at,sl,lat){
+  if(!WTM)WTM={tank:new THREE.MeshStandardMaterial({color:0x55524d,roughness:.62,metalness:.35}),iron:new THREE.MeshStandardMaterial({color:0x2a2b2d,roughness:.5,metalness:.5}),
+    leather:new THREE.MeshStandardMaterial({color:0x2a1d16,roughness:.8}),rust:new THREE.MeshStandardMaterial({color:0x6b4530,roughness:.85,metalness:.2})};
+  const p=at(sl),c=LP(p,lat,0),Y=-1.2,tx=Math.cos(p.h),tz=Math.sin(p.h),side=lat<0?1:-1;
+  const add=(geo,mat,dy,x=c.x,z=c.z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,p.y+dy,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  const H0=5.3,TH=2.3,R=1.75,TY=H0+TH/2+.25,TOP=H0+.25+TH;
+  add(new THREE.CylinderGeometry(.62,.7,.55,14),M.ashlar,Y+.27);
+  add(new THREE.CylinderGeometry(.42,.48,.3,16),WTM.iron,Y+.68);
+  add(new THREE.CylinderGeometry(.22,.29,H0-Y,16),WTM.iron,(H0+Y)/2);
+  for(const h of [Y+1.6,H0-.35])add(new THREE.CylinderGeometry(.3,.3,.12,16),WTM.iron,h);
+  // fundo em cone curto, tanque, tampa e cintas de rebites
+  add(new THREE.CylinderGeometry(R,.5,.45,32),WTM.tank,H0+.02);
+  add(new THREE.CylinderGeometry(R,R,TH,32,1,true),WTM.tank,TY).material.side=THREE.DoubleSide;
+  add(new THREE.CylinderGeometry(R+.04,R+.04,.08,32),WTM.iron,TOP);
+  for(const h of [H0+.3,TY,TOP-.1])add(new THREE.TorusGeometry(R+.01,.035,5,40).rotateX(Math.PI/2),WTM.iron,h);
+  for(let k=0;k<16;k++){const a=k/16*Math.PI*2;add(new THREE.BoxGeometry(.05,TH-.1,.05),WTM.iron,TY,c.x+Math.cos(a)*(R+.01),c.z+Math.sin(a)*(R+.01));}
+  // guarda-corpo em cima
+  for(const h of [TOP+.5,TOP+.95])add(new THREE.TorusGeometry(R+.06,.025,4,40).rotateX(Math.PI/2),WTM.iron,h);
+  const bars=[];for(let k=0;k<14;k++){const a=k/14*Math.PI*2,x=c.x+Math.cos(a)*(R+.06),z=c.z+Math.sin(a)*(R+.06);bars.push([new V3(x,p.y+TOP,z),new V3(x,p.y+TOP+.97,z),.04,.04]);}
+  // escada: pela coluna até o tanque e pela lateral do tanque até o guarda-corpo (do lado de fora da linha)
+  const lad=(l0,y0,y1)=>{const o=LP(p,l0,0);for(const e of [-.22,.22])bars.push([new V3(o.x+tx*e,p.y+y0,o.z+tz*e),new V3(o.x+tx*e,p.y+y1,o.z+tz*e),.045,.045]);
+    for(let y=y0+.3;y<y1;y+=.32)bars.push([new V3(o.x-tx*.22,p.y+y,o.z-tz*.22),new V3(o.x+tx*.22,p.y+y,o.z+tz*.22),.03,.03]);};
+  lad(lat-side*.42,Y+.6,H0-.1);lad(lat-side*(R+.12),H0-.1,TOP+.97);
+  g.add(beamsMesh(bars,WTM.iron));
+  // bica: sai do fundo do tanque para o lado da linha, cotovelo e mangueira de couro com corrente
+  const s0=LP(p,lat+side*.6,H0-.05),s1=LP(p,lat+side*2.55,H0-.05),s2=LP(p,lat+side*2.55,H0-.6);
+  g.add(beamsMesh([[s0,s1,.28,.28],[s1,s2,.26,.26]],WTM.iron));
+  {const hz=LP(p,lat+side*2.55,0);add(new THREE.CylinderGeometry(.16,.13,1.7,12),WTM.leather,H0-1.45,hz.x,hz.z);
+    add(new THREE.CylinderGeometry(.11,.13,.18,12),WTM.iron,H0-2.35,hz.x,hz.z);}
+  {const ch=[];const a=LP(p,lat+side*2.3,H0-.1),b=LP(p,lat+side*1.0,Y+1.9);ch.push([a,b,.025,.025]);g.add(beamsMesh(ch,WTM.rust,false));}
+  // registro com volante na coluna
+  {const v=LP(p,lat+side*.32,Y+1.9),w=new THREE.Mesh(new THREE.TorusGeometry(.26,.03,6,20),WTM.rust);w.position.copy(v);w.rotation.y=-p.h+Math.PI/2;g.add(w);
+    g.add(beamsMesh([[LP(p,lat+side*.2,Y+1.9),v,.05,.05]],WTM.iron));}
+}
 // depósito de locomotivas: galpão de duas vias, carvão, água, pátio e locomotivas paradas
 function buildDepot(seg,g,at){
   const D=seg.depot,pc=at(D.c),wall=WALES?M.ashlar:M.brick,LEN=WALES?14:24,W=WALES?6.4:7.2,H=WALES?4.6:6,y=WALES?pc.y+.05:pc.y-1.1;
@@ -1085,9 +1136,7 @@ function buildDepot(seg,g,at){
   place(new THREE.BoxGeometry(LEN-2,.04,.9),M.sigPost,0,.08,0);place(new THREE.BoxGeometry(4,.8,.7),M.wood,W/2-1,.4,-2);place(new THREE.BoxGeometry(4,.06,.8),M.wood,W/2-1,.82,-2);
   g.add(beamsMesh([[LP(at(D.c-3),0,H-.5),LP(at(D.c-3),0,H-.2),.4,.4],[LP(at(D.c+3),0,H-.5),LP(at(D.c+3),0,H-.2),.4,.4]],M.bulb,false));
   // pátio: caixa-d'água antes do galpão, monte de cinzas, dormentes, tambores, lampiões
-  {const wq=at(D.c-LEN/2-14),q=LP(wq,-6,0);const b1=new THREE.Mesh(meterUV(new THREE.BoxGeometry(3.6,4,3.6)),wall);b1.position.set(q.x,y+2,q.z);b1.rotation.y=-wq.h;g.add(b1);
-    const tk=new THREE.Mesh(new THREE.BoxGeometry(4.4,2,4.4),M.sigPost);tk.position.set(q.x,y+5,q.z);tk.rotation.y=-wq.h;tk.castShadow=true;g.add(tk);
-    g.add(beamsMesh([[LP(wq,-2.6,-.6),LP(wq,-2.6,3.2),.26,.26],[LP(wq,-2.6,3.1),LP(wq,-.4,2.9),.18,.18],[LP(wq,-.4,2.9),LP(wq,-.4,2.2),.12,.12]],M.sigPost));}
+  waterTower(g,at,D.c-LEN/2-14,-3.2);
   {const sp=[];const base=at(D.c-LEN/2-6);for(let l=0;l<5;l++)for(let k=0;k<4;k++){const q=LP(base,W/2+2.5+k*.3,.15+l*.24);const dir=new V3(Math.cos(base.h),0,Math.sin(base.h)).multiplyScalar(1);sp.push([new V3(q.x-dir.x,q.y,q.z-dir.z),new V3(q.x+dir.x,q.y,q.z+dir.z),.24,.14]);}g.add(beamsMesh(sp,M.wood));}
   for(let k=0;k<5;k++){const q=LP(at(D.c-2+(k%3)*1.1),-W/2-1.6-Math.floor(k/3)*1.1,0);const dr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,12),new THREE.MeshStandardMaterial({color:[0x2f4a3a,0x7a2b22,0x26272b][k%3],roughness:.5,metalness:.4}));dr.userData.ownMat=true;dr.position.set(q.x,y+.45,q.z);g.add(dr);}
   for(const k of [-LEN/2-4,LEN/2+3]){const q=at(D.c+k);g.add(beamsMesh([[LP(q,-W/2-1,0),LP(q,-W/2-1,4),.14,.14]],M.sigPost));g.add(beamsMesh([[LP(q,-W/2-1,4),LP(q,-W/2-1,4.45),.4,.4]],M.lantern,false));}
@@ -1558,13 +1607,19 @@ function buildFull(seg){
       const mk=(geo,m,dy)=>{const mm=new THREE.Mesh(geo,m);mm.position.set(q.x,gy+dy,q.z);mm.rotation.y=-pa.h;mm.castShadow=true;mm.receiveShadow=true;g.add(mm);return mm;};
       mk(meterUV(new THREE.BoxGeometry(30,6.5,11)),M.brick,3.25);const r3=mk(roofGeo(),M.slate,6.5);r3.scale.set(31,3,12);
       const dq=LP(pa,SID+2.95,0);const door=new THREE.Mesh(new THREE.PlaneGeometry(5,4.6),M.win);door.position.set(dq.x,gy+2.4,dq.z);door.rotation.y=-pa.h+Math.PI;g.add(door);}
-    // caixa-d'água e grua para a locomotiva a vapor, no começo da plataforma
-    {const pw=at(st.p0-24),q=LP(pw,-8.5,0),gy=pw.y-1.1;
-      const mk=(geo,m,dy)=>{const mm=new THREE.Mesh(geo,m);mm.position.set(q.x,gy+dy,q.z);mm.rotation.y=-pw.h;mm.castShadow=true;mm.receiveShadow=true;g.add(mm);return mm;};
-      mk(meterUV(new THREE.BoxGeometry(5.6,6.4,5.6)),M.brick,3.2);mk(new THREE.BoxGeometry(7.2,2.8,7.2),M.sigPost,7.8);
-      const ribs=[];for(let k=-3;k<=3;k+=1.2){ribs.push([new V3(q.x+Math.cos(pw.h)*k-Math.sin(pw.h)*-3.62,gy+6.4,q.z+Math.sin(pw.h)*k+Math.cos(pw.h)*-3.62),new V3(q.x+Math.cos(pw.h)*k-Math.sin(pw.h)*-3.62,gy+9.2,q.z+Math.sin(pw.h)*k+Math.cos(pw.h)*-3.62),.1,.12]);}
-      g.add(beamsMesh(ribs,M.steel));
-      const pc=at(st.p0-6);g.add(beamsMesh([[LP(pc,-2.9,-.6),LP(pc,-2.9,4.4),.34,.34],[LP(pc,-2.9,4.3),LP(pc,-.6,4.0),.22,.22],[LP(pc,-.6,4.0),LP(pc,-.6,3.3),.16,.16]],M.sigPost));}
+    // torre d'água de coluna na ponta da plataforma: a mangueira cai sobre o tanque da locomotiva
+    waterTower(g,at,st.p0-WATER_AT,-3.2);
+    // plataforma de carvão (só em algumas estações): muro de pedra com carvão por cima, cestos, guindaste de braço e vagão de carvão no desvio
+    if(seg.coal){const C0=st.p0-COAL_AT,pc=at(C0),gy=pc.y-1.1,yaw=-pc.h;
+      const mk=(geo,m,lat,dy,ds=0)=>{const q=LP(at(C0+ds),lat,0),mm=new THREE.Mesh(geo,m);mm.position.set(q.x,gy+dy,q.z);mm.rotation.y=yaw;mm.castShadow=true;mm.receiveShadow=true;g.add(mm);return mm;};
+      mk(meterUV(new THREE.BoxGeometry(10,4.6,3.2)),M.ashlar,-4.3,0);mk(new THREE.BoxGeometry(10.2,.14,3.4),M.stone,-4.3,2.35);
+      {const q=LP(pc,-4.5,0),hg=new THREE.Group();hg.position.set(q.x,gy+2.4,q.z);hg.rotation.y=yaw;g.add(hg);coalHeap(hg,0,0,0,8.5,2.4,.85,260);}
+      for(let k=0;k<4;k++){const b=mk(new THREE.CylinderGeometry(.32,.25,.5,10),M.wood,-3.05,2.67,-3.6+k*.75);b.userData.basket=true;}
+      for(const ds of [-3.2,0,3.2])mk(new THREE.BoxGeometry(.28,.28,.28),M.wood,-2.75,2.2,ds);
+      g.add(beamsMesh([[LP(at(C0+4.2),-5.4,-1.1),LP(at(C0+4.2),-5.4,5.4),.3,.3],[LP(at(C0+4.2),-5.4,5.2),LP(at(C0+4.2),-1.4,4.6),.2,.24],[LP(at(C0+4.2),-1.4,4.6),LP(at(C0+4.2),-1.4,3.9),.04,.04]],M.sigPost));
+      const sign=textPlane(2.2,.42,(gg,w,h)=>{gg.fillStyle='#2f4a3a';gg.fillRect(0,0,w,h);gg.fillStyle='#efe6c8';gg.font=`700 ${h*.5}px Georgia,serif`;gg.textAlign='center';gg.textBaseline='middle';gg.fillText('CARVÃO · COAL',w/2,h*.54);});
+      {const q=LP(at(C0-5.6),-3.2,0);sign.position.set(q.x,gy+3.3,q.z);sign.rotation.y=yaw-Math.PI/2;g.add(sign);g.add(beamsMesh([[LP(at(C0-5.6),-3.2,-1.1),LP(at(C0-5.6),-3.2,3.1),.1,.1]],M.sigPost));}
+    }
     // largo da estação com rua saindo para a vila e carros estacionados
     {const pm=at(mid),info={};const fq=LP(pm,-26,0);const yy=y-1.06;
       const fc=new THREE.Mesh(new THREE.BoxGeometry(46,.12,12),M.road);fc.position.set(fq.x,yy,fq.z);fc.rotation.y=-pm.h;fc.receiveShadow=true;g.add(fc);
@@ -1660,6 +1715,7 @@ function buildFull(seg){
 function spawnChildren(seg){
   const e=seg.pts[seg.pts.length-1];const start={x:e.x,z:e.z,h:e.h};
   seg.children=[createSeg(start,seg.s0+seg.L,seg.opts[0].biome,seg.biome,-1),createSeg(start,seg.s0+seg.L,seg.opts[1].biome,seg.biome,1)];
+  for(const c of seg.children)c.coal=WALES&&(!seg.coal||Math.random()<.3);
   for(const c of seg.children)buildPreview(c);
 }
 function commit(seg){
@@ -2056,7 +2112,7 @@ function mkNG(o){
     const reg=new THREE.Group();reg.position.set(.08,1.86,zb+.2);g.add(reg);cylZ(reg,.04,.04,.06,0,0,0,LOCO.brass,12);bx(reg,.42,.035,.035,.21,0,.03,LOCO.steel);bx(reg,.06,.06,.06,.42,0,.03,LOCO.brass);ctl.reg=reg;
     for(const sx of [-1,1]){const iv=mk(new THREE.TorusGeometry(.06,.012,6,16),LOCO.black,g,sx*(B.r*.85),1.65,zb+.2);void iv;cylZ(g,.015,.015,.06,sx*(B.r*.85),1.65,zb+.17,LOCO.brass,6);}
     const brk=new THREE.Group();brk.position.set(-.3,1.62,zb+.2);g.add(brk);cylZ(brk,.035,.035,.06,0,0,0,LOCO.brass,10);bx(brk,.03,.3,.03,0,-.15,.04,LOCO.red);ctl.brk=brk;
-    const rev=new THREE.Group();rev.position.set(cw*.3,1.06,zb+.45);g.add(rev);bx(rev,.035,.95,.035,0,.47,0,LOCO.steel);bx(rev,.08,.08,.08,0,.95,0,LOCO.brass);rev.rotation.x=-.3;
+    const rev=new THREE.Group();rev.position.set(cw*.3,1.06,zb+.45);g.add(rev);bx(rev,.035,.95,.035,0,.47,0,LOCO.steel);bx(rev,.08,.08,.08,0,.95,0,LOCO.brass);rev.rotation.x=-.3;ctl.rev=rev;
     bx(g,.06,.6,.06,cw*.3+.04,1.33,zb+.45,LOCO.iron);
     const hb=cylY(g,.04,.04,.9,-cw*.32,1.48,K.z1-.3,LOCO.black,10);void hb;const hw=new THREE.Group();hw.position.set(-cw*.32,1.95,K.z1-.3);g.add(hw);mk(new THREE.TorusGeometry(.12,.015,6,20),LOCO.black,hw).rotation.x=Math.PI/2;
     for(let k=0;k<3;k++)bx(hw,.24,.012,.012,0,0,0,LOCO.black).rotation.y=k*Math.PI/3;ctl.hw=hw;
@@ -2281,6 +2337,7 @@ bindHold($('throttle'),'acc');bindHold($('brake'),'brk');
 function choose(i){const s=lastSeg();if(S.s<s.s0+s.L){s.choice=i;drawSign(s);updateJunctionUI(true);}}
 $('jL').addEventListener('click',()=>choose(0));$('jR').addEventListener('click',()=>choose(1));
 $('hornBtn').addEventListener('click',()=>{audioInit();horn();});
+$('revBtn').addEventListener('click',toggleDir);
 function setCam(id){S.cam=id;const c=CAMS.find(x=>x.id===id);$('camName').textContent=c.name;S.side=null;
   if(id==='cab'){S.look.yaw=0;S.look.pitch=-.04;}else if(id==='orbit'){S.orbit.az=0;S.orbit.el=.3;S.orbit.dist=46;}}
 function nextCam(){const i=CAMS.findIndex(c=>c.id===S.cam);setCam(CAMS[(i+1)%CAMS.length].id);}
@@ -2294,6 +2351,7 @@ window.addEventListener('keydown',e=>{
   else if(e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='KeyQ'){choose(0);e.preventDefault();}
   else if(e.code==='ArrowRight'||e.code==='KeyD'||e.code==='KeyE'){choose(1);e.preventDefault();}
   else if(e.code==='KeyH'){audioInit();horn();}
+  else if(e.code==='KeyR')toggleDir();
   else if(e.code==='KeyC')nextCam();
   else if(e.code==='KeyV')toggleClean();
   else if(e.code==='KeyP'||e.code==='Escape')setPaused(true);
@@ -2398,6 +2456,47 @@ $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent
 let toastTimer=0;
 function toast(msg,sub){const el=$('toast');el.textContent='';el.append(msg);if(sub){const s=document.createElement('small');s.textContent=sub;el.append(s);}el.classList.add('show');toastTimer=2.6;}
 
+// ---------- água e carvão ----------
+// consumo por metro com o regulador aberto (mais na subida) e um pouco por segundo para manter o fogo;
+// abastece parado com o tanque sob a grua da caixa-d'água ou a carvoeira junto à plataforma de carvão
+// pontos onde a frente do trem deve parar: bica da torre d'água, plataforma de carvão e placa da estação
+const tgtW=st=>st.p0-WATER_AT+2.6,tgtC=st=>st.p0-COAL_AT+(TR().consist.length>1?8:4.6);
+const supplyNear=(seg,sl)=>({w:Math.abs(sl-tgtW(seg.st))<4.2,c:!!seg.coal&&Math.abs(sl-tgtC(seg.st))<5.2});
+function targets(){const out=[],ls=lastSeg(),ch=ls.children&&ls.children[ls.choice||0];
+  const add=(seg,s0)=>{const st=seg.st,d=x=>s0+x-S.s;out.push({k:'w',name:"Torre d'água",d:d(tgtW(st)),seg});if(seg.coal)out.push({k:'c',name:'Plataforma de carvão',d:d(tgtC(st)),seg});
+    if(!st.served&&!st.missed)out.push({k:'s',name:st.name,d:d(st.marker),seg});};
+  for(const seg of S.segs)add(seg,seg.s0);if(ch)add(ch,ls.s0+ls.L);return out.sort((a,b)=>a.d-b.d);}
+function nextSupply(kind){const t=targets().find(t=>t.k===kind&&t.d>-6);return t?t.d:null;}
+function fuelUpdate(T,dt){
+  const seg=segAt(S.s),sl=S.s-seg.s0,up=Math.max(0,slopeAt(S.s)),ds=S.v*dt;
+  const w0=S.water,c0=S.coal;
+  if(S.input.acc&&S.press>.05){const k=(1+up*25)*ds;S.water-=k/6000*T.fuel.w;S.coal-=k/10500*T.fuel.c;}
+  S.water-=dt*.00022*T.fuel.w;S.coal-=dt*.00012*T.fuel.c;
+  if(ds>.01){const kk=1-Math.exp(-ds/600);S.useW=lerp(S.useW,(w0-S.water)/ds,kk);S.useC=lerp(S.useC,(c0-S.coal)/ds,kk);}
+  const near=S.v<.4?supplyNear(seg,sl):{w:false,c:false};let rf='';
+  if(near.w&&S.water<.995){S.water+=dt*.1;rf='w';}if(near.c&&S.coal<.995){S.coal+=dt*.07;rf+='c';}
+  S.water=clamp(S.water,0,1);S.coal=clamp(S.coal,0,1);
+  if(rf&&rf!==S.refill)toast(rf==='w'?"Enchendo o tanque d'água":rf==='c'?'Carregando carvão':'Abastecendo água e carvão','Fique parado até encher');
+  if(!rf&&S.refill&&S.v<.4)toast('Abastecimento completo','Pode seguir viagem');
+  S.refill=rf;
+  const ok=S.water>0&&S.coal>0;S.press=clamp(S.press+(ok?.08:-(S.water<=0?.25:.045))*dt,0,1);
+  for(const [key,val,lbl] of [['w',S.water,"Pouca água no tanque"],['c',S.coal,'Pouco carvão na carvoeira']]){
+    for(const lim of [.25,.1]){const id=key+lim;if(val<lim&&!S.fuelWarn[id]){S.fuelWarn[id]=true;const d=nextSupply(key);toast(lbl+` (${Math.round(val*100)}%)`,d!=null?(key==='w'?"Caixa-d'água":'Plataforma de carvão')+' em '+fmtDist(d):'Pare para abastecer');}
+      if(val>lim+.05)S.fuelWarn[id]=false;}}
+  if(S.v===0&&!rf&&S.press<.04&&(S.water<=0||S.coal<=0))endRun(S.water<=0?'A caldeira ficou sem água':'O fogo apagou sem carvão');
+}
+function toggleDir(){
+  if(S.mode!=='play')return;
+  if(S.v>.3){toast('Pare o trem antes de inverter o reversor',`${Math.round(S.v*3.6)} km/h`);return;}
+  S.dir=-S.dir;S.v=0;setText($('revName'),S.dir>0?'Frente':'Ré');$('dirTag').hidden=S.dir>0;
+  toast(S.dir>0?'Reversor para a frente':'Reversor em marcha a ré',S.dir>0?'Acelere para seguir viagem':'Acelere devagar para recuar');
+}
+function endRun(why){
+  S.over=true;S.mode='paused';S.input.acc=S.input.brk=false;$('throttle').classList.remove('on');$('brake').classList.remove('on');
+  setText($('pauseEye'),'Fim da viagem');setText($('pauseTitle'),why);$('resumeBtn').hidden=true;$('pause').hidden=false;saveBest();
+  $('pauseInfo').textContent=`${TR().name} parou a ${(S.odo/1000).toFixed(1).replace('.',',')} km do galpão · ${S.score} pontos · ${S.served} paradas. Na próxima, pare nas caixas-d'água e nas plataformas de carvão.`;$('menuBtn').focus();
+}
+
 // ---------- simulação ----------
 function slopeAt(s){const a=poseAt(s-3),b=poseAt(s+3);return (b.y-a.y)/6;}
 function update(dt){
@@ -2405,14 +2504,16 @@ function update(dt){
   S.t+=dt;S.day=(S.day+dt/300)%1;
   let a=0;
   if(S.mode==='play'){
-    if(S.input.acc)a+=T.acc*Math.max(0,1-(S.v/T.vmax)**2);
+    if(S.input.acc)a+=T.acc*Math.max(0,1-(S.v/(S.dir>0?T.vmax:T.vmax*.4))**2)*(T.fuel?S.press:1);
     if(S.input.brk)a-=T.brk;
   }else a=clamp((T.vmax*.45-S.v)*.3,-T.brk,T.acc);
   a-=.03+.00012*S.v*S.v*(36/T.vmax);
-  a-=9.8*slopeAt(S.s)*.25;
+  a-=9.8*slopeAt(S.s)*.25*S.dir;
   S.v=clamp(S.v+a*dt,0,T.vmax*1.02);
   if(S.v<.05&&!S.input.acc&&S.mode==='play')S.v=0;
-  S.s+=S.v*dt;S.odo+=S.v*dt;
+  S.s+=S.dir*S.v*dt;S.odo+=S.v*dt;
+  if(S.dir<0){const tl=train.reduce((a,c)=>a+c.L,0),minS=S.segs[0].s0+tl+6;if(S.s<minS){S.s=minS;S.v=0;if(!S.endWarn){S.endWarn=true;toast('Fim da linha para trás','Inverta o reversor (R) para seguir em frente');}}else if(S.s>minS+20)S.endWarn=false;}
+  if(S.mode==='play'&&T.fuel)fuelUpdate(T,dt);
   for(const seg of S.segs){
     const sl=S.s-seg.s0,st=seg.st;
     if(S.mode==='play'&&!st.served&&!st.missed){
@@ -2453,7 +2554,7 @@ function placeCamera(){
   lead.g.visible=!inCab||!!TR().ownCab;cabG.visible=inCab&&!TR().ownCab;
   if(cabG.userData.lever){cabG.userData.lever.rotation.x=S.input.acc?-.7:0;cabG.userData.brakeL.rotation.x=S.input.brk?-.7:0;}
   {const c=lead.ctl;if(c){S.ctlReg=lerp(S.ctlReg||0,S.input.acc?1:0,.08);S.ctlBrk=lerp(S.ctlBrk||0,S.input.brk?1:0,.12);
-    c.reg.rotation.z=S.ctlReg*.9;c.brk.rotation.z=-S.ctlBrk*1.1;c.hw.rotation.y=S.t*.0+S.ctlBrk*2.2;
+    c.reg.rotation.z=S.ctlReg*.9;if(c.rev)c.rev.rotation.x=lerp(c.rev.rotation.x,S.dir>0?-.3:.4,.1);c.brk.rotation.z=-S.ctlBrk*1.1;c.hw.rotation.y=S.t*.0+S.ctlBrk*2.2;
     c.needle.rotation.z=-(1.9-.12*Math.sin(S.t*.27)-.25*S.ctlReg);c.needle2.rotation.z=-(.4+1.4*S.v/TR().vmax);
     if(c.water)c.water.scale.y=.85+.12*Math.sin(S.t*2.3)*(S.v/TR().vmax);
     const fl=.75+.25*Math.sin(S.t*13)+.15*Math.sin(S.t*31);c.door.rotation.y=-.5-.4*S.ctlReg;
@@ -2626,6 +2727,26 @@ function updateJunctionUI(force){
   $('jL').setAttribute('aria-label','Ramal da esquerda, rumo a '+bname(s.opts[0].biome));$('jR').setAttribute('aria-label','Ramal da direita, rumo a '+bname(s.opts[1].biome));
 }
 const setText=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
+// conselho do momento: decide qual é a próxima parada que importa (estação, água ou carvão) e se já é hora de frear
+function advise(T,bd){
+  let txt='Linha livre',d='',lv='ok';const fuel=!!T.fuel,ts=targets();const A_={w:"a torre d'água",c:'a plataforma de carvão'},DA={w:"da torre d'água",c:'da plataforma de carvão'};
+  const need=k=>{if(!fuel)return false;const val=k==='w'?S.water:S.coal,use=k==='w'?S.useW:S.useC,rng=use>1e-7?val/use:1e9,ahead=ts.filter(t=>t.k===k&&t.d>-6);
+    const second=ahead[1]?ahead[1].d:(ahead[0]?ahead[0].d+(k==='w'?2700:5400):0);return rng<second+250||val<(k==='w'?.45:.35);};
+  const short=k=>{if(!fuel)return false;const val=k==='w'?S.water:S.coal,use=k==='w'?S.useW:S.useC,t=ts.find(t=>t.k===k&&t.d>-6);return t&&use>1e-7&&val/use<t.d;};
+  const wanted=ts.filter(t=>(t.k==='s')||(t.k==='w'&&need('w'))||(t.k==='c'&&need('c')));
+  const missed=wanted.find(t=>t.k!=='s'&&t.d<-4&&t.d>-80);const next=wanted.find(t=>t.d>-4);
+  if(S.refill){const k=S.refill;txt=(k.includes('w')?'Enchendo a água':'')+(k==='wc'?' e ':'')+(k.includes('c')?'Carregando carvão':'')+' · espere encher';lv='ok';}
+  else if(fuel&&S.press<.6&&(S.water<=0||S.coal<=0)){txt=S.water<=0?'Sem água: a pressão está caindo':'Sem carvão: o fogo está morrendo';lv='stop';}
+  else if(S.dir<0){txt=missed?`Recuando até ${A_[missed.k]}`:'Em marcha a ré · R volta para a frente';d=missed?fmtDist(-missed.d):'';lv='warn';
+    if(missed&&-missed.d<bd*1.15+2){txt='Freie agora para parar n'+A_[missed.k];lv='stop';}}
+  else if(missed&&S.v<.4&&(!next||next.d>60)){txt=`Passou ${DA[missed.k]}: tecle R e recue`;d=fmtDist(-missed.d);lv='warn';}
+  else if(next){const dd=next.d,nm=next.k==='s'?'estação '+next.name:A_[next.k];d=fmtDist(Math.max(0,dd));
+    if(S.v<.4&&Math.abs(dd)<4){txt=next.k==='s'?'Na marca: embarque em andamento':'No ponto: aguarde';lv='ok';}
+    else if(dd<bd*1.12+3){txt='Freie agora para parar n'+(next.k==='s'?'a estação':next.k==='w'?'a torre':'a plataforma');lv='stop';}
+    else if(dd<bd*1.7+40){txt='Prepare-se para frear: '+nm;lv='warn';}
+    else{txt=next.k==='s'?'Próxima parada: '+next.name:next.k==='w'?"Pare na torre d'água":'Pare para pegar carvão';if(short(next.k))txt+=' (pode não chegar: alivie o regulador)';lv=short(next.k)?'warn':'ok';}}
+  setText($('advTxt'),txt);setText($('advD'),d);$('lampAdv').className='lamp '+lv;$('rowAdv').className='row adv '+lv;
+}
 function hud(){
   const T=TR(),kmh=S.v*3.6,bd=S.v*S.v/(2*T.brk);
   setText($('spd'),String(Math.round(kmh)));
@@ -2649,6 +2770,11 @@ function hud(){
     $('lampLim').className='lamp '+(kmh>f.limit+3?'stop':kmh>f.limit-5?'warn':'ok');
     tick.style.display='block';tick.style.left=(100*f.limit/3.6/T.vmax).toFixed(1)+'%';
   }else tick.style.display='none';
+  {const on=!!T.fuel;$('rowW').hidden=$('rowC').hidden=!on;
+    if(on)for(const [k,val] of [['w',S.water],['c',S.coal]]){const cls=val<.1?'stop':val<.25?'warn':'';const b=$(k+'Bar');b.style.width=(val*100).toFixed(1)+'%';b.className=cls;
+      const use=k==='w'?S.useW:S.useC,rng=use>1e-7?val/use:1e9;setText($(k+'Pct'),Math.round(val*100)+'% · dá '+(rng>5e4?'—':fmtDist(rng)));const d=nextSupply(k),near=S.refill.includes(k);
+      setText($(k+'Dist'),near?'abastecendo':d==null?'—':(d<8?'aqui':fmtDist(d)));$('lamp'+k.toUpperCase()).className='lamp '+(near?'ok':cls);}}
+  advise(T,bd);
   setText($('pts'),String(S.score));
   setText($('sub'),`${S.served} ${S.served===1?'parada':'paradas'} · ${(S.odo/1000).toFixed(1).replace('.',',')} km`);
   updateJunctionUI(false);
@@ -2745,18 +2871,20 @@ function resetWorld(){
   S.segs=[];S.ghost=null;S.nameIdx=Math.floor(Math.random()*NAMES.length);
   const first=createSeg({x:0,z:0,h:0},-400,'campo',null,0);
   S.segs.push(first);spawnChildren(first);rebuildCandidates();buildFull(first);
-  S.s=0;S.v=S.mode==='play'?0:TR().vmax*.3;if(S.mode==='menu')Object.assign(S.orbit,{az:-.95,el:.1,dist:TR().gauge<1?9:22});S.score=0;S.served=0;S.odo=0;S.autoChoiceDone=false;S.side=null;
+  S.s=0;S.v=S.mode==='play'?0:TR().vmax*.3;if(S.mode==='menu')Object.assign(S.orbit,{az:-.95,el:.1,dist:TR().gauge<1?9:22});S.score=0;S.served=0;S.odo=0;S.autoChoiceDone=false;S.side=null;S.water=1;S.coal=1;S.press=1;S.over=false;S.fuelWarn={};S.refill='';S.dir=1;S.endWarn=false;{const F=TR().fuel;S.useW=F?F.w/6000*.7:0;S.useC=F?F.c/10500*.7:0;}
   buildTrain();buildCab();terrainDirty=true;lastJunctionKey='';
 }
 function startGame(){
   audioInit();try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){console.warn(e);}
-  S.mode='play';resetWorld();setCam('cab');
+  S.mode='play';resetWorld();setCam('cab');setText($('revName'),'Frente');$('dirTag').hidden=true;
   $('menu').hidden=true;$('pause').hidden=true;$('ui').hidden=false;
   toast(`${TR().name} na linha`,'Segure Acelerar para partir · arraste para olhar');
 }
 function saveBest(){const k=bestKey(S.trainKey),prev=parseInt(store.get(k)||'0',10);if(S.score>prev&&S.score>0)store.set(k,String(S.score));}
 function setPaused(p){
   if(S.mode!=='play'&&S.mode!=='paused')return;
+  if(S.over)return;
+  setText($('pauseEye'),'Trem parado no sinal');setText($('pauseTitle'),'Pausa');$('resumeBtn').hidden=false;
   S.mode=p?'paused':'play';S.input.acc=S.input.brk=false;$('throttle').classList.remove('on');$('brake').classList.remove('on');
   $('pause').hidden=!p;
   if(p){$('pauseInfo').textContent=`${TR().name} · ${S.score} pontos · ${S.served} paradas · ${(S.odo/1000).toFixed(1).replace('.',',')} km rodados.`;$('resumeBtn').focus();}
