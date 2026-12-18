@@ -117,6 +117,8 @@ button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 #jR{justify-content:flex-end}
 .jmap .jbtn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .jcoal{width:15px;height:15px;color:#d39445;flex:none}
+.jmap .jbtn.rec{box-shadow:0 0 0 2px #ff4fd8,0 0 12px rgba(255,79,216,.55)}
+.jmap .jbtn.rec::after{content:'destino';margin-left:4px;font-size:10px;font-weight:700;color:#ff9fea;letter-spacing:.04em}
 @media (max-width:760px){:root{--jw:230px}.jmap .jbtn{font-size:13px;padding:4px 6px}}
 .jbtn{pointer-events:auto;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
 .jbtn[aria-pressed="true"]{border-color:var(--signal);background:rgba(255,178,30,.2);color:#ffe2a6}
@@ -3122,10 +3124,25 @@ function mapIsland(){if(!MAP.I){MAP.I=islandWorld();MAP.base=islandBase(MAP.I,24
   row('<span class="sym">◉</span>Estação · <span class="sym" style="width:auto;margin:0 4px 0 6px">○</span>parada');row('<span class="sym">┅</span>Túnel · ponte com borda clara');
   if(MAP.dest!=null)MAP.route=mapRoute(MAP.dest);}return MAP.I;}
 const mapStart=()=>{if(ISL&&S.segs.length){const sg=segAt(S.s);if(sg&&sg.isl)return MAP.I.nodes[sg.isl.node];}return MAP.I.nodes.find(n=>n.town.kind==='cidade')||MAP.I.nodes[0];};
-function mapRoute(dest){const I=MAP.I,N=I.nodes.length,dist=new Array(N).fill(Infinity),prev=new Array(N).fill(-1),pe=new Array(N).fill(-1),done=new Array(N).fill(false),s=mapStart().id;dist[s]=0;
-  for(;;){let u=-1;for(let i=0;i<N;i++)if(!done[i]&&dist[i]<Infinity&&(u<0||dist[i]<dist[u]))u=i;if(u<0||u===dest)break;done[u]=true;
-    for(const e of I.edges){const o=e.a.node===u?e.b.node:e.b.node===u?e.a.node:-1;if(o<0)continue;const d=dist[u]+e.len+I.nodes[o].len;if(d<dist[o]){dist[o]=d;prev[o]=u;pe[o]=e.id;}}}
-  if(dist[dest]===Infinity)return null;const edges=[];for(let v=dest;v!==s;v=prev[v])edges.push(pe[v]);return{edges,len:dist[dest]};}
+// trajeto com sentido de marcha: o estado é (estação, ponta por onde o trem vai sair); atravessar a estação leva de uma ponta à outra,
+// e só numa ponta de linha (sem ramal) dá para inverter, com custo extra. Parte da posição e do sentido reais do trem.
+const REV_COST=400;
+function routeStart(){const I=MAP.I;if(ISL&&S.segs.length){const sg=segAt(S.s);if(sg&&sg.isl){const sl=S.s-sg.s0,cur=sg.pts,i=clamp(Math.round(sl/STEP),0,cur.length-1);
+      const fw={node:sg.isl.node,port:sg.isl.exit,cost:sg.L-sl,ahead:cur.slice(i)},out=[];
+      if(!sg.isl.depot){const e=I.edges[sg.isl.edge],dep=sg.isl.dir>0?e.a:e.b,dn=I.nodes[dep.node];out.push({node:dn.id,port:1-dep.port,cost:sl+dn.len,ahead:cur.slice(0,i+1).reverse(),back:true});}
+      else out.push({...fw,cost:sl*2+sg.L,ahead:[],back:true});
+      out.push(fw);for(const o of out)o.flip=(S.dir>0)===!!o.back;for(const o of out)if(o.flip)o.cost+=REV_COST;return out;}}
+  const c=I.nodes.find(n=>n.town.kind==='cidade')||I.nodes[0];return[0,1].map(p=>({node:c.id,port:p,cost:0,ahead:[],flip:false}));}
+// trajeto: estado (estação, ponta por onde o trem vai sair); atravessar a estação leva à ponta oposta; inverter o reversor numa estação custa REV_COST
+function mapRoute(dest){const I=MAP.I,N=I.nodes.length,starts=routeStart(),D=new Array(N*2).fill(Infinity),prev=new Array(N*2).fill(-1),via=new Array(N*2).fill(null),src=new Array(N*2).fill(null),done=new Array(N*2).fill(false);
+  for(const st of starts){const k=st.node*2+st.port;if(st.cost<D[k]){D[k]=st.cost;src[k]=st;}}let end=-1;
+  for(;;){let u=-1;for(let k=0;k<N*2;k++)if(!done[k]&&D[k]<Infinity&&(u<0||D[k]<D[u]))u=k;if(u<0)break;done[u]=true;const n=u>>1,pt=u&1;
+    if(n===dest){end=u;break;}
+    {const v=n*2+(1-pt),c=D[u]+I.nodes[n].len+REV_COST;if(c<D[v]){D[v]=c;prev[v]=u;via[v]={rev:true,node:n};src[v]=null;}}
+    for(const id of I.nodes[n].ports[pt].edges){const e=I.edges[id],dir=e.a.node===n&&e.a.port===pt?1:-1,arr=dir>0?e.b:e.a,m=arr.node,v=m*2+(1-arr.port),c=D[u]+e.len+I.nodes[m].len;
+      if(c<D[v]){D[v]=c;prev[v]=u;via[v]={edge:id,dir};src[v]=null;}}}
+  if(end<0)return null;const steps=[],revAt=[];let v=end;for(;prev[v]>=0;v=prev[v]){if(via[v].rev)revAt.unshift(I.nodes[via[v].node].town.name);else steps.unshift(via[v]);}
+  const st=src[v]||starts[0];return{edges:steps.map(x=>x.edge),steps,len:D[end],revs:revAt.length,revAt,flipNow:!!st.flip,ahead:st.ahead,from:I.nodes[st.node].town.name};}
 function toggleMap(force){const open=force!=null?force:!MAP.open;if(open===MAP.open)return;MAP.open=open;const ov=$('mapOv');
   if(open){mapIsland();ov.hidden=false;requestAnimationFrame(()=>{ov.classList.add('show');fitMap();if(ISL&&S.segs.length){const q=poseAt(S.s);MAP.cx=clamp(q.x,-IS_W/2,IS_W/2)*.0;MAP.cz=0;}drawMap();setTimeout(()=>{if(MAP.open){fitMap();drawMap();}},60);});$('mapClose').focus();}
   else{ov.classList.remove('show');$('mapInfo').hidden=true;MAP.sel=null;setTimeout(()=>{if(!MAP.open)ov.hidden=true;},230);}}
@@ -3141,7 +3158,7 @@ function drawMap(){if(!MAP.open)return;const cv=$('mapCv'),dpr=Math.min(2,window
   const [x0,y0]=mapToPx(-IS_W/2,-IS_H/2);g.imageSmoothingEnabled=true;g.drawImage(MAP.base,x0,y0,IS_W*MAP.sc,IS_H*MAP.sc);
   const rel=MAP.sc/MAP.fit,k=clamp(.75+(rel-1)*.12,.75,1.7);
   // trajeto até o destino: faixa clara por baixo das linhas
-  const routeLines=()=>{if(!MAP.route)return;g.lineCap='round';g.lineJoin='round';for(const pass of [0,1])for(const id of MAP.route.edges){const e=MAP.I.edges[id];g.beginPath();e.pts.forEach((p,i)=>{if(i%4)return;const [x,y]=mapToPx(p.x,p.z);i?g.lineTo(x,y):g.moveTo(x,y);});
+  const routeLines=()=>{if(!MAP.route)return;g.lineCap='round';g.lineJoin='round';const paths=[MAP.route.ahead,...MAP.route.edges.map(id=>MAP.I.edges[id].pts)].filter(P=>P&&P.length>1);for(const pass of [0,1])for(const P of paths){g.beginPath();P.forEach((p,i)=>{if(i%4&&i!==P.length-1)return;const [x,y]=mapToPx(p.x,p.z);i?g.lineTo(x,y):g.moveTo(x,y);});
     g.strokeStyle=pass?'#ff4fd8':'rgba(20,10,20,.9)';g.lineWidth=pass?Math.max(5,7*k):Math.max(9,11*k);g.stroke();}};
   drawIslandOverlay(g,MAP.I,mapToPx,k,{afterLines:routeLines});
   // destino: alfinete
@@ -3149,8 +3166,8 @@ function drawMap(){if(!MAP.open)return;const cv=$('mapCv'),dpr=Math.min(2,window
   // o trem: posição e rumo reais
   if(ISL&&S.segs.length){const p=poseAt(S.s),[x,y]=mapToPx(p.x,p.z);g.save();g.translate(x,y);g.rotate(p.h+(S.dir<0?Math.PI:0));g.fillStyle='rgba(255,178,30,.25)';g.beginPath();g.arc(0,0,22,0,7);g.fill();g.fillStyle='#ffb21e';g.strokeStyle='#1b1d22';g.lineWidth=2.5;g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-4,0);g.lineTo(-9,9);g.closePath();g.fill();g.stroke();g.restore();}
   // painel do destino
-  const dd=$('mapDest');if(MAP.dest!=null&&MAP.route){dd.hidden=false;dd.textContent=`Destino: ${MAP.I.nodes[MAP.dest].town.name} · ${(MAP.route.len/1000).toFixed(1).replace('.',',')} km por trilho a partir de ${mapStart().town.name}`;}else dd.hidden=true;
-  MAP.lastStart=mapStart().id;
+  const dd=$('mapDest');if(MAP.dest!=null&&MAP.route){dd.hidden=false;dd.textContent=`Destino: ${MAP.I.nodes[MAP.dest].town.name} · ${(MAP.route.len/1000).toFixed(1).replace('.',',')} km pelo trilho`+(MAP.route.flipNow?' · inverta o reversor agora':'')+(MAP.route.revs?` · inverta em ${MAP.route.revAt.join(', ')}`:'');}else dd.hidden=true;
+
   if(MAP.sel!=null)placeMapInfo();}
 function placeMapInfo(){const n=MAP.I.nodes[MAP.sel],[x,y]=mapToPx(n.x,n.z),box=$('mapInfo');box.style.left=x+'px';box.style.top=y+'px';}
 function openMapInfo(id){const I=MAP.I,n=I.nodes[id],box=$('mapInfo');MAP.sel=id;box.textContent='';
@@ -3189,7 +3206,7 @@ function drawMinimap(){
   const strokeEdge=(e,col,wpx)=>{g.beginPath();let on=false;for(let i=0;i<e.pts.length;i+=3){const q=e.pts[i];if(!near(q)){on=false;continue;}on?g.lineTo(q.x,q.z):g.moveTo(q.x,q.z);on=true;}g.strokeStyle=col;g.lineWidth=wpx/sc;g.stroke();};
   for(const e of ISL.edges){strokeEdge(e,'rgba(20,22,26,.9)',7);strokeEdge(e,ISL.lines[e.line].color,4);}
   if(ISL.depot){strokeEdge(ISL.depot.edge,'rgba(20,22,26,.9)',5);strokeEdge(ISL.depot.edge,'#b8b2a4',2.5);}
-  if(MAP.route)for(const id of MAP.route.edges)strokeEdge(ISL.edges[id],'#ff4fd8',3.2);
+  if(MAP.route){if(MAP.route.ahead&&MAP.route.ahead.length>1)strokeEdge({pts:MAP.route.ahead},'#ff4fd8',3.2);for(const id of MAP.route.edges)strokeEdge(ISL.edges[id],'#ff4fd8',3.2);}
   // trechos retos das estações
   for(const n of ISL.nodes){if(!n.ports[0].edges.length&&!n.ports[1].edges.length)continue;if(!near(n))continue;g.beginPath();g.moveTo(n.ports[0].x,n.ports[0].z);g.lineTo(n.ports[1].x,n.ports[1].z);g.strokeStyle='rgba(20,22,26,.9)';g.lineWidth=7/sc;g.stroke();g.strokeStyle='#f4efe2';g.lineWidth=3.5/sc;g.stroke();}
   g.restore();
@@ -3453,6 +3470,7 @@ function updateJunctionUI(force){
   const s=lastSeg();const key=s.s0+':'+s.choice;
   if(!force&&key===lastJunctionKey)return;lastJunctionKey=key;
   if(!s.opts||s.opts.length<2)return;
+  {const nx=MAP.route&&MAP.route.steps&&MAP.route.steps[0];const ri=nx&&s.children?s.children.findIndex(c=>c.isl&&c.isl.edge===nx.edge&&c.isl.dir===nx.dir):-1;$('jL').classList.toggle('rec',ri===0);$('jR').classList.toggle('rec',ri===1);}
   $('jLName').textContent=optName(s.opts[0]);$('jRName').textContent=optName(s.opts[1]);
   $('jL').setAttribute('aria-pressed',String(s.choice===0));$('jR').setAttribute('aria-pressed',String(s.choice===1));
   for(const [i,k] of [[0,'L'],[1,'R']]){const on=s.choice===i;$('jp'+k).classList.toggle('on',on);$('ja'+k).classList.toggle('on',on);
@@ -3672,8 +3690,8 @@ function frame(now){
   renderer.render(scene,camera);
   if(S.mode==='play')hud();
   drawMinimap();
-  if(MAP.dest!=null&&ISL&&!MAP.open&&(MAP.tick2=(MAP.tick2||0)+1)%30===0){mapIsland();if(MAP.lastStart!==mapStart().id){MAP.route=mapRoute(MAP.dest);MAP.lastStart=mapStart().id;}}
-  if(MAP.open&&(MAP.tick=(MAP.tick||0)+1)%10===0){if(MAP.dest!=null&&MAP.lastStart!==mapStart().id)MAP.route=mapRoute(MAP.dest);drawMap();}
+  if(MAP.dest!=null&&ISL&&(MAP.tick2=(MAP.tick2||0)+1)%20===0){mapIsland();MAP.route=mapRoute(MAP.dest);updateJunctionUI(true);}
+  if(MAP.open&&(MAP.tick=(MAP.tick||0)+1)%10===0)drawMap();
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show');}
   audioTick();
   requestAnimationFrame(frame);
