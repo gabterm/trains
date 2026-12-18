@@ -101,10 +101,24 @@ button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 .mid{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
 .jpanel{padding:8px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:100%}
 .jpanel .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center}
-.jopts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+:root{--jw:290px}
+.jmap{width:var(--jw);display:flex;flex-direction:column;gap:2px}
+#jsvg{width:100%;height:calc(var(--jw)*.325);pointer-events:auto;cursor:pointer;display:block}
+.jrail{fill:none;stroke:rgba(255,255,255,.22);stroke-width:5;stroke-linecap:round;transition:stroke .2s}
+.jrail.on{stroke:var(--signal);stroke-width:7;filter:drop-shadow(0 0 5px rgba(255,178,30,.7))}
+.jtie{stroke:rgba(255,255,255,.12);stroke-width:16;stroke-dasharray:2 5}
+.jarrow{fill:rgba(255,255,255,.18);transition:fill .2s}.jarrow.on{fill:var(--signal)}
+.jfrog{fill:#1b1d22;stroke:rgba(255,255,255,.5);stroke-width:2}
+.jloco{fill:#e9e4d6;stroke:#1b1d22;stroke-width:1.5}
+.jmap .jopts{display:flex;justify-content:space-between;gap:6px}
+.jmap .jbtn{min-height:36px;padding:4px 8px;font-size:14px;flex:0 1 50%;min-width:0;gap:5px}
+#jR{justify-content:flex-end}
+.jmap .jbtn .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.jcoal{width:15px;height:15px;color:#d39445;flex:none}
+@media (max-width:760px){:root{--jw:230px}.jmap .jbtn{font-size:13px;padding:4px 6px}}
 .jbtn{pointer-events:auto;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
 .jbtn[aria-pressed="true"]{border-color:var(--signal);background:rgba(255,178,30,.2);color:#ffe2a6}
-.jbtn .ar{font-size:18px}
+.jbtn .ar{font-size:18px;flex:none}
 #ui.clean .panel,#ui.clean .bottom,#ui.clean #pauseBtn,#ui.clean #muteBtn{display:none}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);pointer-events:none;
   font-family:var(--display);font-weight:800;font-size:clamp(20px,5vw,30px);letter-spacing:.03em;text-align:center;color:var(--fg);
@@ -236,9 +250,21 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     <div class="mid">
       <div class="panel jpanel">
         <span class="k" id="jlabel">Escolha o ramal</span>
-        <div class="jopts">
-          <button class="jbtn" id="jL" aria-pressed="true"><span class="ar">←</span><span id="jLName">—</span></button>
-          <button class="jbtn" id="jR" aria-pressed="false"><span id="jRName">—</span><span class="ar">→</span></button>
+        <div class="jmap">
+          <div class="jopts">
+            <button class="jbtn" id="jL" aria-pressed="true"><span class="ar">←</span><span class="nm" id="jLName">—</span><svg class="ic jcoal" id="jLCoal" aria-hidden="true" hidden><use href="#i-coal"/></svg></button>
+            <button class="jbtn" id="jR" aria-pressed="false"><svg class="ic jcoal" id="jRCoal" aria-hidden="true" hidden><use href="#i-coal"/></svg><span class="nm" id="jRName">—</span><span class="ar">→</span></button>
+          </div>
+          <svg id="jsvg" viewBox="0 0 240 78" aria-hidden="true">
+            <path class="jtie" d="M120 78V44"/>
+            <path id="jpL" class="jrail" d="M120 50V44C120 26 64 22 30 6"/>
+            <path id="jpR" class="jrail" d="M120 50V44C120 26 176 22 210 6"/>
+            <path id="jpS" class="jrail on" d="M120 78V46"/>
+            <polygon id="jaL" class="jarrow" points="20,2 38,2 30,14"/>
+            <polygon id="jaR" class="jarrow" points="220,2 202,2 210,14"/>
+            <circle cx="120" cy="45" r="4.5" class="jfrog"/>
+            <g id="jTrain"><rect x="113" y="64" width="14" height="10" rx="3" class="jloco"/></g>
+          </svg>
         </div>
       </div>
       <button class="ibtn" id="hornBtn">APITO</button>
@@ -1492,6 +1518,7 @@ function drawSign(seg){
   m.material.map.needsUpdate=true;
   if(seg.arms)seg.arms.forEach((a,i)=>setArm(a,seg.choice===i));
   if(seg.target)seg.target.rotation.y=faceTrain(seg.targetH)+(seg.choice===0?0:Math.PI/2);
+  if(seg.blades)for(const b of seg.blades)b.pv.rotation.y=b.pv.rotation.y-(b.cur||0)+(b.cur=(seg.choice===0?1:-1)*.022);
 }
 const offPts=(pts,o)=>pts.map(p=>{const q=LP(p,o,0);return{x:q.x,y:p.y,z:q.z,h:p.h};});
 function addTracks(g,pts,i0,i1){addTrack(g,pts,i0,i1);for(const o of TRACKS.slice(1))addTrack(g,offPts(pts,o),i0,i1);}
@@ -1748,6 +1775,11 @@ function buildFull(seg){
     g.add(beamsMesh([[LP(q,-3.7,-1),LP(q,-3.7,5.6),.3,.3],[LP(q,-5.4,5.6),LP(q,-2.0,5.6),.3,.5],[LP(q,-5.2,5.6),LP(q,-5.2,8.4),.2,.2],[LP(q,-2.2,5.6),LP(q,-2.2,8.1),.2,.2],[LP(q,-3.7,3.4),LP(q,-5.2,5.4),.1,.1],[LP(q,-3.7,3.4),LP(q,-2.2,5.4),.1,.1]],M.sigPost));
     seg.arms=[semArm(g,LP(q,-5.2,7.7),q.h),semArm(g,LP(q,-2.2,7.4),q.h)];seg.lamps=null;
     const sw=at(seg.L-4);g.add(beamsMesh([[LP(sw,-2.6,0),LP(sw,-2.6,.5),.7,.5],[LP(sw,-2.6,.5),LP(sw,-2.6,1.6),.12,.12]],M.deck));
+    // lâminas da agulha: encostam no trilho de encosto do lado oposto ao ramal escolhido
+    {const ga=(TR().gauge||1.435)/2,bl=WALES?3.6:5.5,b0=at(seg.L-bl-.5);seg.blades=[];
+      for(const sd of [-1,1]){const pv=new THREE.Group(),q=LP(b0,sd*(ga-.06),RAIL_TOP-.06);pv.position.copy(q);pv.rotation.y=-b0.h+Math.PI/2;g.add(pv);
+        const m=new THREE.Mesh(new THREE.BoxGeometry(.06,.13,bl),M.railTop);m.position.set(0,0,bl/2);m.castShadow=true;pv.add(m);seg.blades.push({pv,sd});}
+      g.add(beamsMesh([[LP(at(seg.L-.6),-ga-.9,.05),LP(at(seg.L-.6),ga+.15,.05),.07,.07]],M.steel));}
     const tg=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.06),new THREE.MeshLambertMaterial({color:0xe8c23a}));tg.userData.ownMat=true;tg.position.copy(LP(sw,-2.6,1.85));g.add(tg);seg.target=tg;seg.targetH=sw.h;
     drawSign(seg);
   }
@@ -2417,8 +2449,9 @@ function bindHold(el,key){
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 bindHold($('throttle'),'acc');bindHold($('brake'),'brk');
-function choose(i){const s=lastSeg();if(S.s<s.s0+s.L){s.choice=i;drawSign(s);updateJunctionUI(true);}}
+function choose(i){const s=lastSeg();if(S.s<s.s0+s.L){if(s.choice!==i&&S.mode==='play')leverSound();s.choice=i;drawSign(s);updateJunctionUI(true);}}
 $('jL').addEventListener('click',()=>choose(0));$('jR').addEventListener('click',()=>choose(1));
+$('jsvg').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();choose(e.clientX<r.left+r.width/2?0:1);});
 $('hornBtn').addEventListener('click',()=>{audioInit();horn();});
 $('revBtn').addEventListener('click',toggleDir);
 $('cplBtn').addEventListener('click',uncouple);
@@ -2499,7 +2532,12 @@ function sfxTone(t,f0,f1,dur,vol,type='sine'){const o=AC.createOscillator();o.ty
   o.connect(g).connect(chuffBus||AC.destination);o.start(t);o.stop(t+dur+.05);}
 // chapa de ferro batendo: parciais inarmônicas que ressoam um pouco
 function sfxRing(t,base,vol,dur){for(const [r,a] of [[1,1],[2.39,.7],[3.92,.5],[6.13,.35],[8.27,.22]])sfxTone(t,base*r*(.98+Math.random()*.04),base*r*.995,dur*(1.2-r/10),vol*a,'sine');}
-// kind: 'engate' (encosta, gancho cai, corrente chacoalha), 'choque' (pancada forte em cadeia) ou 'solta' (gancho levantado e corrente caindo)
+// alavanca da agulha: trinco soltando, varão correndo e lâmina batendo no trilho
+function leverSound(){if(!AC||muted||!noiseBuf)return;const t=AC.currentTime+.01;
+  sfxNoise(t,.03,'highpass',2200,.7,.12);sfxTone(t,320,240,.05,.05,'triangle');
+  sfxNoise(t+.05,.22,'bandpass',900,1.2,.05);
+  sfxNoise(t+.27,.05,'bandpass',1500,2,.16);sfxRing(t+.27,610,.03,.35);sfxTone(t+.27,140,80,.1,.18);}
+// kind: 'engate\' (encosta, gancho cai, corrente chacoalha), 'choque' (pancada forte em cadeia) ou 'solta' (gancho levantado e corrente caindo)
 function couplingSound(nCars,kind){
   if(!AC||muted||!noiseBuf)return;const t0=AC.currentTime+.01,R=Math.random,k=kind==='choque'?1.7:1;
   if(kind!=='solta'){
@@ -2839,6 +2877,9 @@ function updateJunctionUI(force){
   if(!force&&key===lastJunctionKey)return;lastJunctionKey=key;
   $('jLName').textContent=bname(s.opts[0].biome);$('jRName').textContent=bname(s.opts[1].biome);
   $('jL').setAttribute('aria-pressed',String(s.choice===0));$('jR').setAttribute('aria-pressed',String(s.choice===1));
+  for(const [i,k] of [[0,'L'],[1,'R']]){const on=s.choice===i;$('jp'+k).classList.toggle('on',on);$('ja'+k).classList.toggle('on',on);
+    const c=s.children&&s.children[i];$('j'+k+'Coal').toggleAttribute('hidden',!(c&&c.coal));$('j'+k).title=c&&c.coal?'Tem plataforma de carvão neste ramal':'';}
+  {const pl=$('jpL'),pr=$('jpR');const on=s.choice===0?pl:pr;on.parentNode.appendChild(on);}
   $('jL').setAttribute('aria-label','Ramal da esquerda, rumo a '+bname(s.opts[0].biome));$('jR').setAttribute('aria-label','Ramal da direita, rumo a '+bname(s.opts[1].biome));
 }
 const setText=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
@@ -2887,6 +2928,7 @@ function hud(){
   setText($('stName'),stTxt);setText($('stDist'),stD);$('lampSt').className='ico '+lamp;
   setText($('jnName'),'← '+bname(ls.opts[0].biome)+' · '+bname(ls.opts[1].biome)+' →');
   const jd=ls.s0+ls.L-S.s;setText($('jnDist'),fmtDist(jd));setText($('jlabel'),'Bifurcação em '+fmtDist(jd));
+  {const y=Math.round(clamp(jd/1500,0,1)*16);$('jTrain').setAttribute('transform',`translate(0,${y-16})`);}
   const f=seg.feat;const showLim=f.type==='bridge'&&sl<f.b&&f.a-sl<Math.max(600,bd*1.4);
   $('rowLim').hidden=!showLim;const tick=$('limTick');
   if(showLim){

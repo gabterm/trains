@@ -18,7 +18,7 @@ Depois acesse `http://localhost:8000`.
 |---|---|
 | ↑ / botão Acelerar | Abre o regulador |
 | ↓ / botão Frear | Freia |
-| ← / → | Escolhe o ramal na próxima bifurcação |
+| ← / → ou clique no mapa | Escolhe o ramal na próxima bifurcação |
 | Arrastar | Olha em volta |
 | Roda do mouse / pinça | Aproxima ou afasta |
 | C | Troca a câmera: cabine, externa, beira da linha |
