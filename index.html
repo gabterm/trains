@@ -35,7 +35,8 @@ button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 14px)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.top{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.top{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.top>.panel{min-height:76px}
 .gauge{padding:8px 12px 9px;min-width:124px;display:flex;flex-direction:column;gap:4px}
 .gauge .num{font-family:var(--display);font-weight:800;font-size:42px;line-height:.85;font-variant-numeric:tabular-nums}
 .gauge .num small{font-family:var(--body);font-size:12px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:.08em}
@@ -48,15 +49,34 @@ button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 .row .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex:none}
 .row .v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .row .d{font-variant-numeric:tabular-nums;font-weight:700;flex:none}
-.row .meter{display:inline-block;width:64px;height:7px;border-radius:4px;background:rgba(255,255,255,.14);vertical-align:middle;margin-right:6px;overflow:hidden}
-.row .meter b{display:block;height:100%;width:100%;background:#3d9be9;box-shadow:0 0 6px rgba(61,155,233,.6);transition:width .3s}
+.ic{width:18px;height:18px;flex:none;display:block}
+.ico{display:grid;place-items:center;flex:none;color:var(--muted)}
+.ico.ok{color:var(--go)}.ico.warn{color:var(--signal)}.ico.stop{color:var(--stop)}
+.ico.big .ic{width:24px;height:24px}
+.fuel{padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
+.tank{display:flex;align-items:center;gap:7px;font-size:13px;font-variant-numeric:tabular-nums}
+#lampW{color:#4fa8ee}#lampC{color:#d39445}
+#lampW.warn,#lampC.warn{color:var(--signal)}#lampW.stop,#lampC.stop{color:var(--stop)}
+.tank .meter{display:block;width:62px;height:9px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden;flex:none}
+.tank .meter b{display:block;height:100%;width:100%;background:#3d9be9;box-shadow:0 0 6px rgba(61,155,233,.6);transition:width .3s}
 #cBar{background:#c98a3c;box-shadow:0 0 6px rgba(201,138,60,.5)}
-.row .meter b.warn,.row .meter b.stop{animation:lowPulse 1s ease-in-out infinite}
+.tank .meter b.warn,.tank .meter b.stop{animation:lowPulse 1s ease-in-out infinite}
 @keyframes lowPulse{50%{opacity:.35}}
-.row.adv{font-size:15px;padding-bottom:4px;margin-bottom:1px;border-bottom:1px solid var(--line)}
+.tank .pct{font-weight:700;width:36px;text-align:right}
+.tank .nx{font-size:12px;color:var(--muted);min-width:44px}
+.row.adv{font-size:15px;font-weight:600;padding-bottom:5px;margin-bottom:1px;border-bottom:1px solid var(--line)}
 .row.adv .v{white-space:normal;line-height:1.2}
 .row.adv.stop .v{color:#ff9a8c}.row.adv.warn .v{color:#ffd27a}
 #dirTag{margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--stop);color:#fff;font-size:11px;letter-spacing:.08em}
+.score .pts{display:flex;align-items:center;gap:6px}.score .star{width:20px;height:20px;color:var(--signal)}
+.ibtn .cap{font-size:12px;font-weight:700}
+@media (max-width:760px){
+  .board{order:5;flex-basis:100%}
+  .tools{order:6;flex-direction:row;flex-wrap:wrap;margin-left:auto}
+  .ibtn .cap{display:none}
+  .tank .nx{display:none}
+  .score .sub{display:none}
+}
 .lamp{width:9px;height:9px;border-radius:50%;flex:none;background:var(--muted);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 .lamp.ok{background:var(--go);box-shadow:0 0 8px var(--go)}
 .lamp.warn{background:var(--signal);box-shadow:0 0 8px var(--signal)}
@@ -159,6 +179,26 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
 
 <canvas id="cv" aria-label="Trem atravessando a paisagem"></canvas>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.5C8.6 7.4 5.5 10.7 5.5 14.6a6.5 6.5 0 0 0 13 0c0-3.9-3.1-7.2-6.5-12.1z" fill="currentColor"/><path d="M9 15.2a3 3 0 0 0 2.6 2.9" stroke="rgba(255,255,255,.55)" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-coal" viewBox="0 0 24 24"><path d="M3 18.5l2.2-5 4.1-1.4 2.2-4.4 4.6.9 3.1 4.2 1.8 5.7-4.3 1.5H6.4z" fill="currentColor"/><path d="M9.3 12.1l2.6 3.2 3.8-2.6M11.9 15.3l-1 4" stroke="rgba(0,0,0,.45)" stroke-width="1.3" fill="none"/></symbol>
+  <symbol id="i-station" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="6.5" rx="1.2"/><path d="M7 10.5V20M17 10.5V20M3 20h18"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-6.5c0-3-5.5-4-5.5-10M12 14.5c0-3 5.5-4 5.5-10M3.8 7l2.7-2.7L9.2 7M14.8 7l2.7-2.7L20.2 7"/></symbol>
+  <symbol id="i-bridge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9h20M4 9v10M20 9v10M4 19c1.5-6 14.5-6 16 0M9 9v4.5M15 9v4.5"/></symbol>
+  <symbol id="i-brake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M8.2 2.8h7.6l5.4 5.4v7.6l-5.4 5.4H8.2l-5.4-5.4V8.2z"/><path d="M7.5 12h9" stroke-linecap="round"/></symbol>
+  <symbol id="i-rev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h15M15.5 3.5l4 4-4 4M20 16.5H5M8.5 12.5l-4 4 4 4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 6.5"/></symbol>
+  <symbol id="i-track" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 2.5L6.5 21.5M15 2.5l2.5 19M7.6 6.5h8.8M7 11.5h10M6.4 16.5h11.2"/></symbol>
+  <symbol id="i-press" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8.5"/><path d="M12 13l-4.2-3.4M12 4.5V2.5M9.5 2.5h5"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.2" r="3.6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><path d="M4 20L20 4"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h4l5-4.5v14l-5-4.5h-4z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.8 6.3a8 8 0 0 1 0 11.4"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h4l5-4.5v14l-5-4.5h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></symbol>
+</svg>
 <div id="ui" hidden>
   <div class="top">
     <div class="panel gauge">
@@ -166,25 +206,26 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
       <div class="bar"><i id="spdBar"></i><b id="limTick"></b></div>
       <div class="brk" id="brkDist">Frenagem: 0 m</div>
     </div>
-    <div class="panel board">
-      <div class="row adv" id="rowAdv"><span class="lamp" id="lampAdv"></span><span class="k">Agora</span><span class="v" id="advTxt">—</span><span class="d" id="advD"></span></div>
-      <div class="row"><span class="lamp" id="lampSt"></span><span class="k">Estação</span><span class="v" id="stName">—</span><span class="d" id="stDist"></span></div>
-      <div class="row"><span class="lamp warn"></span><span class="k">Bifurcação</span><span class="v" id="jnName">—</span><span class="d" id="jnDist"></span></div>
-      <div class="row" id="rowW"><span class="lamp" id="lampW"></span><span class="k">Água</span><span class="v"><i class="meter"><b id="wBar"></b></i><span id="wPct"></span></span><span class="d" id="wDist"></span></div>
-      <div class="row" id="rowC"><span class="lamp" id="lampC"></span><span class="k">Carvão</span><span class="v"><i class="meter"><b id="cBar"></b></i><span id="cPct"></span></span><span class="d" id="cDist"></span></div>
-      <div class="row" id="rowLim" hidden><span class="lamp" id="lampLim"></span><span class="k">Ponte</span><span class="v" id="limTxt"></span><span class="d" id="limDist"></span></div>
+    <div class="panel fuel" id="fuelPanel">
+      <div class="tank" id="rowW" title="Água"><span class="ico" id="lampW"><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg></span><i class="meter"><b id="wBar"></b></i><span class="pct" id="wPct">100%</span><span class="nx" id="wDist"></span></div>
+      <div class="tank" id="rowC" title="Carvão"><span class="ico" id="lampC"><svg class="ic" aria-hidden="true"><use href="#i-coal"/></svg></span><i class="meter"><b id="cBar"></b></i><span class="pct" id="cPct">100%</span><span class="nx" id="cDist"></span></div>
     </div>
-    <div class="panel score">
-      <span class="k">Pontos</span>
-      <span class="pts" id="pts">0</span>
+    <div class="panel board">
+      <div class="row adv" id="rowAdv"><span class="ico big" id="lampAdv"><svg class="ic" aria-hidden="true"><use id="advUse" href="#i-track"/></svg></span><span class="v" id="advTxt">—</span><span class="d" id="advD"></span></div>
+      <div class="row" title="Próxima estação"><span class="ico" id="lampSt"><svg class="ic" aria-hidden="true"><use href="#i-station"/></svg></span><span class="v" id="stName">—</span><span class="d" id="stDist"></span></div>
+      <div class="row" title="Próxima bifurcação"><span class="ico warn"><svg class="ic" aria-hidden="true"><use href="#i-fork"/></svg></span><span class="v" id="jnName">—</span><span class="d" id="jnDist"></span></div>
+      <div class="row" id="rowLim" hidden title="Limite na ponte"><span class="ico" id="lampLim"><svg class="ic" aria-hidden="true"><use href="#i-bridge"/></svg></span><span class="v" id="limTxt"></span><span class="d" id="limDist"></span></div>
+    </div>
+    <div class="panel score" title="Pontos">
+      <span class="pts"><svg class="ic star" aria-hidden="true"><use href="#i-star"/></svg><span id="pts">0</span></span>
       <span class="sub" id="sub">0 paradas · 0,0 km</span>
     </div>
     <div class="tools">
-      <button class="ibtn" id="camBtn"><span class="lbl">Câmera</span><span id="camName">Cabine</span></button>
-      <button class="ibtn" id="cleanBtn">Esconder painel</button>
-      <button class="ibtn" id="revBtn" aria-label="Inverter o reversor (R)"><span class="lbl">Reversor</span><span id="revName">Frente</span></button>
-      <button class="ibtn" id="pauseBtn" aria-label="Pausar">II</button>
-      <button class="ibtn" id="muteBtn" aria-label="Desligar som">♪</button>
+      <button class="ibtn" id="camBtn" title="Trocar a câmera (C)"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><span class="cap" id="camName">Cabine</span></button>
+      <button class="ibtn" id="revBtn" title="Inverter o reversor (R)" aria-label="Inverter o reversor (R)"><svg class="ic" aria-hidden="true"><use href="#i-rev"/></svg><span class="cap" id="revName">Frente</span></button>
+      <button class="ibtn" id="cleanBtn" title="Esconder o painel (V)" aria-label="Esconder o painel"><svg class="ic" aria-hidden="true"><use id="cleanUse" href="#i-eyeoff"/></svg></button>
+      <button class="ibtn" id="pauseBtn" title="Pausar (P)" aria-label="Pausar"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
+      <button class="ibtn" id="muteBtn" title="Som" aria-label="Desligar som"><svg class="ic" aria-hidden="true"><use id="muteUse" href="#i-sound"/></svg></button>
     </div>
   </div>
   <div class="bottom">
@@ -2342,7 +2383,7 @@ function setCam(id){S.cam=id;const c=CAMS.find(x=>x.id===id);$('camName').textCo
   if(id==='cab'){S.look.yaw=0;S.look.pitch=-.04;}else if(id==='orbit'){S.orbit.az=0;S.orbit.el=.3;S.orbit.dist=46;}}
 function nextCam(){const i=CAMS.findIndex(c=>c.id===S.cam);setCam(CAMS[(i+1)%CAMS.length].id);}
 $('camBtn').addEventListener('click',nextCam);
-function toggleClean(){const u=$('ui');u.classList.toggle('clean');$('cleanBtn').textContent=u.classList.contains('clean')?'Mostrar painel':'Esconder painel';}
+function toggleClean(){const u=$('ui');u.classList.toggle('clean');const c=u.classList.contains('clean');$('cleanUse').setAttribute('href',c?'#i-eye':'#i-eyeoff');$('cleanBtn').setAttribute('aria-label',c?'Mostrar o painel':'Esconder o painel');$('cleanBtn').title=c?'Mostrar o painel (V)':'Esconder o painel (V)';}
 $('cleanBtn').addEventListener('click',toggleClean);
 const keyMap={ArrowUp:'acc',KeyW:'acc',ArrowDown:'brk',KeyS:'brk',Space:'brk'};
 window.addEventListener('keydown',e=>{
@@ -2450,7 +2491,7 @@ function audioTick(){
   rumbleGain.gain.setTargetAtTime(gv,AC.currentTime,.05);
   rumbleFilter.frequency.setTargetAtTime(160+r*(S.trainKey==='bala'?1400:600),AC.currentTime,.1);
 }
-$('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent=muted?'×':'♪';$('muteBtn').setAttribute('aria-label',muted?'Ligar som':'Desligar som');});
+$('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteUse').setAttribute('href',muted?'#i-mute':'#i-sound');$('muteBtn').setAttribute('aria-label',muted?'Ligar som':'Desligar som');});
 
 // ---------- mensagens ----------
 let toastTimer=0;
@@ -2481,7 +2522,7 @@ function fuelUpdate(T,dt){
   S.refill=rf;
   const ok=S.water>0&&S.coal>0;S.press=clamp(S.press+(ok?.08:-(S.water<=0?.25:.045))*dt,0,1);
   for(const [key,val,lbl] of [['w',S.water,"Pouca água no tanque"],['c',S.coal,'Pouco carvão na carvoeira']]){
-    for(const lim of [.25,.1]){const id=key+lim;if(val<lim&&!S.fuelWarn[id]){S.fuelWarn[id]=true;const d=nextSupply(key);toast(lbl+` (${Math.round(val*100)}%)`,d!=null?(key==='w'?"Caixa-d'água":'Plataforma de carvão')+' em '+fmtDist(d):'Pare para abastecer');}
+    for(const lim of [.25,.1]){const id=key+lim;if(val<lim&&!S.fuelWarn[id]){S.fuelWarn[id]=true;const d=nextSupply(key),bk=targets().find(t=>t.k===key&&t.d<-4&&t.d>-80);toast(lbl+` (${Math.round(val*100)}%)`,bk?(key==='w'?"Torre d'água":'Plataforma de carvão')+` ${fmtDist(-bk.d)} atrás: tecle R e recue`:d!=null?(key==='w'?"Torre d'água":'Plataforma de carvão')+' em '+fmtDist(d):'Pare para abastecer');}
       if(val>lim+.05)S.fuelWarn[id]=false;}}
   if(S.v===0&&!rf&&S.press<.04&&(S.water<=0||S.coal<=0))endRun(S.water<=0?'A caldeira ficou sem água':'O fogo apagou sem carvão');
 }
@@ -2729,23 +2770,26 @@ function updateJunctionUI(force){
 const setText=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
 // conselho do momento: decide qual é a próxima parada que importa (estação, água ou carvão) e se já é hora de frear
 function advise(T,bd){
-  let txt='Linha livre',d='',lv='ok';const fuel=!!T.fuel,ts=targets();const A_={w:"a torre d'água",c:'a plataforma de carvão'},DA={w:"da torre d'água",c:'da plataforma de carvão'};
+  let txt='Linha livre',d='',lv='ok',ic='track';const fuel=!!T.fuel,ts=targets();
+  const A_={w:"a torre d'água",c:'o carvão'},IC={w:'drop',c:'coal',s:'station'};
   const need=k=>{if(!fuel)return false;const val=k==='w'?S.water:S.coal,use=k==='w'?S.useW:S.useC,rng=use>1e-7?val/use:1e9,ahead=ts.filter(t=>t.k===k&&t.d>-6);
     const second=ahead[1]?ahead[1].d:(ahead[0]?ahead[0].d+(k==='w'?2700:5400):0);return rng<second+250||val<(k==='w'?.45:.35);};
   const short=k=>{if(!fuel)return false;const val=k==='w'?S.water:S.coal,use=k==='w'?S.useW:S.useC,t=ts.find(t=>t.k===k&&t.d>-6);return t&&use>1e-7&&val/use<t.d;};
   const wanted=ts.filter(t=>(t.k==='s')||(t.k==='w'&&need('w'))||(t.k==='c'&&need('c')));
   const missed=wanted.find(t=>t.k!=='s'&&t.d<-4&&t.d>-80);const next=wanted.find(t=>t.d>-4);
-  if(S.refill){const k=S.refill;txt=(k.includes('w')?'Enchendo a água':'')+(k==='wc'?' e ':'')+(k.includes('c')?'Carregando carvão':'')+' · espere encher';lv='ok';}
-  else if(fuel&&S.press<.6&&(S.water<=0||S.coal<=0)){txt=S.water<=0?'Sem água: a pressão está caindo':'Sem carvão: o fogo está morrendo';lv='stop';}
-  else if(S.dir<0){txt=missed?`Recuando até ${A_[missed.k]}`:'Em marcha a ré · R volta para a frente';d=missed?fmtDist(-missed.d):'';lv='warn';
-    if(missed&&-missed.d<bd*1.15+2){txt='Freie agora para parar n'+A_[missed.k];lv='stop';}}
-  else if(missed&&S.v<.4&&(!next||next.d>60)){txt=`Passou ${DA[missed.k]}: tecle R e recue`;d=fmtDist(-missed.d);lv='warn';}
-  else if(next){const dd=next.d,nm=next.k==='s'?'estação '+next.name:A_[next.k];d=fmtDist(Math.max(0,dd));
-    if(S.v<.4&&Math.abs(dd)<4){txt=next.k==='s'?'Na marca: embarque em andamento':'No ponto: aguarde';lv='ok';}
-    else if(dd<bd*1.12+3){txt='Freie agora para parar n'+(next.k==='s'?'a estação':next.k==='w'?'a torre':'a plataforma');lv='stop';}
-    else if(dd<bd*1.7+40){txt='Prepare-se para frear: '+nm;lv='warn';}
-    else{txt=next.k==='s'?'Próxima parada: '+next.name:next.k==='w'?"Pare na torre d'água":'Pare para pegar carvão';if(short(next.k))txt+=' (pode não chegar: alivie o regulador)';lv=short(next.k)?'warn':'ok';}}
-  setText($('advTxt'),txt);setText($('advD'),d);$('lampAdv').className='lamp '+lv;$('rowAdv').className='row adv '+lv;
+  if(S.refill){const k=S.refill;ic=k.includes('w')?'drop':'coal';txt=k==='wc'?'Abastecendo água e carvão':k==='w'?'Enchendo o tanque':'Carregando carvão';d='espere';lv='ok';}
+  else if(fuel&&S.press<.6&&(S.water<=0||S.coal<=0)){ic='press';txt=S.water<=0?'Sem água: pressão caindo':'Sem carvão: fogo morrendo';lv='stop';}
+  else if(S.dir<0){ic='back';lv='warn';
+    if(missed){txt='Recue até '+A_[missed.k];d=fmtDist(-missed.d);if(-missed.d<bd*1.15+2){ic='brake';txt='Freie agora';lv='stop';}}
+    else txt='De ré · R volta para a frente';}
+  else if(missed&&S.v<.4&&(!next||next.d>60)){ic='rev';txt='Passou do ponto: R e recue';d=fmtDist(-missed.d);lv='warn';}
+  else if(next){const dd=next.d;d=fmtDist(Math.max(0,dd));ic=IC[next.k];
+    const nm=next.k==='s'?next.name:next.k==='w'?"Torre d'água":'Carvão';
+    if(S.v<.4&&Math.abs(dd)<4){ic='ok';txt=next.k==='s'?'Na marca: embarcando':'No ponto: aguarde';d='';}
+    else if(dd<bd*1.12+3){ic='brake';txt='Freie agora · '+nm;lv='stop';}
+    else if(dd<bd*1.7+40){txt='Prepare-se para frear · '+nm;lv='warn';}
+    else{txt=next.k==='s'?nm:next.k==='w'?"Pare na torre d'água":'Pare para pegar carvão';if(short(next.k)){txt+=' · alivie o regulador';lv='warn';}}}
+  setText($('advTxt'),txt);setText($('advD'),d);$('lampAdv').className='ico big '+lv;$('advUse').setAttribute('href','#i-'+ic);$('rowAdv').className='row adv '+lv;
 }
 function hud(){
   const T=TR(),kmh=S.v*3.6,bd=S.v*S.v/(2*T.brk);
@@ -2760,20 +2804,21 @@ function hud(){
     if(S.v<.4&&sl>st.p0+40)lamp='ok';
   }else if(st.served&&sl<st.p1+60){stTxt=st.name+' · embarque feito';lamp='ok';}
   else stTxt='Depois da bifurcação';
-  setText($('stName'),stTxt);setText($('stDist'),stD);$('lampSt').className='lamp '+lamp;
+  setText($('stName'),stTxt);setText($('stDist'),stD);$('lampSt').className='ico '+lamp;
   setText($('jnName'),'← '+bname(ls.opts[0].biome)+' · '+bname(ls.opts[1].biome)+' →');
   const jd=ls.s0+ls.L-S.s;setText($('jnDist'),fmtDist(jd));setText($('jlabel'),'Bifurcação em '+fmtDist(jd));
   const f=seg.feat;const showLim=f.type==='bridge'&&sl<f.b&&f.a-sl<Math.max(600,bd*1.4);
   $('rowLim').hidden=!showLim;const tick=$('limTick');
   if(showLim){
     setText($('limTxt'),'Limite '+f.limit+' km/h');setText($('limDist'),sl>f.a?'sobre a ponte':fmtDist(f.a-sl));
-    $('lampLim').className='lamp '+(kmh>f.limit+3?'stop':kmh>f.limit-5?'warn':'ok');
+    $('lampLim').className='ico '+(kmh>f.limit+3?'stop':kmh>f.limit-5?'warn':'ok');
     tick.style.display='block';tick.style.left=(100*f.limit/3.6/T.vmax).toFixed(1)+'%';
   }else tick.style.display='none';
-  {const on=!!T.fuel;$('rowW').hidden=$('rowC').hidden=!on;
+  {const on=!!T.fuel;$('fuelPanel').hidden=!on;
     if(on)for(const [k,val] of [['w',S.water],['c',S.coal]]){const cls=val<.1?'stop':val<.25?'warn':'';const b=$(k+'Bar');b.style.width=(val*100).toFixed(1)+'%';b.className=cls;
-      const use=k==='w'?S.useW:S.useC,rng=use>1e-7?val/use:1e9;setText($(k+'Pct'),Math.round(val*100)+'% · dá '+(rng>5e4?'—':fmtDist(rng)));const d=nextSupply(k),near=S.refill.includes(k);
-      setText($(k+'Dist'),near?'abastecendo':d==null?'—':(d<8?'aqui':fmtDist(d)));$('lamp'+k.toUpperCase()).className='lamp '+(near?'ok':cls);}}
+      const use=k==='w'?S.useW:S.useC,rng=use>1e-7?val/use:1e9;setText($(k+'Pct'),Math.round(val*100)+'%');const d=nextSupply(k),near=S.refill.includes(k);
+      const nx=near?'enchendo':d==null?'':(d<8?'aqui':'▸ '+fmtDist(d));setText($(k+'Dist'),nx);$('lamp'+k.toUpperCase()).className='ico '+(near?'ok':cls);
+      const tt=(k==='w'?'Água':'Carvão')+` ${Math.round(val*100)}% · dá para ${rng>5e4?'muito tempo':fmtDist(rng)}`+(d!=null?` · próxima ${k==='w'?"torre d'água":'plataforma de carvão'} em ${fmtDist(Math.max(0,d))}`:'');const row=$(k==='w'?'rowW':'rowC');if(row.title!==tt)row.title=tt;}}
   advise(T,bd);
   setText($('pts'),String(S.score));
   setText($('sub'),`${S.served} ${S.served===1?'parada':'paradas'} · ${(S.odo/1000).toFixed(1).replace('.',',')} km`);
