@@ -50,7 +50,17 @@ Seis locomotivas a vapor de bitola estreita, inspiradas nas máquinas reais das 
 | Douglas | 0-4-0WT | Andrew Barclay, 1918 |
 | Prince | 0-4-0STT | George England, 1863 |
 
-Também há uma diesel de carga e um trem-bala em bitola normal, que ainda serão revistos.
+Na bitola padrão (Linha Principal), o primeiro lote de cinco locomotivas a vapor britânicas, que partem do galpão da cidade-porto:
+
+| Locomotiva | Arranjo | Origem |
+|---|---|---|
+| GWR 5700 | 0-6-0PT | Great Western Railway, 1929 |
+| GWR 14xx | 0-4-2T | Great Western Railway, 1932 |
+| LMS Ivatt 2 | 2-6-0 com tênder | London Midland & Scottish, 1946 |
+| Black Five | 4-6-0 com tênder | LMS Stanier classe 5, 1934 |
+| BR Standard 4 | 4-6-0 com tênder | British Railways, 1951 |
+
+Também há uma diesel de carga e um trem-bala, ainda na linha sem fim antiga.
 
 Os modelos de bitola estreita são aproximações feitas a partir do arranjo de rodas, do tipo de tanque e das proporções conhecidas de cada máquina, sem plantas oficiais. Medidas e pinturas podem diferir das originais.
 
