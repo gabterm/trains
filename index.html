@@ -470,7 +470,14 @@ const JOBS=[];let TERJOB=false;
 function runJobs(budget){const t0=performance.now();while(JOBS.length&&performance.now()-t0<budget){const j=JOBS[0];if(j.dead&&j.dead()){JOBS.shift();continue;}
   const r0=Math.random;if(j.rng)Math.random=j.rng;let done=false;try{done=j.it.next().done;}catch(e){console.error('tarefa interrompida',e);done=true;}finally{if(j.rng)Math.random=r0;}
   if(done){JOBS.shift();if(j.onDone)j.onDone();}}}
-const inDepot=(x,z,m=0)=>{if(!DEPOTZ)return false;const dx=x-DEPOTZ.x,dz=z-DEPOTZ.z,c=Math.cos(DEPOTZ.h),sn=Math.sin(DEPOTZ.h),u=dx*c+dz*sn,v=-dx*sn+dz*c;return u>DEPOTZ.a-m&&u<DEPOTZ.b+m&&v>DEPOTZ.l0-m&&v<DEPOTZ.l1+m;};
+// estação central (cidade da bitola padrão): o pátio do galpão em leque fica do lado oposto às plataformas,
+// antes da estação no sentido da viagem; como a estação é montada conforme o sentido, a zona vale nos dois quadrantes opostos
+const isCentral=nd=>!!nd&&nd.net==='sg'&&!!nd.town&&nd.town.kind==='cidade';
+function cenZones(){if(!ISL||!ISL.nodes)return[];if(!ISL._cz)ISL._cz=ISL.nodes.filter(isCentral).map(n=>({x:n.x,z:n.z,y:n.y,h:Math.atan2(n.ports[1].z-n.ports[0].z,n.ports[1].x-n.ports[0].x)}));return ISL._cz;}
+function cenUV(C,x,z){const dx=x-C.x,dz=z-C.z,c=Math.cos(C.h),s=Math.sin(C.h),u=dx*c+dz*s,v=-dx*s+dz*c;return v>=0?[-u,v]:[u,-v];}
+const CEN_U0=110,CEN_U1=330,CEN_V0=4,CEN_V1=92;
+const inCentral=(x,z,m=0)=>{for(const C of cenZones()){const [U,V]=cenUV(C,x,z);if(U>CEN_U0-m&&U<CEN_U1+m&&V>CEN_V0-m&&V<CEN_V1+m)return true;}return false;};
+const inDepot=(x,z,m=0)=>{if(inCentral(x,z,m))return true;if(!DEPOTZ)return false;const dx=x-DEPOTZ.x,dz=z-DEPOTZ.z,c=Math.cos(DEPOTZ.h),sn=Math.sin(DEPOTZ.h),u=dx*c+dz*sn,v=-dx*sn+dz*c;return u>DEPOTZ.a-m&&u<DEPOTZ.b+m&&v>DEPOTZ.l0-m&&v<DEPOTZ.l1+m;};
 let WALES=false,TUN={hw:10.4,h:7.8,ow:14.5,oh:10.8};
 
 // ---------- renderização ----------
@@ -1125,6 +1132,7 @@ function islHeightAt(x,z,out){
   if(c&&c.d<60){d=c.d;const p=c.p;if(p.zone===1){/* ponte: o vale fica embaixo */}else if(p.zone===2){h=Math.max(h,p.y+5+3*(1-smooth(d/30)));zone=2;}else h=lerp(p.y-1.1,h,smooth((d-6)/38));}
   if(DEPOTZ){const dx=x-DEPOTZ.x,dz=z-DEPOTZ.z,c0=Math.cos(DEPOTZ.h),s0=Math.sin(DEPOTZ.h),u=dx*c0+dz*s0,v=-dx*s0+dz*c0;
     const du=Math.max(DEPOTZ.a-u,0,u-DEPOTZ.b),dv=Math.max(DEPOTZ.l0-v,0,v-DEPOTZ.l1),dd=Math.hypot(du,dv);if(dd<80)h=lerp(DEPOTZ.y-.03-1.12*smooth(dd/14),h,smooth(dd/80));}
+  for(const C of cenZones()){const [U,V]=cenUV(C,x,z),dd=Math.hypot(Math.max(CEN_U0-U,0,U-CEN_U1),Math.max(CEN_V0-V,0,V-CEN_V1));if(dd<60)h=lerp(C.y-1.1,h,smooth(dd/60));}
   if(out){out.w=islBiomeW(x,z,g);out.rel=g>60?(g-60)/8:0;out.zone=zone;out.d=d;out.lk=h<.7?1.05:9;out.tip=0;out.lat=c?c.lat:99;}
   return h;}
 // trecho do jogo a partir de uma ligação da ilha (dir 1: de a para b)
@@ -1519,7 +1527,7 @@ const cChim=col('#c8b0a8'),cBarn=col('#5a4a3a'),cTower=col('#9b9382');
 function canBuild(x,z,w,d,r,minTrack){
   const ca=Math.cos(r),sa=Math.sin(r);let lo=1e9,hi=-1e9;const info={};
   for(const [a,b] of [[0,0],[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]){const px=x+ca*a*w-sa*b*d,pz=z+sa*a*w+ca*b*d;
-    const c=fdist(px,pz);if(c&&c.d<minTrack)return null;const y=heightAt(px,pz,info);if(info.lk<1.4)return null;lo=Math.min(lo,y);hi=Math.max(hi,y);}
+    if(inCentral(px,pz,4))return null;const c=fdist(px,pz);if(c&&c.d<minTrack)return null;const y=heightAt(px,pz,info);if(info.lk<1.4)return null;lo=Math.min(lo,y);hi=Math.max(hi,y);}
   if(hi-lo>4)return null;return{lo,hi};
 }
 function addBuild(list,k,x,z,r,w,d,h,o={}){const cb=canBuild(x,z,w+4,d+4,r,o.minTrack||13);if(!cb)return false;
@@ -1685,6 +1693,102 @@ function shedEndGeo(W,H,n,doors,dw,dh,pitch){const sh=new THREE.Shape(),bw=W/n;s
 const sgKeys=()=>Object.keys(TRAINS).filter(k=>TRAINS[k].sg&&k!==S.trainKey);
 // locomotiva parada (com tênder, se tiver), sem fogo nem luz de cabine
 function parkedLoco(key){return TRAINS[key].consist.filter(c=>!/^(ngc|ngslate|coach)/.test(c)).map(c=>{const car=MAKERS[c]();if(car.ngRods)animRods(car,Math.random()*4);if(car.ctl&&car.ctl.glow)car.ctl.glow.visible=false;if(car.fire)car.fire.visible=false;return car;});}
+// estação central: prédio de três andares com pavilhões e torre do relógio, segunda plataforma
+// e cobertura em arco de ferro e vidro sobre as duas linhas, com lunetas envidraçadas nas pontas
+function clockFace(){return textPlane(3.6,3.6,(gg,w,h)=>{const r=w/2-4;gg.fillStyle='#f3eedf';gg.beginPath();gg.arc(w/2,h/2,r,0,7);gg.fill();gg.lineWidth=w*.05;gg.strokeStyle='#2a2b2e';gg.stroke();
+  gg.fillStyle='#2a2b2e';for(let k=0;k<12;k++){const a=k/12*Math.PI*2;gg.save();gg.translate(w/2,h/2);gg.rotate(a);gg.fillRect(-w*.012,-r*.9,w*.024,r*.16);gg.restore();}
+  const hand=(a,len,wd)=>{gg.save();gg.translate(w/2,h/2);gg.rotate(a);gg.fillRect(-wd/2,-len,wd,len);gg.restore();};hand(-Math.PI/3,r*.5,w*.035);hand(Math.PI/3,r*.78,w*.025);});}
+function* cenStationGen(g,place,LS,at,mid,PT,paint){
+  const B=(a,b,c)=>new THREE.BoxGeometry(a,b,c),own=m=>{m.userData.ownMat=true;return m;};
+  const ft=BMAT.house.map.clone();ft.needsUpdate=true;ft.repeat.set(12,2);const fac=own(new THREE.MeshPhongMaterial({map:ft,color:0xa86a50,shininess:4}));
+  place(B(72,12,11),fac,15.4,PT+6);place(meterUV(B(72.8,2.6,11.6)),M.brick,15.4,-.2);
+  place(B(73.2,.6,11.8),M.stone,15.4,PT+12.1);place(B(73,.35,11.4),M.stone,15.4,PT+4.2);
+  const rf=place(roofGeo(),M.slate,15.4,PT+12.4);rf.scale.set(73.6,4.2,12.4);
+  for(const ds of [-30,-18,-6,6,18,30])place(meterUV(B(1.2,3,2)),M.brick,15.4,PT+12.4+3.2,ds);
+  for(const ds of [-38,38]){place(B(8,14,13),fac,15.6,PT+7,ds);place(B(8.6,.6,13.6),M.stone,15.6,PT+14.1,ds);const r2=place(roofGeo(),M.slate,15.6,PT+14.4,ds,Math.PI/2);r2.scale.set(13.8,3.4,8.8);}
+  // torre do relógio no meio do prédio
+  place(B(7,16,7),fac,15.4,PT+20);place(B(7.8,.5,7.8),M.stone,15.4,PT+28.2);place(B(7.6,.4,7.6),M.stone,15.4,PT+19);
+  const cap=place(new THREE.ConeGeometry(5.4,6.5,4),M.slate,15.4,PT+31.7);cap.rotation.y+=Math.PI/4;
+  {const an=place(B(.01,.01,.01),M.stone,15.4,PT+23.4);for(const [x,z,ry] of [[0,3.56,0],[0,-3.56,Math.PI],[3.56,0,Math.PI/2],[-3.56,0,-Math.PI/2]]){const f=clockFace();f.position.set(x,0,z);f.rotation.y=ry;an.add(f);}}
+  // marquise de vidro do lado do largo
+  {const cw=place(B(30,.3,4.2),paint,23,PT+4.6);own(cw.material);const col=[];for(let ds=-14;ds<=14;ds+=7){const p=at(mid+ds);col.push([LS(p,24.8,-1.1),LS(p,24.8,PT+4.5),.22,.22]);}g.add(beamsMesh(col,paint));}
+  yield;
+  // segunda plataforma, junto à linha de cruzamento
+  place(meterUV(B(150,PT+.28,4.2)),M.brick,-7.2,(PT-.28)/2);place(B(150,.08,3.8),M.road,-7.2,PT);place(B(150,.14,.55),M.white,-5.35,PT+.02);
+  {const lp=[],ln=[];for(let ds=-64;ds<=64;ds+=16){const p=at(mid+ds);lp.push([LS(p,-8.4,PT),LS(p,-8.4,PT+3.9),.13,.13]);ln.push([LS(p,-8.4,PT+3.9),LS(p,-8.4,PT+4.48),.36,.36]);}
+    g.add(beamsMesh(lp,paint));g.add(beamsMesh(ln,M.lantern,false));}
+  yield;
+  // cobertura em arco: vidro no meio, ardósia junto às bases, costelas de ferro a cada 8 m, colunas do lado de fora
+  const s=10.05,c=-.15,r=6.5,Rr=(s*s+r*r)/(2*r),a=Math.asin(s/Rr),ys=PT+6.2,cy=ys-(Rr-r),LEN=136;
+  const glass=own(new THREE.MeshLambertMaterial({color:0xc9d6da,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false}));
+  const arch=(t0,tl,mat)=>{const geo=new THREE.CylinderGeometry(Rr,Rr,LEN,48,1,true,t0,tl);geo.rotateZ(Math.PI/2);return place(geo,mat,c,cy);};
+  arch(Math.PI/2-a*.72,a*1.44,glass).castShadow=false;arch(Math.PI/2-a,a*.28,M.slate);arch(Math.PI/2+a*.72,a*.28,M.slate);
+  place(meterUV(B(LEN,ys+1.1,.6)),M.brick,c-s-.3,(ys-1.1)/2);for(const e of [-1,1])place(meterUV(B(LEN/2-42,ys+1.1,.6)),M.brick,c+s+.3,(ys-1.1)/2,e*(LEN/4+21));
+  for(const sd of [-1,1])place(B(LEN+.4,.4,1.0),M.stone,c+sd*(s+.3),ys+.2);
+  const rib=[];for(let ds=-LEN/2;ds<=LEN/2+.1;ds+=8){const p=at(mid+ds);let prev=null;for(let k=0;k<=16;k++){const th=Math.PI/2-a+2*a*k/16,q=LS(p,c+Rr*Math.cos(th),cy+Rr*Math.sin(th));if(prev)rib.push([prev,q,.2,.32]);prev=q;}}
+  for(const e of [-1,1]){const p=at(mid+e*LEN/2);for(let X=-s+1.5;X<s-1;X+=2.4){const top=Math.sqrt(Rr*Rr-X*X)-(Rr-r);rib.push([LS(p,c+X,ys),LS(p,c+X,ys+top),.1,.1]);}}
+  g.add(own(beamsMesh(rib,paint)));
+  {const sh=new THREE.Shape();for(let k=0;k<=24;k++){const th=Math.PI/2-a+2*a*k/24,X=Rr*Math.cos(th),Y=Rr*Math.sin(th)-(Rr-r);k?sh.lineTo(X,Y):sh.moveTo(X,Y);}sh.closePath();
+    for(const e of [-1,1]){const geo=new THREE.ShapeGeometry(sh,24);geo.rotateY(Math.PI/2);place(geo,glass,c,ys,e*LEN/2).castShadow=false;place(B(.3,1.2,2*s+.6),paint,c,ys-.6,e*LEN/2);}}
+}
+// galpão em leque: giratória de 21,6 m, seis baias de tijolo com telhado contínuo e chaminés de fumaça,
+// ramal saindo da linha de cruzamento e oficina com chaminé alta do outro lado da giratória
+function* fanShedGen(seg,g,at,st,y,LOOP,offTrack){
+  // tudo medido pela reta da estação (o trecho antes dela pode fazer curva, conforme o lado de onde o trem veio)
+  const Rt=10.8,Lt=34,Tsl=st.p0-160,mid=(st.p0+st.p1)/2,pm=at(mid),h=pm.h,ch=Math.cos(h),sh=Math.sin(h),onS=(sl,lat)=>({x:pm.x+ch*(sl-mid)-sh*lat,z:pm.z+sh*(sl-mid)+ch*lat}),T=onS(Tsl,Lt),gy=y-1.1;
+  const phN=-h,phT=Math.PI/2-h,N=6,dl=.36,Ri=Rt+6,Ro=Ri+25,ph0=phN-N*dl/2,phL=N*dl,H=8;
+  const fg=new THREE.Group();fg.position.set(T.x,0,T.z);g.add(fg);
+  const own=m=>{m.userData.ownMat=true;return m;};
+  const put=(geo,mat,r,ph,yy,rot=ph)=>{const m=new THREE.Mesh(geo,mat);m.position.set(r*Math.sin(ph),yy,r*Math.cos(ph));m.rotation.y=rot;m.castShadow=true;m.receiveShadow=true;fg.add(m);return m;};
+  {const a=Tsl+Rt+.3,b=st.p0-25,f=sl=>Lt-(Lt-LOOP)*smooth((sl-a)/(b-a)),sp=[];for(let sl=a;sl<=b;sl+=STEP){const q=onS(sl,f(sl));sp.push({x:q.x,y,z:q.z,h:h+Math.atan((f(sl+1)-f(sl-1))/2)});}addTrack(g,sp,0,sp.length-1);}
+  // pátio de cinza em volta da giratória e na frente das baias
+  {const sh=new THREE.Shape();let first=true;const add=(R,ph)=>{const X=R*Math.sin(ph),Y=-R*Math.cos(ph);first?sh.moveTo(X,Y):sh.lineTo(X,Y);first=false;};
+    const A=ph0-.12,Bb=ph0+phL+.12;for(let k=0;k<=40;k++)add(Ro+5,A+(Bb-A)*k/40);for(let k=0;k<=40;k++)add(Rt+4,Bb+(A+2*Math.PI-Bb)*k/40);
+    const hole=new THREE.Path();hole.absarc(0,0,Rt+.6,0,Math.PI*2,true);sh.holes.push(hole);
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:1.05,bevelEnabled:false,curveSegments:40});geo.rotateX(-Math.PI/2);
+    const pad=new THREE.Mesh(geo,own(new THREE.MeshStandardMaterial({color:0x6a645b,roughness:1,map:TX.ballast})));pad.position.y=gy;pad.receiveShadow=true;fg.add(pad);}
+  // giratória
+  {const rim=new THREE.Mesh(new THREE.RingGeometry(Rt+.05,Rt+.6,56).rotateX(-Math.PI/2),M.ashlar);rim.position.y=y;fg.add(rim);
+    const wall=new THREE.Mesh(new THREE.CylinderGeometry(Rt+.05,Rt+.05,.75,56,1,true),own(new THREE.MeshStandardMaterial({color:0x6a665e,roughness:.95,side:THREE.BackSide})));wall.position.y=y-.36;fg.add(wall);
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(Rt+.05,56).rotateX(-Math.PI/2),own(new THREE.MeshStandardMaterial({color:0x2e2c29,roughness:1})));fl.position.y=y-.7;fl.receiveShadow=true;fg.add(fl);
+    const rr=new THREE.Mesh(new THREE.TorusGeometry(Rt-.3,.05,6,72).rotateX(Math.PI/2),M.railTop);rr.position.y=y-.64;fg.add(rr);
+    const deck=new THREE.Group();deck.position.y=y;deck.rotation.y=phT;fg.add(deck);const ga=(TR().gauge||1.435)/2+.035;
+    for(const sx of [-1,1]){const gd=new THREE.Mesh(new THREE.BoxGeometry(.34,.62,Rt*2-.1),M.sigPost);gd.position.set(sx*(ga+.45),-.36,0);gd.castShadow=true;deck.add(gd);
+      const rl=new THREE.Mesh(new THREE.BoxGeometry(.07,.16,Rt*2-.1),M.railTop);rl.position.set(sx*ga,RAIL_TOP-.08,0);deck.add(rl);}
+    for(let z=-Rt+.4;z<Rt;z+=.6){const pl=new THREE.Mesh(new THREE.BoxGeometry(ga*2+1.4,.08,.45),M.wood);pl.position.set(0,.13,z);pl.receiveShadow=true;deck.add(pl);}
+    const hut=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.2,1.6),M.wood);hut.position.set(ga+1.45,1.2,Rt-1.3);hut.castShadow=true;deck.add(hut);}
+  yield;
+  // vias das baias, com locomotivas paradas de frente para a parede do fundo (as chaminés ficam sob os exaustores)
+  const others=sgKeys();
+  for(let k=0;k<N;k++){const ph=ph0+dl*(k+.5),hh=Math.PI/2-ph,pts=[];for(let r=Rt+.3;r<=Ro-1.2;r+=STEP)pts.push({x:T.x+r*Math.sin(ph),y,z:T.z+r*Math.cos(ph),h:hh});addTrack(g,pts,0,pts.length-1);
+    put(new THREE.BoxGeometry(1.8,.6,.35),M.armRed,Ro-.9,ph,y+.55);
+    if(k%3!==1&&others.length){const cars=parkedLoco(others[(k*5+seg.seed)%others.length]);let d=Ro-2;
+      for(const c of cars){const r=d-c.L/2;c.g.position.set(T.x+r*Math.sin(ph),y+RAIL_TOP,T.z+r*Math.cos(ph));c.g.rotation.set(0,-hh-Math.PI/2,0,'YXZ');g.add(c.g);d-=c.L+.9;}}
+    if(k%2)yield;}
+  // o prédio em leque
+  {const brick=own(M.brick.clone());brick.map=TXB.brick.clone();brick.map.needsUpdate=true;brick.map.repeat.set(Ro*phL/3.2,(H+1.1)/1.6);brick.side=THREE.DoubleSide;
+    put(new THREE.CylinderGeometry(Ro,Ro,H+1.1,48,1,true,ph0,phL),brick,0,0,gy+(H+1.1)/2,0);
+    const lint=own(M.brick.clone());lint.map=TXB.brick.clone();lint.map.needsUpdate=true;lint.map.repeat.set(Ri*phL/3.2,1.2);lint.side=THREE.DoubleSide;
+    put(new THREE.CylinderGeometry(Ri,Ri,1.8,48,1,true,ph0,phL),lint,0,0,y+H-.9,0);
+    for(let k=0;k<=N;k++)put(meterUV(new THREE.BoxGeometry(1.3,H+1.1,1.3)),M.brick,Ri,ph0+dl*k,gy+(H+1.1)/2);
+    for(const ph of [ph0,ph0+phL])put(meterUV(new THREE.BoxGeometry(.6,H+1.1,Ro-Ri)),M.brick,(Ri+Ro)/2,ph,gy+(H+1.1)/2);
+    for(let k=0;k<N;k++){const ph=ph0+dl*(k+.5);put(new THREE.BoxGeometry(2.4,2.6,.14),M.win,Ro+.02,ph,y+3.4);put(new THREE.BoxGeometry(2.8,.25,.4),M.stone,Ro+.1,ph,y+2);}
+    const Rm=(Ri+Ro)/2,lg=new THREE.LatheGeometry([new THREE.Vector2(Ri-1,y+H),new THREE.Vector2(Rm,y+H+3.6),new THREE.Vector2(Ro+1,y+H)],48,ph0,phL);
+    const roof=new THREE.Mesh(lg,M.slate);roof.castShadow=true;roof.receiveShadow=true;fg.add(roof);
+    const gab=new THREE.Shape();gab.moveTo(Ri-1,0);gab.lineTo(Rm,3.6);gab.lineTo(Ro+1,0);gab.closePath();
+    for(const ph of [ph0,ph0+phL]){const m=new THREE.Mesh(new THREE.ShapeGeometry(gab),brick);m.position.y=y+H;m.rotation.y=ph-Math.PI/2;fg.add(m);}
+    for(let k=0;k<N;k++){const ph=ph0+dl*(k+.5),rv=Ro-4.5,yr=y+H+3.6*(Ro+1-rv)/(Ro+1-Rm);put(new THREE.BoxGeometry(1.1,2.2,1.1),M.sigPost,rv,ph,yr+.7);put(new THREE.BoxGeometry(1.6,.18,1.6),M.sigPost,rv,ph,yr+1.85);}}
+  yield;
+  // oficina do outro lado da giratória, com via própria e chaminé
+  {const ph=phT+Math.PI,hh=Math.PI/2-ph,pts=[];for(let r=Rt+.3;r<=Rt+44;r+=STEP)pts.push({x:T.x+r*Math.sin(ph),y,z:T.z+r*Math.cos(ph),h:hh});addTrack(g,pts,0,pts.length-1);
+    const wl=34,ww=14,c0=Rt+8+wl/2,ox=-2*Math.sin(phN),oz=-2*Math.cos(phN);
+    const putW=(geo,mat,along,yy,rot=ph)=>{const m=new THREE.Mesh(geo,mat);m.position.set(along*Math.sin(ph)+ox,yy,along*Math.cos(ph)+oz);m.rotation.y=rot;m.castShadow=true;m.receiveShadow=true;fg.add(m);return m;};
+    putW(meterUV(new THREE.BoxGeometry(ww,9+1.1,wl)),M.brick,c0,gy+5.05);
+    const rf=putW(roofGeo(),M.slate,c0,y+9,ph+Math.PI/2);rf.scale.set(wl+1,3.2,ww+1);
+    putW(new THREE.BoxGeometry(5.2,6.6,.12),M.win,Rt+8-.08,y+2.2);
+    for(let k=-2;k<=2;k++)for(const sx of [-1,1]){const m=putW(new THREE.BoxGeometry(.12,2.4,2.2),M.win,c0+k*6,y+4.2);m.position.x+=sx*(ww/2+.04)*Math.cos(ph);m.position.z-=sx*(ww/2+.04)*Math.sin(ph);}
+    const chm=putW(new THREE.CylinderGeometry(.75,1.1,20,12),M.brick,c0+wl/2-3,gy+10);chm.position.x+=(ww/2+2.5)*Math.cos(ph);chm.position.z-=(ww/2+2.5)*Math.sin(ph);}
+}
 function buildDepot(seg,g,at){
   const SGD=TR().gauge>1;
   const D=seg.depot,pc=at(D.c),wall=WALES&&!SGD?M.ashlar:M.brick,LEN=SGD?46:WALES?14:24,W=SGD?17.4:WALES?6.4:7.2,H=SGD?6.8:WALES?4.6:6,y=WALES?pc.y+.05:pc.y-1.1;
@@ -2131,12 +2235,14 @@ function* buildFullGen(seg){
     g.add(beamsMesh(poles,M.mast));g.add(beamsMesh(insul,M.insul,false));
   }else{
     // linha de telégrafo britânica: poste alto com três travessas e quatro isoladores em cada
-    const ARMS=[7.0,7.65,8.3],OFF=[-1.05,-.42,.42,1.05],PL=-4.8;
-    for(let sl=20;sl<seg.L;sl+=55){const p=at(sl);if(p.zone===2||(sl>seg.st.p0-45&&sl<seg.st.p1+10))continue;
+    const ARMS=[7.0,7.65,8.3],OFF=[-1.05,-.42,.42,1.05],PL=-4.8,cenS=!!(seg.isl&&ISL&&isCentral(ISL.nodes[seg.isl.node])),gapA=seg.st.p0-(cenS?90:45),gapB=seg.st.p1+(cenS?50:10);
+    for(let sl=20;sl<seg.L;sl+=55){const p=at(sl);if(p.zone===2||(sl>gapA&&sl<gapB))continue;
       poles.push([LP(p,PL,-.9),LP(p,PL,8.7),.28,.28]);
       for(const h of ARMS){poles.push([LP(p,PL-1.3,h),LP(p,PL+1.3,h),.14,.12]);for(const o of OFF)insul.push([LP(p,PL+o,h+.06),LP(p,PL+o,h+.22),.09,.09]);}}
     const wires=[];for(const h of ARMS)for(const o of OFF)wires.push([[PL+o,h+.19],[PL+o,h+.23]]);
-    for(let a=0;a<n;a+=150){const b=Math.min(n,a+150);g.add(new THREE.Mesh(ribbonGeo(pts,a,b,wires),M.wire));}
+    // na estação central os fios terminam antes da cobertura em arco
+    const wr=cenS?[[0,Math.floor((gapA+15)/STEP)],[Math.ceil((gapB-15)/STEP),n]]:[[0,n]];
+    for(const [w0,w1] of wr)for(let a=w0;a<w1;a+=150){const b=Math.min(w1,a+150);g.add(new THREE.Mesh(ribbonGeo(pts,a,b,wires),M.wire));}
     g.add(beamsMesh(poles,M.wood));g.add(beamsMesh(insul,M.insul,false));
   }
   {const fence=[],panels=[];const st0=seg.st,smid=(st0.p0+st0.p1)/2;let prev=[null,null];
@@ -2171,6 +2277,7 @@ function* buildFullGen(seg){
     const tag=m=>{m.userData.ownMat=true;return m;};
     const place=(geo,mat,lat,dy,ds=0,yaw=0)=>{const m=new THREE.Mesh(geo,mat);const q=LS(pm,lat,0);m.position.set(q.x+Math.cos(pm.h)*ds,y+dy,q.z+Math.sin(pm.h)*ds);m.rotation.set(0,-pm.h+yaw+(SD<0?Math.PI:0),0);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
     const B=(sx,sy,sz)=>new THREE.BoxGeometry(sx,sy,sz);
+    const CEN=!!(seg.isl&&ISL&&isCentral(ISL.nodes[seg.isl.node]));
     yield;
     // plataforma
     place(meterUV(B(170,PT+.28,4.6)),WALES?M.ashlar:M.brick,4.45,(PT-.28)/2);
@@ -2181,18 +2288,19 @@ function* buildFullGen(seg){
     // prédio
     const ftex=(WALES?FS.map:BMAT.house.map).clone();ftex.needsUpdate=true;ftex.repeat.set(4,1);
     const wallM=tag(new THREE.MeshPhongMaterial({map:ftex,color:WALES?0xffffff:0x9a5a44,shininess:4}));
-    place(B(26,6,9),wallM,14.4,PT+3);place(meterUV(B(26.6,2.6,9.6)),WALES?M.ashlar:M.brick,14.4,-.2);
+    if(!CEN){place(B(26,6,9),wallM,14.4,PT+3);place(meterUV(B(26.6,2.6,9.6)),WALES?M.ashlar:M.brick,14.4,-.2);
     const rf=place(roofGeo(),M.slate,14.4,PT+6);rf.scale.set(27.2,3.6,10.2);
     for(const ds of [-9,0,9])place(meterUV(B(1.1,2.6,1.8)),M.brick,14.4,PT+6+2.4,ds);
-    place(B(2.2,3.4,.25),paint,9.82,PT+1.7,4);
+    place(B(2.2,3.4,.25),paint,9.82,PT+1.7,4);}
+    else yield* cenStationGen(g,place,LS,at,mid,PT,paint);
     yield;
     // cobertura em balanço com lambrequim serrilhado
-    const can=place(B(56,.22,6.4),paint,6.6,PT+4.55);can.rotation.set(-.09,-pm.h+Math.PI,0,'YXZ');
+    if(!CEN){const can=place(B(56,.22,6.4),paint,6.6,PT+4.55);can.rotation.set(-.09,-pm.h+Math.PI,0,'YXZ');
     const vt=canvasTex(64,64,(gg,w,h)=>{gg.fillStyle='#fff';gg.beginPath();gg.moveTo(0,0);gg.lineTo(w,0);gg.lineTo(w,h*.55);gg.lineTo(w*.75,h);gg.lineTo(w/2,h*.55);gg.lineTo(w*.25,h);gg.lineTo(0,h*.55);gg.closePath();gg.fill();},true);vt.repeat.set(56/.55,1);
-    const val=place(new THREE.PlaneGeometry(56,.75),tag(new THREE.MeshLambertMaterial({map:vt,color:R.cream,alphaTest:.5,side:THREE.DoubleSide})),3.42,PT+3.95);
+    const val=place(new THREE.PlaneGeometry(56,.75),tag(new THREE.MeshLambertMaterial({map:vt,color:R.cream,alphaTest:.5,side:THREE.DoubleSide})),3.42,PT+3.95);}
     const cols=[],lamps=[],lant=[],bench=[];
-    for(let k=-24;k<=24;k+=8){const p=at(mid+k);cols.push([LS(p,4.3,PT),LS(p,4.3,PT+4.2),.2,.2],[LS(p,4.3,PT+3.6),LS(p,3.6,PT+4.15),.1,.1],[LS(p,4.3,PT+3.6),LS(p,5.2,PT+4.3),.1,.1]);}
-    g.add(tag(beamsMesh(cols,paint)));
+    if(!CEN)for(let k=-24;k<=24;k+=8){const p=at(mid+k);cols.push([LS(p,4.3,PT),LS(p,4.3,PT+4.2),.2,.2],[LS(p,4.3,PT+3.6),LS(p,3.6,PT+4.15),.1,.1],[LS(p,4.3,PT+3.6),LS(p,5.2,PT+4.3),.1,.1]);}
+    if(cols.length)g.add(tag(beamsMesh(cols,paint)));
     for(let sl=st.p0+8;sl<st.p1-4;sl+=16){if(Math.abs(sl-mid)<30)continue;const p=at(sl);lamps.push([LS(p,6.1,PT),LS(p,6.1,PT+3.9),.13,.13],[LS(p,6.1,PT+4.48),LS(p,6.1,PT+4.62),.42,.42]);lant.push([LS(p,6.1,PT+3.9),LS(p,6.1,PT+4.48),.36,.36]);}
     g.add(tag(beamsMesh(lamps,paint)));g.add(beamsMesh(lant,M.lantern,false));
     for(let sl=st.p0+14;sl<st.p1-10;sl+=24){const p=at(sl),q=at(sl+2.4);bench.push([LS(p,5.7,PT+.48),LS(q,5.7,PT+.48),.5,.08],[LS(p,5.98,PT+.8),LS(q,5.98,PT+.8),.06,.48]);}
@@ -2278,6 +2386,7 @@ function* buildFullGen(seg){
         parts.push([P(lat,0,-1.1-7.5),P(lat,H-1.25,-1.3),2.0,.35]);}
       g.add(tag(beamsMesh(parts,paint)));}
     }
+    if(seg.isl&&ISL&&isCentral(ISL.nodes[seg.isl.node]))yield* fanShedGen(seg,g,at,st,y,LOOP,offTrack);
     yield;
     // armazém de cargas junto ao desvio
     {const pa=at(st.p1+150),q=LP(pa,SID+8.5,0),gy=pa.y-1.1;
