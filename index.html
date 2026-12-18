@@ -197,6 +197,8 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
   <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h4l5-4.5v14l-5-4.5h-4z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.8 6.3a8 8 0 0 1 0 11.4"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h4l5-4.5v14l-5-4.5h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="8.5" width="9" height="7" rx="3.5"/><rect x="12.5" y="8.5" width="9" height="7" rx="3.5"/></symbol>
+  <symbol id="i-unlink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="1.5" y="8.5" width="8.5" height="7" rx="3.5"/><rect x="14" y="8.5" width="8.5" height="7" rx="3.5"/><path d="M12 4.5v3M12 16.5v3"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></symbol>
 </svg>
 <div id="ui" hidden>
@@ -223,6 +225,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     <div class="tools">
       <button class="ibtn" id="camBtn" title="Trocar a câmera (C)"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><span class="cap" id="camName">Cabine</span></button>
       <button class="ibtn" id="revBtn" title="Inverter o reversor (R)" aria-label="Inverter o reversor (R)"><svg class="ic" aria-hidden="true"><use href="#i-rev"/></svg><span class="cap" id="revName">Frente</span></button>
+      <button class="ibtn" id="cplBtn" hidden title="Desengatar os vagões (U)" aria-label="Desengatar os vagões"><svg class="ic" aria-hidden="true"><use href="#i-unlink"/></svg><span class="cap" id="cplName">0</span></button>
       <button class="ibtn" id="cleanBtn" title="Esconder o painel (V)" aria-label="Esconder o painel"><svg class="ic" aria-hidden="true"><use id="cleanUse" href="#i-eyeoff"/></svg></button>
       <button class="ibtn" id="pauseBtn" title="Pausar (P)" aria-label="Pausar"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
       <button class="ibtn" id="muteBtn" title="Som" aria-label="Desligar som"><svg class="ic" aria-hidden="true"><use id="muteUse" href="#i-sound"/></svg></button>
@@ -362,7 +365,7 @@ const NAMES=['Ashcombe','Little Brindle','Hadley Cross','Netherby','Kingsmoor','
 const CAMS=[{id:'cab',name:'Cabine'},{id:'orbit',name:'Externa'},{id:'side',name:'Beira da linha'}];
 
 // ---------- estado ----------
-const S={dir:1,useW:0,useC:0,water:1,coal:1,press:1,over:false,fuelWarn:{},refill:'',ctlReg:0,ctlBrk:0,mode:'menu',trainKey:'talyllyn',s:0,v:0,segs:[],ghost:null,score:0,served:0,odo:0,day:.2,nameIdx:0,
+const S={rakes:[],dir:1,useW:0,useC:0,water:1,coal:1,press:1,over:false,fuelWarn:{},refill:'',ctlReg:0,ctlBrk:0,mode:'menu',trainKey:'talyllyn',s:0,v:0,segs:[],ghost:null,score:0,served:0,odo:0,day:.2,nameIdx:0,
   input:{acc:false,brk:false},t:0,autoChoiceDone:false,tun:0,cam:'orbit',
   look:{yaw:0,pitch:0},orbit:{az:0,el:.32,dist:46},side:null};
 const TR=()=>TRAINS[S.trainKey];
@@ -2197,7 +2200,7 @@ function mkNGTender(paint){LINE_BAND=null;const g=new THREE.Group(),L=3.1,car={g
   bx(g,1.32,.1,2.3,0,1.44,.1,LOCO.coalS);coalHeap(g,0,1.48,.0,1.25,1.9,.38,380);bx(g,.6,.3,.4,0,1.66,1.05,LOCO.black);
   for(const sx of [-1,1]){bx(g,.035,.035,2.3,sx*.69,1.66,.1,LOCO.black);for(const zz of [-1,0,1.1])bx(g,.03,.14,.03,sx*.69,1.58,zz,LOCO.black);}
   return finishCar(car);}
-function mkNGCoach(paint){LINE_BAND=null;const g=new THREE.Group(),L=6.0,car={g,L,zs:[-1.5,1.5],bogies:[],wheels:[]};
+function mkNGCoach(paint){LINE_BAND=null;const g=new THREE.Group(),L=6.0,car={mass:.55,g,L,zs:[-1.5,1.5],bogies:[],wheels:[]};
   bx(g,1.5,.22,L-.1,0,.62,0,LOCO.black);for(const z of [-1.5,1.5]){for(const sx of [-1,1])car.wheels.push({m:wheel(g,.28,sx*NG_G,.28,z,LOCO.black,false),r:.28});cylX(g,.04,.62,0,.28,z,LOCO.steel,8);
     for(const sx of [-1,1]){bx(g,.12,.26,.3,sx*.47,.36,z,LOCO.iron);bx(g,.05,.06,1.1,sx*.47,.5,z,LOCO.iron);}}
   for(const sz of [-1,1]){bx(g,1.7,.3,.1,0,.76,sz*(L/2-.05),LOCO.black);endGear(g,car,sz*L/2,sz,.8,.55);}
@@ -2214,7 +2217,7 @@ function mkNGCoach(paint){LINE_BAND=null;const g=new THREE.Group(),L=6.0,car={g,
   const R=1.6,a=Math.asin(1.08/R);const roof=mk(new THREE.CylinderGeometry(R,R,L-.15,24,1,true,Math.PI-a,2*a),LMT(0x9a9da3,.6,.1,{side:THREE.DoubleSide}),g,0,0,0);roof.rotation.x=Math.PI/2;roof.position.y=2.38-R;
   for(let i=1;i<nC;i++)cylY(g,.05,.06,.12,0,2.42,-L/2+.25+cl*i,LOCO.black,10);
   return finishCar(car);}
-function mkNGSlate(){const g=new THREE.Group(),L=3.0,car={g,L,zs:[-.55,.55],bogies:[],wheels:[]};
+function mkNGSlate(){const g=new THREE.Group(),L=3.0,car={mass:.3,g,L,zs:[-.55,.55],bogies:[],wheels:[]};
   bx(g,1.3,.2,L-.1,0,.6,0,LOCO.wood);for(const z of [-.55,.55]){for(const sx of [-1,1])car.wheels.push({m:wheel(g,.22,sx*NG_G,.22,z,LOCO.black,false),r:.22});cylX(g,.04,.62,0,.22,z,LOCO.steel,8);}
   for(const sx of [-1,1])for(const dy of [.85,1.1])bx(g,.05,.06,L-.3,sx*.6,dy,0,LOCO.iron);for(const z of [-1.2,0,1.2])for(const sx of [-1,1])bx(g,.06,.6,.06,sx*.6,.95,z,LOCO.iron);
   for(let k=0;k<6;k++){const s=bx(g,1.0,.03,.55,0,.75+k*.05,-.9+(k%3)*.9,LOCO.grey);s.rotation.y=(Math.random()-.5)*.1;}
@@ -2250,8 +2253,9 @@ function buildTrain(){
   for(const c of train){scene.remove(c.g);c.g.traverse(o=>{if(o.geometry&&o.geometry!==BOX)o.geometry.dispose();});}
   for(const s of smokes)s.sp.visible=false;
   if(train.cpl)for(const c of train.cpl)for(const m of c)scene.remove(m);
+  for(const r of [...(S.rakes||[])])dropRake(r);S.rakes=[];
   train=TR().consist.map(k=>{const c=MAKERS[k]();scene.add(c.g);return c;});
-  if(train.every(c=>c.hookF)){train.cpl=[];for(let i=0;i<train.length-1;i++){const c=[0,1,2].map(()=>{const m=new THREE.Mesh(LINKGEO,LOCO.iron);m.castShadow=true;scene.add(m);return m;});train.cpl.push(c);}}
+  train.cpl=train.every(c=>c.hookF)?makeCpl(train,null):null;
   train.forEach(c=>c.g.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.isMeshStandardMaterial&&!ENV_MATS.includes(m))ENV_MATS.push(m);}));
 }
 const tv1=new V3(),tv2=new V3(),fwdV=new V3();
@@ -2263,9 +2267,10 @@ function animRods(car,sv){if(!car.ngRods)return;const D=car.drv;for(const r of c
       setBeam(r.ecc,rp,lkP(-.19),.03,.05);const die=lkP(.1);r.die.position.copy(die);
       const lt=new V3(r.sd*(D.cx+.08),D.vY,ch.z+.02),lb=new V3(r.sd*(D.cx+.08),D.cylY-.06,ch.z);setBeam(r.cl,lb,lt,.03,.06);setBeam(r.rad,die,lt,.03,.05);
       setBeam(r.vr,new V3(r.sd*D.cx,D.vY,D.vZ),lt,.025,.025);}}
-function placeTrain(){
-  let sf=S.s;
-  for(const car of train){
+// posiciona uma fila de veículos a partir da frente (sFront) para trás; serve para o trem e para composições paradas
+function placeRun(cars,sFront,cpl,sw,isTrain){
+  let sf=sFront;const n=cars.length;
+  cars.forEach((car,i)=>{
     const sc=sf-car.L/2;
     const s1=sc-car.zs[0],s2=sc-car.zs[1];
     const p1=poseAt(s1),p2=poseAt(s2);
@@ -2276,22 +2281,59 @@ function placeTrain(){
     const hd=Math.atan2(fwdV.z,fwdV.x),pitch=Math.asin(clamp(fwdV.y,-1,1));
     car.g.rotation.set(pitch,-hd-Math.PI/2,0,'YXZ');car.hd=hd;
     for(const b of car.bogies){const pb=poseAt(sc-b.z);let d=pb.h-hd;d=Math.atan2(Math.sin(d),Math.cos(d));b.g.rotation.y=-d;}
-    for(const w of car.wheels)w.m.rotation.x=-S.s/w.r;
+    for(const w of car.wheels)w.m.rotation.x=-sw/w.r;
     if(car.rods)for(const r of car.rods){
-      const th=-S.s/.78+(r.side>0?Math.PI/2:0),cy=.78,rad=.36;
+      const th=-sw/.78+(r.side>0?Math.PI/2:0),cy=.78,rad=.36;
       const pin=z=>new V3(r.x,cy+rad*Math.cos(th),z+rad*Math.sin(th));
       const a=pin(r.zs[0]),b=pin(r.zs[2]);setBeam(r.coupling,a,b,.07,.13);r.coupling.position.x=r.x*1.06;
       const cz=-3.2+rad*Math.sin(th)*.9,cross=new V3(r.x*1.08,1.28,cz);r.cross.position.copy(cross);
       setBeam(r.main,pin(r.zs[1]).setX(r.x*1.12),cross.clone().setX(r.x*1.12),.08,.15);
     }
-    if(car.zs){(train.axleS||(train.axleS=[]));const base=train.indexOf(car)*2;train.axleS[base]=sc-car.zs[0];train.axleS[base+1]=sc-car.zs[car.zs.length-1];}
-    animRods(car,S.s);
+    if(isTrain&&car.zs){(train.axleS||(train.axleS=[]));const base=i*2;train.axleS[base]=sc-car.zs[0];train.axleS[base+1]=sc-car.zs[car.zs.length-1];}
+    animRods(car,sw);
+    if(car.hangF)car.hangF.visible=i===0;if(car.hangR)car.hangR.visible=i===n-1;
     sf-=car.L+(TR().gap||GAP);
-  }
-  if(train.cpl)train.cpl.forEach((c,i)=>{const a=train[i],b=train[i+1];a.g.updateMatrixWorld();b.g.updateMatrixWorld();
-    const A=a.g.localToWorld(a.hookR.clone()),Bp=b.g.localToWorld(b.hookF.clone());a.hangR.visible=false;b.hangF.visible=false;
+  });
+  if(cpl)cpl.forEach((c,i)=>{const a=cars[i],b=cars[i+1];if(!a||!b)return;a.g.updateMatrixWorld();b.g.updateMatrixWorld();
+    const A=a.g.localToWorld(a.hookR.clone()),Bp=b.g.localToWorld(b.hookF.clone());
     const d=A.distanceTo(Bp),sag=Math.max(.03,(.44-d)*.55);
     c.forEach((m,k)=>{const t=(k+.5)/3;m.position.lerpVectors(A,Bp,t);m.position.y-=sag*Math.sin(Math.PI*t);m.lookAt(Bp);if(k%2)m.rotateZ(Math.PI/2);});});
+}
+function placeTrain(){placeRun(train,S.s,train.cpl,S.s,true);}
+// elos de corrente entre veículos vizinhos (refeitos quando a composição muda)
+function makeCpl(cars,old){if(old)for(const c of old)for(const m of c)scene.remove(m);if(!cars.every(c=>c.hookF&&c.hookR))return null;
+  const out=[];for(let i=0;i<cars.length-1;i++)out.push([0,1,2].map(()=>{const m=new THREE.Mesh(LINKGEO,LOCO.iron);m.castShadow=true;scene.add(m);return m;}));return out;}
+const runLen=cars=>cars.reduce((a,c)=>a+c.L,0)+Math.max(0,cars.length-1)*(TR().gap||GAP);
+const CARMASS=c=>c.mass!=null?c.mass:.45;
+// ---------- composições paradas na linha e engate ----------
+// S.rakes: [{cars,cpl,s}] com s = frente da composição (lado do trem); o trem engata recuando devagar até encostar
+function addRake(cars,sFront){cars.forEach(c=>{scene.add(c.g);c.g.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.isMeshStandardMaterial&&!ENV_MATS.includes(m))ENV_MATS.push(m);});});
+  const r={cars,cpl:makeCpl(cars,null),s:sFront};placeRun(cars,sFront,r.cpl,sFront*1.7,false);S.rakes.push(r);return r;}
+function dropRake(r){for(const c of r.cars){scene.remove(c.g);c.g.traverse(o=>{if(o.geometry&&o.geometry!==BOX)o.geometry.dispose();});}if(r.cpl)for(const c of r.cpl)for(const m of c)scene.remove(m);S.rakes=S.rakes.filter(x=>x!==r);}
+const baseLen=()=>TR().consist.length;
+const wagons=()=>Math.max(0,train.length-baseLen());
+function extraMass(){let m=0;for(let i=baseLen();i<train.length;i++)m+=CARMASS(train[i]);return m;}
+function couplingCheck(T){
+  if(!S.rakes.length)return;const tl=runLen(train),rear=S.s-tl,gap=T.gap||GAP;
+  for(const r of S.rakes){const rl=runLen(r.cars),rf=r.s,rb=r.s-rl;
+    if(S.dir<0&&rf<=rear+gap+.5&&rear-rf<gap){ // encostou atrás, recuando
+      const kmh=S.v*3.6;
+      if(S.v<.03){S.s=rf+tl+gap;S.v=0;return;}
+      if(kmh<=5.5){const m0=1+extraMass(),m1=r.cars.reduce((a,c)=>a+CARMASS(c),0);
+        train=train.concat(r.cars);train.cpl=makeCpl(train,train.cpl);if(r.cpl)for(const c of r.cpl)for(const m of c)scene.remove(m);S.rakes=S.rakes.filter(x=>x!==r);
+        S.v*=m0/(m0+m1);S.s=rf+tl+gap;couplingSound(r.cars.length,'engate');toast(`Engatado: ${r.cars.length} ${r.cars.length===1?'vagão':'vagões'}`,'Agora o trem está mais pesado · U desengata');S.score+=20;}
+      else{S.s=rf+tl+gap+.02;if(kmh>1){couplingSound(r.cars.length,'choque');S.score-=20;toast(`Choque a ${Math.round(kmh)} km/h`,'Para engatar, encoste a 5 km/h ou menos · −20');}S.v=0;}
+      return;}
+    if(rb>=S.s-.5&&S.s>rb-gap){S.s=rb-gap;S.v=0;toast('Vagões parados à frente','Engate só pela traseira: dê a volta de ré');return;}
+  }
+}
+function uncouple(){
+  if(S.mode!=='play')return;if(!wagons()){toast('Nenhum vagão engatado','');return;}
+  if(S.v>.3){toast('Pare o trem antes de desengatar','');return;}
+  const n0=baseLen(),loose=train.splice(n0);const sF=S.s-runLen(train)-(TR().gap||GAP);
+  couplingSound(0,'solta');
+  train.cpl=makeCpl(train,train.cpl);const r={cars:loose,cpl:makeCpl(loose,null),s:sF};S.rakes.push(r);placeRun(loose,sF,r.cpl,S.s,false);
+  toast(`Desengatado: ${loose.length} ${loose.length===1?'vagão ficou':'vagões ficaram'} na linha`,'Recue devagar para engatar de novo');
 }
 
 // ---------- cabine (vista de dentro) ----------
@@ -2379,6 +2421,7 @@ function choose(i){const s=lastSeg();if(S.s<s.s0+s.L){s.choice=i;drawSign(s);upd
 $('jL').addEventListener('click',()=>choose(0));$('jR').addEventListener('click',()=>choose(1));
 $('hornBtn').addEventListener('click',()=>{audioInit();horn();});
 $('revBtn').addEventListener('click',toggleDir);
+$('cplBtn').addEventListener('click',uncouple);
 function setCam(id){S.cam=id;const c=CAMS.find(x=>x.id===id);$('camName').textContent=c.name;S.side=null;
   if(id==='cab'){S.look.yaw=0;S.look.pitch=-.04;}else if(id==='orbit'){S.orbit.az=0;S.orbit.el=.3;S.orbit.dist=46;}}
 function nextCam(){const i=CAMS.findIndex(c=>c.id===S.cam);setCam(CAMS[(i+1)%CAMS.length].id);}
@@ -2393,6 +2436,7 @@ window.addEventListener('keydown',e=>{
   else if(e.code==='ArrowRight'||e.code==='KeyD'||e.code==='KeyE'){choose(1);e.preventDefault();}
   else if(e.code==='KeyH'){audioInit();horn();}
   else if(e.code==='KeyR')toggleDir();
+  else if(e.code==='KeyU')uncouple();
   else if(e.code==='KeyC')nextCam();
   else if(e.code==='KeyV')toggleClean();
   else if(e.code==='KeyP'||e.code==='Escape')setPaused(true);
@@ -2444,6 +2488,35 @@ function railClick(i){
 function clank(delay,i){
   if(!AC||muted)return;const t=AC.currentTime+delay,v=.07/(1+i*.3);
   for(const [f,d] of [[523,.18],[781,.14],[1187,.1],[1630,.08]]){const o=AC.createOscillator();o.type='triangle';o.frequency.value=f*(.97+Math.random()*.06);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}
+}
+// ---------- sons de engate ----------
+// ruído filtrado e tons curtos que decaem, mandados ao barramento com compressor
+function sfxNoise(t,dur,type,f,Q,vol,rate=1){const src=AC.createBufferSource();src.buffer=noiseBuf;src.playbackRate.value=rate;const bf=AC.createBiquadFilter();bf.type=type;bf.frequency.value=f;bf.Q.value=Q;
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(bf).connect(g).connect(chuffBus||AC.destination);src.start(t,Math.random()*.5);src.stop(t+dur+.05);}
+function sfxTone(t,f0,f1,dur,vol,type='sine'){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(chuffBus||AC.destination);o.start(t);o.stop(t+dur+.05);}
+// chapa de ferro batendo: parciais inarmônicas que ressoam um pouco
+function sfxRing(t,base,vol,dur){for(const [r,a] of [[1,1],[2.39,.7],[3.92,.5],[6.13,.35],[8.27,.22]])sfxTone(t,base*r*(.98+Math.random()*.04),base*r*.995,dur*(1.2-r/10),vol*a,'sine');}
+// kind: 'engate' (encosta, gancho cai, corrente chacoalha), 'choque' (pancada forte em cadeia) ou 'solta' (gancho levantado e corrente caindo)
+function couplingSound(nCars,kind){
+  if(!AC||muted||!noiseBuf)return;const t0=AC.currentTime+.01,R=Math.random,k=kind==='choque'?1.7:1;
+  if(kind!=='solta'){
+    // para-choques se encontram: baque grave, corpo de ruído e a chapa da viga de testa ressoando
+    sfxTone(t0,98,40,.3,.55*k);sfxNoise(t0,.16,'lowpass',420,.7,.55*k);
+    sfxNoise(t0+.004,.09,'bandpass',1650,2.4,.22*k);sfxRing(t0+.004,372,.035*k,.55);
+    // o tranco corre pela composição: cada vagão bate no seguinte, mais fraco e mais longe
+    for(let i=1;i<=nCars;i++){const dt=.15*i+R()*.035,v=k/(1+i*.65);
+      sfxTone(t0+dt,88,38,.24,.38*v);sfxNoise(t0+dt,.11,'lowpass',340,.7,.38*v);sfxNoise(t0+dt+.003,.06,'bandpass',1450+R()*300,2,.12*v);sfxRing(t0+dt,330+R()*60,.018*v,.4);}
+    if(kind==='choque'){sfxNoise(t0+.02,.35,'highpass',700,.6,.16);for(let j=0;j<9;j++)sfxNoise(t0+.08+j*.045+R()*.03,.03,'bandpass',2400+R()*2500,4,.07*(1-j/10));return;}
+  }
+  // gancho: estalo seco do engate caindo (ou sendo levantado) na barra de tração
+  const th=kind==='solta'?t0:t0+.34;
+  sfxNoise(th,.035,'highpass',2600,.7,.26);sfxRing(th,1240,.045,.28);sfxTone(th,210,150,.07,.12,'triangle');
+  // corrente de três elos chacoalhando até assentar
+  for(let j=0;j<7;j++){const tt=th+.06+j*(.045+j*.006)+R()*.025,v=.085*(1-j/8);sfxNoise(tt,.022,'bandpass',2900+R()*1800,5,v);sfxTone(tt,2300+R()*1400,2100,.05,v*.25,'triangle');}
+  if(kind==='solta')sfxTone(th+.45,120,70,.12,.12);
 }
 function chuff(str){
   if(!AC||muted||!brownBuf)return;const t=AC.currentTime,T=TR(),sp=Math.min(1,S.v/T.vmax),P=CHUFFP[S.trainKey]||1;
@@ -2511,7 +2584,7 @@ function nextSupply(kind){const t=targets().find(t=>t.k===kind&&t.d>-6);return t
 function fuelUpdate(T,dt){
   const seg=segAt(S.s),sl=S.s-seg.s0,up=Math.max(0,slopeAt(S.s)),ds=S.v*dt;
   const w0=S.water,c0=S.coal;
-  if(S.input.acc&&S.press>.05){const k=(1+up*25)*ds;S.water-=k/6000*T.fuel.w;S.coal-=k/10500*T.fuel.c;}
+  if(S.input.acc&&S.press>.05){const k=(1+up*25)*ds*(1+.8*extraMass());S.water-=k/6000*T.fuel.w;S.coal-=k/10500*T.fuel.c;}
   S.water-=dt*.00022*T.fuel.w;S.coal-=dt*.00012*T.fuel.c;
   if(ds>.01){const kk=1-Math.exp(-ds/600);S.useW=lerp(S.useW,(w0-S.water)/ds,kk);S.useC=lerp(S.useC,(c0-S.coal)/ds,kk);}
   const near=S.v<.4?supplyNear(seg,sl):{w:false,c:false};let rf='';
@@ -2545,14 +2618,15 @@ function update(dt){
   S.t+=dt;S.day=(S.day+dt/300)%1;
   let a=0;
   if(S.mode==='play'){
-    if(S.input.acc)a+=T.acc*Math.max(0,1-(S.v/(S.dir>0?T.vmax:T.vmax*.4))**2)*(T.fuel?S.press:1);
-    if(S.input.brk)a-=T.brk;
+    const xm=extraMass();if(S.input.acc)a+=T.acc/(1+xm)*Math.max(0,1-(S.v/(S.dir>0?T.vmax:T.vmax*.4))**2)*(T.fuel?S.press:1);
+    if(S.input.brk)a-=T.brk/(1+.5*xm);
   }else a=clamp((T.vmax*.45-S.v)*.3,-T.brk,T.acc);
   a-=.03+.00012*S.v*S.v*(36/T.vmax);
   a-=9.8*slopeAt(S.s)*.25*S.dir;
   S.v=clamp(S.v+a*dt,0,T.vmax*1.02);
   if(S.v<.05&&!S.input.acc&&S.mode==='play')S.v=0;
   S.s+=S.dir*S.v*dt;S.odo+=S.v*dt;
+  if(S.mode==='play')couplingCheck(T);
   if(S.dir<0){const tl=train.reduce((a,c)=>a+c.L,0),minS=S.segs[0].s0+tl+6;if(S.s<minS){S.s=minS;S.v=0;if(!S.endWarn){S.endWarn=true;toast('Fim da linha para trás','Inverta o reversor (R) para seguir em frente');}}else if(S.s>minS+20)S.endWarn=false;}
   if(S.mode==='play'&&T.fuel)fuelUpdate(T,dt);
   for(const seg of S.segs){
@@ -2579,7 +2653,7 @@ function update(dt){
   let removed=false;
   while(S.segs.length>2&&S.segs[0].s0+S.segs[0].L<S.s-500){disposeGroup(S.segs[0].g);S.segs.shift();removed=true;}
   if(S.ghost&&S.s>S.ghost.s0+1000){disposeGroup(S.ghost.preview);S.ghost=null;removed=true;}
-  if(removed)rebuildCandidates();
+  if(removed){rebuildCandidates();for(const r of [...S.rakes])if(r.s-runLen(r.cars)<S.segs[0].s0+5)dropRake(r);}
   if(S.mode==='menu')S.orbit.az+=dt*.06;
 }
 
@@ -2775,9 +2849,15 @@ function advise(T,bd){
   const need=k=>{if(!fuel)return false;const val=k==='w'?S.water:S.coal,use=k==='w'?S.useW:S.useC,rng=use>1e-7?val/use:1e9,ahead=ts.filter(t=>t.k===k&&t.d>-6);
     const second=ahead[1]?ahead[1].d:(ahead[0]?ahead[0].d+(k==='w'?2700:5400):0);return rng<second+250||val<(k==='w'?.45:.35);};
   const short=k=>{if(!fuel)return false;const val=k==='w'?S.water:S.coal,use=k==='w'?S.useW:S.useC,t=ts.find(t=>t.k===k&&t.d>-6);return t&&use>1e-7&&val/use<t.d;};
+  const rakeNear=(()=>{const rear=S.s-runLen(train);let best=null;for(const r of S.rakes){const dd=rear-r.s;if(dd>-1&&(!best||dd<best.d))best={d:dd,r};}return best;})();
   const wanted=ts.filter(t=>(t.k==='s')||(t.k==='w'&&need('w'))||(t.k==='c'&&need('c')));
   const missed=wanted.find(t=>t.k!=='s'&&t.d<-4&&t.d>-80);const next=wanted.find(t=>t.d>-4);
   if(S.refill){const k=S.refill;ic=k.includes('w')?'drop':'coal';txt=k==='wc'?'Abastecendo água e carvão':k==='w'?'Enchendo o tanque':'Carregando carvão';d='espere';lv='ok';}
+  else if(rakeNear&&rakeNear.d<160&&(S.dir<0||(S.v<.4&&rakeNear.d<60))){ic='link';d=fmtDist(Math.max(0,rakeNear.d));
+    if(S.dir>0){txt='Vagões atrás: R e recue para engatar';lv='ok';}
+    else if(S.v*3.6>5.5&&rakeNear.d<S.v*S.v/(2*T.brk)*1.3+4){ic='brake';txt='Freie: engate a até 5 km/h';lv='stop';}
+    else if(rakeNear.d<3){txt='Encostando · devagar';lv='warn';}
+    else{txt='Recue devagar para engatar';lv=S.v*3.6>5.5?'warn':'ok';}}
   else if(fuel&&S.press<.6&&(S.water<=0||S.coal<=0)){ic='press';txt=S.water<=0?'Sem água: pressão caindo':'Sem carvão: fogo morrendo';lv='stop';}
   else if(S.dir<0){ic='back';lv='warn';
     if(missed){txt='Recue até '+A_[missed.k];d=fmtDist(-missed.d);if(-missed.d<bd*1.15+2){ic='brake';txt='Freie agora';lv='stop';}}
@@ -2792,7 +2872,7 @@ function advise(T,bd){
   setText($('advTxt'),txt);setText($('advD'),d);$('lampAdv').className='ico big '+lv;$('advUse').setAttribute('href','#i-'+ic);$('rowAdv').className='row adv '+lv;
 }
 function hud(){
-  const T=TR(),kmh=S.v*3.6,bd=S.v*S.v/(2*T.brk);
+  const T=TR(),kmh=S.v*3.6,bd=S.v*S.v/(2*T.brk/(1+.5*extraMass()));
   setText($('spd'),String(Math.round(kmh)));
   $('spdBar').style.width=(100*S.v/T.vmax).toFixed(1)+'%';
   setText($('brkDist'),'Frenagem: '+fmtDist(bd));
@@ -2821,7 +2901,7 @@ function hud(){
       const tt=(k==='w'?'Água':'Carvão')+` ${Math.round(val*100)}% · dá para ${rng>5e4?'muito tempo':fmtDist(rng)}`+(d!=null?` · próxima ${k==='w'?"torre d'água":'plataforma de carvão'} em ${fmtDist(Math.max(0,d))}`:'');const row=$(k==='w'?'rowW':'rowC');if(row.title!==tt)row.title=tt;}}
   advise(T,bd);
   setText($('pts'),String(S.score));
-  setText($('sub'),`${S.served} ${S.served===1?'parada':'paradas'} · ${(S.odo/1000).toFixed(1).replace('.',',')} km`);
+  {const w=wagons();setText($('sub'),`${S.served} ${S.served===1?'parada':'paradas'} · ${(S.odo/1000).toFixed(1).replace('.',',')} km`+(w?` · ${w} ${w===1?'vagão':'vagões'}`:''));$('cplBtn').hidden=!w;setText($('cplName'),String(w));}
   updateJunctionUI(false);
 }
 
@@ -2918,6 +2998,7 @@ function resetWorld(){
   S.segs.push(first);spawnChildren(first);rebuildCandidates();buildFull(first);
   S.s=0;S.v=S.mode==='play'?0:TR().vmax*.3;if(S.mode==='menu')Object.assign(S.orbit,{az:-.95,el:.1,dist:TR().gauge<1?9:22});S.score=0;S.served=0;S.odo=0;S.autoChoiceDone=false;S.side=null;S.water=1;S.coal=1;S.press=1;S.over=false;S.fuelWarn={};S.refill='';S.dir=1;S.endWarn=false;{const F=TR().fuel;S.useW=F?F.w/6000*.7:0;S.useC=F?F.c/10500*.7:0;}
   buildTrain();buildCab();terrainDirty=true;lastJunctionKey='';
+  if(S.mode==='play'&&TR().wales)addRake([mkNGCoach(NGLIV.coach),mkNGCoach(NGLIV.coach),mkNGVan(true)],-24);
 }
 function startGame(){
   audioInit();try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){console.warn(e);}
