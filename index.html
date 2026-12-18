@@ -291,17 +291,17 @@ function applyTheme(){WALES=!!(TRAINS[S.trainKey]&&TRAINS[S.trainKey].wales);con
 // bitola estreita galesa: lenta, curvas fechadas, cabine própria (o modelo é a vista de dentro)
 const NGT={wales:true,gap:.56,vmax:11,acc:.5,brk:.9,turnR:150,turnLen:150,kmax:1/170,gauge:.686,steam:true,ownCab:true,stat:{v:.13,a:.3,b:.35}};
 const TRAINS={
-  talyllyn:{...NGT,name:'Talyllyn',type:'0-4-2ST · Fletcher Jennings, 1864 · Ferrovia Talyllyn (bitola de 686 mm)',consist:['ng_talyllyn','ngc','ngc','ngc'],cabZ:1.82,eye:[.45,2.34,0],preview:[{k:'steam',L:9,c:'#2b4a33'},{k:'coach',L:10,c:'#6a2b20'}]},
-  dolgoch:{...NGT,name:'Dolgoch',type:'0-4-0WT · Fletcher Jennings, 1866 · tanque de poço, entre-eixos longo',consist:['ng_dolgoch','ngc','ngc','ngc'],cabZ:2.20,eye:[.45,2.37,0],preview:[{k:'steam',L:9,c:'#2f5236'},{k:'coach',L:10,c:'#6a2b20'}]},
-  haydn:{...NGT,name:'Sir Haydn',type:'0-4-2ST · Hughes, 1878 · ex-Ferrovia Corris nº 3',consist:['ng_haydn','ngc','ngc','ngc'],cabZ:1.78,eye:[.45,2.32,0],preview:[{k:'steam',L:9,c:'#7a1f1c'},{k:'coach',L:10,c:'#6a2b20'}]},
-  edward:{...NGT,name:'Edward Thomas',type:'0-4-2ST · Kerr Stuart, 1921 · ex-Ferrovia Corris nº 4',consist:['ng_edward','ngc','ngc','ngc'],cabZ:1.78,eye:[.45,2.37,0],preview:[{k:'steam',L:9,c:'#355e3c'},{k:'coach',L:10,c:'#6a2b20'}]},
-  douglas:{...NGT,name:'Douglas',type:'0-4-0WT · Andrew Barclay, 1918 · tanque de poço',consist:['ng_douglas','ngc','ngc','ngc'],cabZ:1.98,eye:[.45,2.27,0],preview:[{k:'steam',L:8,c:'#18181a'},{k:'coach',L:10,c:'#6a2b20'}]},
-  prince:{...NGT,gauge:.597,name:'Prince',type:'0-4-0STT · George England, 1863 · Ferrovia Festiniog (597 mm), com tênder',consist:['ng_prince','ngtender','ngc','ngc'],cabZ:1.78,eye:[.45,2.25,0],preview:[{k:'steam',L:8,c:'#5e1a22'},{k:'coach',L:10,c:'#6a2b20'}]},
+  talyllyn:{...NGT,name:'Talyllyn',type:'0-4-2ST · Fletcher Jennings, 1864 · Ferrovia Talyllyn (bitola de 686 mm)',consist:['ng_talyllyn'],cabZ:1.82,eye:[.45,2.34,0],preview:[{k:'steam',L:9,c:'#2b4a33'},{k:'coach',L:10,c:'#6a2b20'}]},
+  dolgoch:{...NGT,name:'Dolgoch',type:'0-4-0WT · Fletcher Jennings, 1866 · tanque de poço, entre-eixos longo',consist:['ng_dolgoch'],cabZ:2.20,eye:[.45,2.37,0],preview:[{k:'steam',L:9,c:'#2f5236'},{k:'coach',L:10,c:'#6a2b20'}]},
+  haydn:{...NGT,name:'Sir Haydn',type:'0-4-2ST · Hughes, 1878 · ex-Ferrovia Corris nº 3',consist:['ng_haydn'],cabZ:1.78,eye:[.45,2.32,0],preview:[{k:'steam',L:9,c:'#7a1f1c'},{k:'coach',L:10,c:'#6a2b20'}]},
+  edward:{...NGT,name:'Edward Thomas',type:'0-4-2ST · Kerr Stuart, 1921 · ex-Ferrovia Corris nº 4',consist:['ng_edward'],cabZ:1.78,eye:[.45,2.37,0],preview:[{k:'steam',L:9,c:'#355e3c'},{k:'coach',L:10,c:'#6a2b20'}]},
+  douglas:{...NGT,name:'Douglas',type:'0-4-0WT · Andrew Barclay, 1918 · tanque de poço',consist:['ng_douglas'],cabZ:1.98,eye:[.45,2.27,0],preview:[{k:'steam',L:8,c:'#18181a'},{k:'coach',L:10,c:'#6a2b20'}]},
+  prince:{...NGT,gauge:.597,name:'Prince',type:'0-4-0STT · George England, 1863 · Ferrovia Festiniog (597 mm), com tênder',consist:['ng_prince','ngtender'],cabZ:1.78,eye:[.45,2.25,0],preview:[{k:'steam',L:8,c:'#5e1a22'},{k:'coach',L:10,c:'#6a2b20'}]},
   diesel:{name:'Jaguatirica',type:'Diesel de carga com vagão fechado, tanque, contêiner e graneleiro',vmax:36,acc:1.15,brk:1.7,turnR:280,turnLen:210,kmax:1/520,
-    consist:['diesel','box','tank','flat','hopper','boxG'],cabZ:-5.9,eye:[.6,3.75,0],stat:{v:.43,a:.52,b:.66},
+    consist:['diesel'],cabZ:-5.9,eye:[.6,3.75,0],stat:{v:.43,a:.52,b:.66},
     preview:[{k:'diesel',L:20},{k:'box',L:15,c:'#9a3b26'}]},
   bala:{name:'Flecha Azul',type:'Trem-bala elétrico de 4 carros com pantógrafo',vmax:83,acc:2.1,brk:2.4,turnR:650,turnLen:400,kmax:1/1500,
-    consist:['bullet','bcar','bcar','btail'],cabZ:-6.4,eye:[0,3.35,0],stat:{v:1,a:.95,b:.92},
+    consist:['bullet'],cabZ:-6.4,eye:[0,3.35,0],stat:{v:1,a:.95,b:.92},
     preview:[{k:'bullet',L:24},{k:'bcar',L:22}]},
 };
 const NAMES=['Ashcombe','Little Brindle','Hadley Cross','Netherby','Kingsmoor','Wexley Halt','Thornbury Road','Glen Ardoch','Ravensgill','Coldharbour','Millbrook','Elmstead','Brackenfield','Lower Tilsworth','Stanmoor','Fenwick Junction','Oakhanger','Westerholme','Pellbridge','Dunmore Halt'];
@@ -588,10 +588,12 @@ function createSeg(start,s0,biome,prevBiome,side){
     if(seg.hs&&sl>seg.hs.a&&sl<seg.hs.a+seg.hs.len)k+=seg.hs.s/88*smooth((sl-seg.hs.a)/30)*smooth((seg.hs.a+seg.hs.len-sl)/30);
     h+=k*STEP;x+=Math.cos(h)*STEP;z+=Math.sin(h)*STEP;
   }
-  const mid=pts[Math.round((seg.st.p0+85)/STEP)];seg.stY=G(mid.x,mid.z);
+  seg.depot=s0===-400?{a:330,b:470,c:400}:null;
+  const mid=pts[Math.round((seg.st.p0+85)/STEP)];seg.stY=G(mid.x,mid.z);const dpY=seg.depot?G(pts[200].x,pts[200].z):0;
   for(let i=0;i<n;i++){const p=pts[i],sl=i*STEP;
     let fl=0;if(sl>=seg.st.p0-30&&sl<=seg.st.p1+30)fl=1;else{const d=sl<seg.st.p0-30?seg.st.p0-30-sl:sl-seg.st.p1-30;fl=1-smooth(d/160);}
     p.y=lerp(G(p.x,p.z),seg.stY,fl);
+    if(seg.depot){const dd=sl<seg.depot.a-40?seg.depot.a-40-sl:sl>seg.depot.b+40?sl-seg.depot.b-40:0;p.y=lerp(p.y,dpY,1-smooth(dd/150));}
     if(type!=='none'&&sl>=seg.feat.a&&sl<=seg.feat.b){p.zone=type==='bridge'?1:2;p.w=type==='bridge'?Math.pow(Math.sin(Math.PI*(sl-seg.feat.a)/(seg.feat.b-seg.feat.a)),.6):.28+.72*smooth(Math.min(sl-seg.feat.a,seg.feat.b-sl)/60);}
   }
   seg.pts=pts;return seg;
@@ -999,7 +1001,7 @@ function genBuildings(seg,trees){
 }
 // sebes nos campos e muros de pedra seca nas terras altas; ovelhas e vacas no pasto
 function genBounds(seg,trees){
-  const bounds=[],animals=[],seen=new Set(),pts=seg.pts,st=seg.st,stc=ptAt(seg,(st.p0+st.p1)/2),info={},lxp=seg.lx?ptAt(seg,seg.lx):null;
+  const bounds=[],animals=[],seen=new Set(),pts=seg.pts,st=seg.st,stc=ptAt(seg,(st.p0+st.p1)/2),info={},lxp=seg.lx?ptAt(seg,seg.lx):null,dpc=seg.depot?ptAt(seg,seg.depot.c):null;
   for(let i=0;i<pts.length;i+=10){const p=pts[i];const b=p.t>.5?p.bB:p.bA;
     const kind=WALES?(b==='floresta'?null:'wall'):b==='campo'?'hedge':(b==='montanha'||b==='neve')?'wall':null;if(!kind)continue;const cell=kind==='hedge'?64:100;
     for(let lat=-250;lat<=250;lat+=40){const q=LP(p,lat,0);const ci=Math.floor(toU(q.x,q.z)/cell),cj=Math.floor(toV(q.x,q.z)/cell),key=kind+ci+','+cj;
@@ -1008,7 +1010,7 @@ function genBounds(seg,trees){
         for(let k=0;k<4;k++){if(Math.random()<.07)continue;
           const u0=(ci+di*k/4)*cell,v0=(cj+dj*k/4)*cell,u1=u0+di*cell/4,v1=v0+dj*cell/4;
           const A=fromUV(u0,v0),Bp=fromUV(u1,v1),mx=(A.x+Bp.x)/2,mz=(A.z+Bp.z)/2;
-          if(Math.hypot(mx-stc.x,mz-stc.z)<150)continue;
+          if(Math.hypot(mx-stc.x,mz-stc.z)<150)continue;if(dpc&&Math.hypot(mx-dpc.x,mz-dpc.z)<130)continue;
           if(lxp&&Math.abs((mx-lxp.x)*Math.cos(lxp.h)+(mz-lxp.z)*Math.sin(lxp.h))<6)continue;
           const c=fdist(mx,mz);if(c&&(c.d<10||(c.p.zone&&c.d<70)))continue;
           const ya=heightAt(A.x,A.z,info);if(info.lk<1.3)continue;const yb=heightAt(Bp.x,Bp.z,info);if(info.lk<1.3)continue;
@@ -1037,7 +1039,7 @@ function genLakes(seg,g){
   seg.lakes=[];const tries=3;
   for(let k=0;k<tries;k++){if(Math.random()>LAKE_P[seg.biome])continue;
     const sl=250+Math.random()*(seg.L-700);
-    if(sl>seg.feat.a-160&&sl<seg.feat.b+160)continue;if(sl>seg.st.p0-140&&sl<seg.st.p1+140)continue;
+    if(sl>seg.feat.a-160&&sl<seg.feat.b+160)continue;if(sl>seg.st.p0-140&&sl<seg.st.p1+140)continue;if(seg.depot&&sl<seg.depot.b+200)continue;
     const p=ptAt(seg,sl),r=26+Math.random()*48,sd=Math.random()<.5?-1:1;
     const q=LP(p,sd*(r*1.7+14+Math.random()*80)+(sd>0?TW:0),0);
     let ok=true;for(const s of S.segs)for(let i=0;i<s.pts.length&&ok;i+=5){const a=s.pts[i];if(Math.hypot(a.x-q.x,a.z-q.z)<r*1.75+12+TW)ok=false;}
@@ -1052,12 +1054,79 @@ function genLakes(seg,g){
   }
   if(seg.lakes.length)terrainDirty=true;farDirty=true;
 }
+// parede de galpão com portões em arco (um por via), extrudada
+function doorWallGeo(W,H,doors,dw,dh){const sh=new THREE.Shape();sh.moveTo(-W/2,-1.2);sh.lineTo(W/2,-1.2);sh.lineTo(W/2,H);sh.lineTo(0,H+W*.18);sh.lineTo(-W/2,H);sh.lineTo(-W/2,-1.2);
+  for(const x of doors){const h=new THREE.Path(),r=dw/2;h.moveTo(x-r,-.9);h.lineTo(x+r,-.9);h.lineTo(x+r,dh-r);h.absarc(x,dh-r,r,0,Math.PI,false);h.lineTo(x-r,-.9);sh.holes.push(h);}
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.6,bevelEnabled:false,curveSegments:10});g.translate(0,0,-.3);return g;}
+// depósito de locomotivas: galpão de duas vias, carvão, água, pátio e locomotivas paradas
+function buildDepot(seg,g,at){
+  const D=seg.depot,pc=at(D.c),wall=WALES?M.ashlar:M.brick,R2=WALES?4.5:TW+4.4,roads=WALES?[0,R2]:[...TRACKS,R2];
+  const lo=Math.min(...roads)-3.4,hi=Math.max(...roads)+3.4,W=hi-lo,cl=(lo+hi)/2,LEN=46,H=WALES?5.6:6.8,y=pc.y-1.1;
+  // via do galpão: sai da linha antes e entra pela porta, termina num para-choque lá dentro
+  const r0=D.c-LEN/2-130,r1=D.c+LEN/2-3;const pts=[];for(let sl=r0;sl<=r1;sl+=STEP){const p=at(sl),o=R2*smooth((sl-r0)/70),q=LP(p,o,0);pts.push({x:q.x,y:p.y,z:q.z,h:p.h+Math.atan((R2*(smooth((sl+1-r0)/70)-smooth((sl-1-r0)/70)))/2)});}
+  addTrack(g,pts,0,pts.length-1);{const e=at(r1),bs=[];bs.push([LP(e,R2-.7,.35),LP(e,R2+.7,.35),.3,.7]);g.add(beamsMesh(bs,M.armRed));}
+  const place=(geo,mat,lat,dy,ds,yaw=0)=>{const m=new THREE.Mesh(geo,mat),q=LP(pc,lat,0);m.position.set(q.x+Math.cos(pc.h)*ds,y+dy,q.z+Math.sin(pc.h)*ds);m.rotation.y=-pc.h+yaw;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  // paredes laterais com janelas altas em arco, empenas com portões
+  for(const lat of [lo+.3,hi-.3]){place(meterUV(new THREE.BoxGeometry(LEN,H,.6)),wall,lat,H/2,0);
+    for(let k=-LEN/2+4;k<LEN/2-2;k+=5){place(new THREE.BoxGeometry(1.6,2.4,.1),M.win,lat+(lat<cl?-.32:.32),H*.55,k);place(new THREE.BoxGeometry(1.9,.2,.2),M.stone,lat+(lat<cl?-.35:.35),H*.55-1.3,k);}}
+  for(const e of [-1,1]){const m=new THREE.Mesh(doorWallGeo(W,H,roads.map(r=>r-cl),WALES?3.4:4.2,WALES?4.6:5.6),wall),q=LP(pc,cl,0);
+    m.position.set(q.x+Math.cos(pc.h)*e*LEN/2,y,q.z+Math.sin(pc.h)*e*LEN/2);m.rotation.y=faceTrain(pc.h);m.castShadow=true;m.receiveShadow=true;g.add(m);}
+  // telhado de ardósia, lanternim de ventilação e chaminés de fumaça sobre cada via
+  const rf=place(roofGeo(),M.slate,cl,H,0);rf.scale.set(LEN+1.2,W*.18+.4,W+1.2);
+  place(new THREE.BoxGeometry(LEN-6,1.1,2.2),M.sigPost,cl,H+W*.18+.75,0);const rv=place(roofGeo(),M.slate,cl,H+W*.18+1.3,0);rv.scale.set(LEN-5,.7,3);
+  for(const r of roads)for(const k of [-12,0,12]){place(new THREE.CylinderGeometry(.45,.6,2.2,10),M.sigPost,r,H+W*.12+1.1,k);place(new THREE.CylinderGeometry(.75,.45,.5,10),M.sigPost,r,H+W*.12+2.3,k);}
+  // dentro: valeta de inspeção, bancada, lâmpadas
+  const inn=[];for(const r of roads){inn.push([LP(at(D.c-LEN/2+2),r,-.55),LP(at(D.c+LEN/2-2),r,-.55),.9,.12]);}
+  for(let k=-LEN/2+5;k<LEN/2;k+=9)for(const r of roads)inn.push([LP(at(D.c+k),r,H-.6),LP(at(D.c+k),r,H-.3),.5,.5]);
+  g.add(beamsMesh(inn.slice(0,roads.length),M.sigPost,false));g.add(beamsMesh(inn.slice(roads.length),M.bulb,false));
+  place(new THREE.BoxGeometry(10,.9,.8),M.wood,hi-1.2,.45,-6);place(new THREE.BoxGeometry(10,.06,.9),M.wood,hi-1.2,.92,-6);
+  // plataforma de carvão com guindaste de braço, caixa-d'água, cinzas, dormentes, tambores, lampiões
+  const cs=at(D.c+LEN/2+22);const cq=(lat,dy)=>{const q=LP(cs,lat,0);return new V3(q.x,y+dy,q.z);};
+  {const m=new THREE.Mesh(meterUV(new THREE.BoxGeometry(12,1.6,3.6)),wall);const q=cq(lo-1.6,.8);m.position.copy(q);m.rotation.y=-cs.h;m.castShadow=true;g.add(m);
+    coalHeap(g,q.x,y+1.6,q.z,3,8,1.2,260);g.add(beamsMesh([[cq(lo-3,.0),cq(lo-3,5.2),.3,.3],[cq(lo-3,5),cq(lo+.2,4.2),.2,.25],[cq(lo+.2,4.2),cq(lo+.2,2.6),.03,.03]],M.sigPost));}
+  {const wq=at(D.c-LEN/2-26),q=LP(wq,lo-2.5,0);const b1=new THREE.Mesh(meterUV(new THREE.BoxGeometry(4.6,5,4.6)),wall);b1.position.set(q.x,y+2.5,q.z);b1.rotation.y=-wq.h;g.add(b1);
+    const tk=new THREE.Mesh(new THREE.BoxGeometry(5.6,2.4,5.6),M.sigPost);tk.position.set(q.x,y+6.2,q.z);tk.rotation.y=-wq.h;tk.castShadow=true;g.add(tk);
+    g.add(beamsMesh([[LP(wq,-2.7,-.6),LP(wq,-2.7,3.8),.3,.3],[LP(wq,-2.7,3.7),LP(wq,-.4,3.5),.2,.2],[LP(wq,-.4,3.5),LP(wq,-.4,2.6),.14,.14]],M.sigPost));}
+  {const aq=cq(lo-6,0);const ash=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0x5f5c58,roughness:1,flatShading:true}));ash.userData.ownMat=true;ash.position.set(aq.x,y+.2,aq.z);ash.scale.set(2.6,.8,2);g.add(ash);}
+  {const sp=[];const base=at(D.c-LEN/2-12);for(let l=0;l<6;l++)for(let k=0;k<5;k++){const q=LP(base,hi+3+k*.3,.15+l*.24);const dir=new V3(Math.cos(base.h),0,Math.sin(base.h)).multiplyScalar(1.1);
+      sp.push([new V3(q.x-dir.x,q.y,q.z-dir.z),new V3(q.x+dir.x,q.y,q.z+dir.z),.24,.14]);}g.add(beamsMesh(sp,M.wood));}
+  for(let k=0;k<6;k++){const q=LP(at(D.c+LEN/2+8+(k%3)*1.1),hi+2+Math.floor(k/3)*1.1,0);const dr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,12),new THREE.MeshStandardMaterial({color:[0x2f4a3a,0x7a2b22,0x26272b][k%3],roughness:.5,metalness:.4}));dr.userData.ownMat=true;dr.position.set(q.x,y+.45,q.z);g.add(dr);}
+  for(const k of [-LEN/2-18,LEN/2+40]){const q=at(D.c+k);g.add(beamsMesh([[LP(q,hi+1.5,0),LP(q,hi+1.5,4.2),.14,.14]],M.sigPost));g.add(beamsMesh([[LP(q,hi+1.5,4.2),LP(q,hi+1.5,4.7),.4,.4]],M.lantern,false));}
+  // locomotivas paradas no depósito (sem fogo): uma no galpão, outra no pátio
+  if(WALES){const others=Object.keys(TRAINS).filter(k=>TRAINS[k].wales&&k!==S.trainKey&&k!=='prince').sort(()=>Math.random()-.5).slice(0,2);
+    others.forEach((k,i)=>{const c=MAKERS[TRAINS[k].consist[0]]();const sl=D.c+(i?-LEN/2-40:2);const pp=at(sl),q=LP(pp,R2*smooth((sl-r0)/70),0);
+      c.g.position.set(q.x,pp.y+RAIL_TOP,q.z);c.g.rotation.set(0,-pp.h-Math.PI/2,0,'YXZ');animRods(c,Math.random()*5);if(c.ctl&&c.ctl.glow)c.ctl.glow.visible=false;if(c.fire)c.fire.visible=false;g.add(c.g);});}
+}
+// pátio de cruzamento no meio da linha: desvio de passagem, sinais nas pontas, cabine de alavancas, às vezes um trem esperando
+function buildLoop(seg,g,at){seg.loop=null;if(!WALES||Math.random()<.2)return;const st=seg.st,mid=(st.p0+st.p1)/2;
+  for(let k=0;k<16;k++){const a=300+Math.random()*(seg.L-820),b=a+300;
+    if(b>seg.L-230||Math.abs(a-mid)<330||Math.abs(b-mid)<330||(a<mid&&b>mid)||(a<seg.feat.b+180&&b>seg.feat.a-180)||(seg.lx&&seg.lx>a-80&&seg.lx<b+80)||(seg.depot&&a<seg.depot.b+250)||(seg.hs&&a<seg.hs.a+seg.hs.len+60&&b>seg.hs.a-60))continue;
+    seg.loop={a,b};break;}
+  if(!seg.loop)return;const {a,b}=seg.loop,OFF=3.6;const pts=[];
+  for(let sl=a;sl<=b;sl+=STEP){const p=at(sl),o=OFF*smooth((sl-a)/60)*smooth((b-sl)/60),q=LP(p,o,0);pts.push({x:q.x,y:p.y,z:q.z,h:p.h});}addTrack(g,pts,0,pts.length-1);
+  signalPost(g,at(a-60),-3.4,true);const pb=at(b+60);signalPost(g,pb,-3.4,true);
+  const m=(a+b)/2,pm=at(m),hq=LP(pm,-5.2,0);const hut=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.6,2.4),WALES?M.ashlar:M.brick);hut.position.set(hq.x,pm.y-1.1+1.3,hq.z);hut.rotation.y=-pm.h;hut.castShadow=true;g.add(hut);
+  const rf=new THREE.Mesh(roofGeo(),M.slate);rf.position.set(hq.x,pm.y-1.1+2.6,hq.z);rf.rotation.y=-pm.h;rf.scale.set(3.6,.9,2.8);g.add(rf);
+  const lv=[];for(let k=0;k<5;k++){const q=at(m-1.2+k*.6);lv.push([LP(q,-3.6,-.2),LP(q,-3.6+(k%2?.15:-.1),.9),.05,.05]);}
+  for(const sl of [a+8,b-8]){const q=at(sl);lv.push([LP(q,-2.4,-.2),LP(q,-2.4,.6),.08,.08],[LP(q,-2.4,.6),LP(q,-2.1,1.1),.05,.05]);}g.add(beamsMesh(lv,M.armRed));
+  // às vezes um trem de ardósia espera no desvio para cruzar
+  if(Math.random()<.65){const keys=Object.keys(TRAINS).filter(k=>TRAINS[k].wales&&k!==S.trainKey&&k!=='prince');const loco=MAKERS[TRAINS[keys[Math.floor(Math.random()*keys.length)]].consist[0]]();
+    let sl=m+40;const put=c=>{const pp=at(sl-c.L/2),q=LP(pp,OFF,0);c.g.position.set(q.x,pp.y+RAIL_TOP,q.z);c.g.rotation.set(0,-pp.h-Math.PI/2,0,'YXZ');g.add(c.g);sl-=c.L+.56;};
+    put(loco);animRods(loco,1.3);if(loco.ctl&&loco.ctl.glow)loco.ctl.glow.visible=false;seg.loopLoco=loco;for(let k=0;k<6;k++)put(mkNGSlate());}
+}
+// porteiras de fazenda e travessias de pedestres (portões de madeira de cinco ripas e passarela de tábuas)
+function buildFarmCrossings(seg,g,at){const parts=[],planks=[];
+  for(let k=0;k<3;k++){const sl=260+Math.random()*(seg.L-520),p=at(sl);if(p.zone||(seg.depot&&sl<seg.depot.b+120)||(seg.loop&&sl>seg.loop.a-50&&sl<seg.loop.b+50)||Math.abs(sl-(seg.st.p0+seg.st.p1)/2)<260||(seg.lx&&Math.abs(sl-seg.lx)<60))continue;
+    for(let d=-1.2;d<=1.2;d+=.3)planks.push([LP(at(sl+d),-1.1,.36),LP(at(sl+d),1.1,.36),.26,.05]);
+    for(const lat of [-6,6]){const a=at(sl-1.8),b=at(sl+1.8);parts.push([LP(a,lat,-.3),LP(a,lat,1.4),.16,.16],[LP(b,lat,-.3),LP(b,lat,1.4),.16,.16]);
+      for(const h of [.3,.6,.9,1.2])parts.push([LP(a,lat,h),LP(b,lat,h),.06,.08]);parts.push([LP(a,lat,.3),LP(b,lat,1.2),.05,.07]);}}
+  if(parts.length){g.add(beamsMesh(parts,M.gate));g.add(beamsMesh(planks,M.wood));}}
 // detalhes galeses: samambaias, tojo, dedaleiras, pedregulhos, plantações, riachos, currais, ruínas,
 // frentes de pedreira, barcos, paradas pequenas, cabanas de turma e postes de rampa
 const STREAMMAT=new THREE.MeshBasicMaterial({map:FALLTEX,color:0x9fc2cf,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide});
 function genWales(seg,trees,small){
   const at=sl=>ptAt(seg,sl),info={},g=seg.g,st=seg.st,mid=(st.p0+st.p1)/2;const bio=p=>p.t>.5?p.bB:p.bA;
-  const far=sl=>Math.abs(sl-mid)<260||(sl>seg.feat.a-120&&sl<seg.feat.b+120)||(seg.lx&&Math.abs(sl-seg.lx)<60)||sl>seg.L-200;
+  const far=sl=>(seg.depot&&sl>seg.depot.a-120&&sl<seg.depot.b+120)||(seg.loop&&sl>seg.loop.a-60&&sl<seg.loop.b+60)||Math.abs(sl-mid)<260||(sl>seg.feat.a-120&&sl<seg.feat.b+120)||(seg.lx&&Math.abs(sl-seg.lx)<60)||sl>seg.L-200;
   for(let i=0;i<seg.pts.length;i+=3){const p=seg.pts[i],sl=i*STEP,b=bio(p);if(p.zone)continue;
     for(const sd of [-1,1]){
       // samambaia, dedaleira e tojo perto da linha
@@ -1099,12 +1168,12 @@ function genWales(seg,trees,small){
   seg.boats=[];for(let k=0;k<10;k++){const sl=100+Math.random()*(seg.L-200),p=at(sl);if(bio(p)!=='campo')continue;const q=LP(p,-(45+Math.random()*170),0);
     const hy=heightAt(q.x,q.z),sea=p.y-4.6;if(hy>sea-1.2)continue;const bt=mkBoat(Math.random()<.4);bt.position.set(q.x,sea,q.z);bt.rotation.y=Math.random()*6.28;g.add(bt);seg.boats.push({m:bt,y:sea,ph:Math.random()*6});}
   // paradas pequenas (plataforma curta, abrigo de madeira, placa e lampião)
-  for(let k=0;k<2;k++){const sl=300+Math.random()*(seg.L-600);if(far(sl)||Math.abs(sl-mid)<500)continue;const p=at(sl),sd=-1,PT=.55,y=p.y;
+  seg.halts=[];for(let k=0;k<3;k++){const sl=300+Math.random()*(seg.L-600);if(far(sl)||Math.abs(sl-mid)<500||seg.halts.some(h=>Math.abs(h.sl-sl)<300))continue;const p=at(sl),sd=-1,PT=.55,y=p.y;
     const pl=new THREE.Mesh(meterUV(new THREE.BoxGeometry(28,PT+.3,3)),M.ashlar),q=LP(p,-3.75,0);pl.position.set(q.x,y+(PT-.3)/2,q.z);pl.rotation.y=-p.h;pl.receiveShadow=true;g.add(pl);
     const tp=new THREE.Mesh(new THREE.BoxGeometry(28,.06,2.8),M.slate);tp.position.set(q.x,y+PT,q.z);tp.rotation.y=-p.h;g.add(tp);
     const sh=LP(p,-4.6,0);const hut=new THREE.Mesh(new THREE.BoxGeometry(3.4,2.3,1.8),M.wood);hut.position.set(sh.x+Math.cos(p.h)*5,y+PT+1.15,sh.z+Math.sin(p.h)*5);hut.rotation.y=-p.h;hut.castShadow=true;g.add(hut);
     const rf=new THREE.Mesh(roofGeo(),M.slate);rf.position.set(hut.position.x,y+PT+2.3,hut.position.z);rf.rotation.y=-p.h;rf.scale.set(3.8,.7,2.2);g.add(rf);
-    const nm=HALTS_W[(S.nameIdx+k*5)%HALTS_W.length];const brd=textPlane(3.2,.6,(gg,w,h)=>{gg.fillStyle='#2f4a3a';gg.fillRect(0,0,w,h);gg.strokeStyle='#efe6c8';gg.lineWidth=6;gg.strokeRect(6,6,w-12,h-12);gg.fillStyle='#efe6c8';gg.font='700 '+Math.round(h*.5)+'px Georgia, serif';gg.textAlign='center';gg.textBaseline='middle';gg.fillText(nm.toUpperCase(),w/2,h/2+2,w-30);});
+    const nm=HALTS_W[(S.nameIdx+k*5)%HALTS_W.length];seg.halts.push({sl,name:nm,served:false});const brd=textPlane(3.2,.6,(gg,w,h)=>{gg.fillStyle='#2f4a3a';gg.fillRect(0,0,w,h);gg.strokeStyle='#efe6c8';gg.lineWidth=6;gg.strokeRect(6,6,w-12,h-12);gg.fillStyle='#efe6c8';gg.font='700 '+Math.round(h*.5)+'px Georgia, serif';gg.textAlign='center';gg.textBaseline='middle';gg.fillText(nm.toUpperCase(),w/2,h/2+2,w-30);});
     const bq=LP(p,-5.1,0);brd.position.set(bq.x-Math.cos(p.h)*6,y+PT+1.9,bq.z-Math.sin(p.h)*6);brd.rotation.y=-p.h;brd.material.side=THREE.FrontSide;g.add(brd);const b2=brd.clone();b2.rotation.y+=Math.PI;g.add(b2);
     g.add(beamsMesh([[LP(p,-5.1,PT),LP(p,-5.1,PT+1.6),.1,.1],[LP(at(sl-6),-5.1,PT),LP(at(sl-6),-5.1,PT+1.6),.1,.1],[LP(at(sl+9),-5.0,PT),LP(at(sl+9),-5.0,PT+3.2),.12,.12]],M.sigPost));
     g.add(beamsMesh([[LP(at(sl+9),-5.0,PT+3.2),LP(at(sl+9),-5.0,PT+3.65),.34,.34]],M.lantern,false));}
@@ -1131,14 +1200,14 @@ function genScenery(seg){
       // grama e flores perto do trilho
       for(let k=0;k<6;k++){if(Math.random()>P.small)continue;
         const lat=sd*(3.8+Math.pow(Math.random(),1.4)*34)+(sd>0?TW:0);
-        if(p.zone&&Math.abs(lat)<40)continue;if(Math.abs(lat)<20&&sl>seg.st.p0-160&&sl<seg.st.p1+290)continue;
+        if(p.zone&&Math.abs(lat)<40)continue;if(Math.abs(lat)<20&&sl>seg.st.p0-160&&sl<seg.st.p1+290)continue;if(seg.depot&&Math.abs(lat)<34&&sl>seg.depot.a-60&&sl<seg.depot.b+60)continue;
         const q=LP(p,lat,0);q.x+=Math.cos(p.h)*Math.random()*4;q.z+=Math.sin(p.h)*Math.random()*4;
         const y=heightAt(q.x,q.z,info);if(info.d<3.6||info.lk<1.15)continue;
         const fl=(biome==='campo'||biome==='floresta'||biome==='montanha')&&Math.random()<.18;
         small.push({f:fl,biome,x:q.x,y,z:q.z,s:1+Math.random()*1.1,v:Math.random()});}
       if(Math.random()>P.dens*1.1)continue;
       const lat=sd*(10+Math.pow(Math.random(),1.6)*175)+(sd>0?TW:0);
-      if(Math.abs(lat)<40&&sl>seg.st.p0-170&&sl<seg.st.p1+300)continue;
+      if(Math.abs(lat)<40&&sl>seg.st.p0-170&&sl<seg.st.p1+300)continue;if(seg.depot&&Math.abs(lat)<60&&sl>seg.depot.a-80&&sl<seg.depot.b+80)continue;if(seg.loop&&Math.abs(lat)<16&&sl>seg.loop.a-40&&sl<seg.loop.b+40)continue;
       if(p.zone===1&&Math.abs(lat)<75)continue;
       if(p.zone===2&&Math.abs(lat)<30)continue;
       if(sl>seg.L-170&&Math.abs(lat)<60)continue;
@@ -1276,7 +1345,7 @@ function buildFull(seg){
   const g=new THREE.Group(),pts=seg.pts,n=pts.length-1;
   addTracks(g,pts,0,n);
   seg.lx=null;if(seg.biome!=='montanha'&&Math.random()<.65){for(let k=0;k<6;k++){const sl=350+Math.random()*(seg.L-800);
-    if(Math.abs(sl-(seg.st.p0+seg.st.p1)/2)<280||(sl>seg.feat.a-220&&sl<seg.feat.b+220))continue;seg.lx=Math.round(sl/STEP)*STEP;break;}}
+    if(Math.abs(sl-(seg.st.p0+seg.st.p1)/2)<280||(sl>seg.feat.a-220&&sl<seg.feat.b+220)||(seg.depot&&sl<seg.depot.b+250))continue;seg.lx=Math.round(sl/STEP)*STEP;break;}}
   const at=sl=>ptAt(seg,sl);
   // postes, fios e catenária
   const poles=[],insul=[];
@@ -1299,7 +1368,7 @@ function buildFull(seg){
   {const fence=[],panels=[];const st0=seg.st,smid=(st0.p0+st0.p1)/2;let prev=[null,null];
     for(let sl=4;sl<seg.L-60;sl+=4){const p=at(sl);
       for(const [k,lat] of [[0,-7.4],[1,TW+7.4]]){
-        const bmW=p.t>.5?p.bB:p.bA;const skip=p.zone||(WALES&&k===0&&(bmW==='montanha'||bmW==='campo'))||(k===1&&sl>st0.p0-160&&sl<st0.p1+300)||(seg.lx&&Math.abs(sl-seg.lx)<6)||(k===0&&sl>st0.p0-40&&sl<st0.p1+60);
+        const bmW=p.t>.5?p.bB:p.bA;const skip=(seg.depot&&sl>seg.depot.a-50&&sl<seg.depot.b+50)||(seg.loop&&k===1&&sl>seg.loop.a-10&&sl<seg.loop.b+10)||p.zone||(WALES&&k===0&&(bmW==='montanha'||bmW==='campo'))||(k===1&&sl>st0.p0-160&&sl<st0.p1+300)||(seg.lx&&Math.abs(sl-seg.lx)<6)||(k===0&&sl>st0.p0-40&&sl<st0.p1+60);
         if(skip){prev[k]=null;continue;}const q=LP(p,lat,0);const gy=heightAt(q.x,q.z);const top=new V3(q.x,gy+1.25,q.z);
         const urban=!WALES&&((p.t>.5?p.bB:p.bA)==='deserto'||Math.abs(sl-smid)<520);
         if(urban){top.y+=.55;if(prev[k])panels.push([new V3(prev[k].x,prev[k].y-.95,prev[k].z),new V3(top.x,top.y-.95,top.z),.12,1.9]);fence.push([new V3(q.x,gy-.3,q.z),top,.22,.22]);}
@@ -1442,6 +1511,9 @@ function buildFull(seg){
       const nC=2+Math.floor(Math.random()*4);for(let k=0;k<nC;k++){const ds=-18+k*7.5+Math.random()*2,q=LP(pm,-27.5+(k%2)*.4,0);mkCar(g,q.x+tx*ds,yy+.06,q.z+tz*ds,-pm.h+Math.PI/2+(Math.random()-.5)*.1);}
       if(Math.random()<.6){const q=LP(pm,-70,0);mkCar(g,q.x+tx*1.6,heightAt(q.x,q.z)+.1,q.z+tz*1.6,-pm.h+(Math.random()<.5?1:-1)*Math.PI/2);}}
   }
+  if(seg.depot)buildDepot(seg,g,at);
+  buildLoop(seg,g,at);
+  if(WALES)buildFarmCrossings(seg,g,at);
   // passagem de nível com porteiras brancas
   if(seg.lx){const p=at(seg.lx),info={};const tx=Math.cos(p.h),tz=Math.sin(p.h),nx=-Math.sin(p.h),nz=Math.cos(p.h);
     const pos=[],idx=[];for(let k=0,lat=-110;lat<=110;lat+=3,k++){const cx=p.x+nx*lat,cz=p.z+nz*lat;const yy=lerp(p.y+.37,heightAt(cx,cz,info)+.1,smooth(((lat<0?-lat:lat>TW?lat-TW:0)-3.6)/8));
@@ -2287,6 +2359,8 @@ function update(dt){
         S.score+=pts;horn();
       }else if(sl>st.p1+30){st.missed=true;S.score-=50;toast(`Passou direto por ${st.name}`,'−50 pontos');}
     }
+    // paradas facultativas: parar junto à plataforma curta vale pontos
+    if(S.mode==='play'&&seg.halts)for(const h of seg.halts){if(!h.served&&S.v<.4&&Math.abs(sl-h.sl)<13){h.served=true;S.score+=30;toast(`Parada em ${h.name}`,'+30 pontos');}}
     const f=seg.feat;
     if(S.mode==='play'&&f.type==='bridge'&&!f.done){
       if(sl>f.a&&sl<f.b)f.vIn=Math.max(f.vIn,S.v*3.6);
