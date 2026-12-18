@@ -1,0 +1,75 @@
+# Trilhos do Horizonte
+
+Jogo de trem em 3D, em primeira pessoa, que roda no navegador. A ambientação é o interior da Grã-Bretanha no fim dos anos 40, e a linha não tem fim: a cada bifurcação você escolhe o próximo ramal.
+
+O jogo inteiro está em um único arquivo, `index.html`, com as texturas embutidas. Não precisa instalar nada.
+
+## Como jogar
+
+Abra o `index.html` em um navegador de computador (Chrome, Edge ou Firefox) ou sirva a pasta:
+
+```bash
+python3 -m http.server 8000
+```
+
+Depois acesse `http://localhost:8000`.
+
+| Comando | O que faz |
+|---|---|
+| ↑ / botão Acelerar | Abre o regulador |
+| ↓ / botão Frear | Freia |
+| ← / → | Escolhe o ramal na próxima bifurcação |
+| Arrastar | Olha em volta |
+| Roda do mouse / pinça | Aproxima ou afasta |
+| C | Troca a câmera: cabine, externa, beira da linha |
+| V | Esconde o painel |
+| H | Apito |
+| P | Pausa |
+
+Pare na marca da estação para embarcar passageiros e ganhar pontos. Respeite o limite de velocidade nas pontes.
+
+## Locomotivas
+
+Seis locomotivas a vapor de bitola estreita, inspiradas nas máquinas reais das ferrovias Talyllyn e Festiniog, no País de Gales:
+
+| Locomotiva | Arranjo | Origem |
+|---|---|---|
+| Talyllyn | 0-4-2ST | Fletcher Jennings, 1864 |
+| Dolgoch | 0-4-0WT | Fletcher Jennings, 1866 |
+| Sir Haydn | 0-4-2ST | Hughes, 1878 |
+| Edward Thomas | 0-4-2ST | Kerr Stuart, 1921 |
+| Douglas | 0-4-0WT | Andrew Barclay, 1918 |
+| Prince | 0-4-0STT | George England, 1863 |
+
+Também há uma diesel de carga e um trem-bala em bitola normal, que ainda serão revistos.
+
+Os modelos de bitola estreita são aproximações feitas a partir do arranjo de rodas, do tipo de tanque e das proporções conhecidas de cada máquina, sem plantas oficiais. Medidas e pinturas podem diferir das originais.
+
+O que já está modelado:
+- **Mecânica:** bielas e mecanismo de válvulas animados, freios, injetores, areeiros e rebites.
+- **Cabine:** detalhada, com fornalha acesa, manômetros e regulador que se move.
+- **Engates:** para-choques e corrente de três elos entre os veículos.
+- **Carvoeira:** com carvão em pedaços.
+- **Vapor e som:** baforadas sincronizadas com as rodas, apito próprio de cada locomotiva, drenos e válvula de segurança.
+
+## Cenário
+
+- **Paisagens:** cinco, que se alternam nas bifurcações:
+  - campos com sebes;
+  - bosque;
+  - Terras Altas escocesas;
+  - vale industrial;
+  - Peninos no inverno.
+- **Linha:** três vias.
+- **Estações:** de tijolo, com cabine de sinalização, sinais de braço, passarela e desvio de carga.
+- **Arredores:** viadutos de arcos, túneis, passagens de nível, casas em 3D, ovelhas, lagos e ciclo de dia e noite.
+
+## Tecnologia
+
+- [three.js](https://threejs.org) r128, carregado de CDN (licença MIT).
+- Texturas fotográficas e céu HDR do [Poly Haven](https://polyhaven.com), licença CC0: `red_brick_03`, `stone_brick_wall_001`, `roof_slates_02`, `sparse_grass`, `rocky_gravel`, `bark_brown_02`, `mossy_rock` e `farmland_overcast`.
+- Todo o resto (relevo, casas, locomotivas, sons) é gerado por código.
+
+## Situação
+
+Protótipo em desenvolvimento. Testado só em navegador de computador; celular ainda não é prioridade.
