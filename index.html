@@ -1060,42 +1060,54 @@ function doorWallGeo(W,H,doors,dw,dh){const sh=new THREE.Shape();sh.moveTo(-W/2,
   const g=new THREE.ExtrudeGeometry(sh,{depth:.6,bevelEnabled:false,curveSegments:10});g.translate(0,0,-.3);return g;}
 // depósito de locomotivas: galpão de duas vias, carvão, água, pátio e locomotivas paradas
 function buildDepot(seg,g,at){
-  const D=seg.depot,pc=at(D.c),wall=WALES?M.ashlar:M.brick,R2=WALES?4.5:TW+4.4,roads=WALES?[0,R2]:[...TRACKS,R2];
-  const lo=Math.min(...roads)-3.4,hi=Math.max(...roads)+3.4,W=hi-lo,cl=(lo+hi)/2,LEN=46,H=WALES?5.6:6.8,y=pc.y-1.1;
-  // via do galpão: sai da linha antes e entra pela porta, termina num para-choque lá dentro
-  const r0=D.c-LEN/2-130,r1=D.c+LEN/2-3;const pts=[];for(let sl=r0;sl<=r1;sl+=STEP){const p=at(sl),o=R2*smooth((sl-r0)/70),q=LP(p,o,0);pts.push({x:q.x,y:p.y,z:q.z,h:p.h+Math.atan((R2*(smooth((sl+1-r0)/70)-smooth((sl-1-r0)/70)))/2)});}
-  addTrack(g,pts,0,pts.length-1);{const e=at(r1),bs=[];bs.push([LP(e,R2-.7,.35),LP(e,R2+.7,.35),.3,.7]);g.add(beamsMesh(bs,M.armRed));}
-  const place=(geo,mat,lat,dy,ds,yaw=0)=>{const m=new THREE.Mesh(geo,mat),q=LP(pc,lat,0);m.position.set(q.x+Math.cos(pc.h)*ds,y+dy,q.z+Math.sin(pc.h)*ds);m.rotation.y=-pc.h+yaw;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
-  // paredes laterais com janelas altas em arco, empenas com portões
-  for(const lat of [lo+.3,hi-.3]){place(meterUV(new THREE.BoxGeometry(LEN,H,.6)),wall,lat,H/2,0);
-    for(let k=-LEN/2+4;k<LEN/2-2;k+=5){place(new THREE.BoxGeometry(1.6,2.4,.1),M.win,lat+(lat<cl?-.32:.32),H*.55,k);place(new THREE.BoxGeometry(1.9,.2,.2),M.stone,lat+(lat<cl?-.35:.35),H*.55-1.3,k);}}
-  for(const e of [-1,1]){const m=new THREE.Mesh(doorWallGeo(W,H,roads.map(r=>r-cl),WALES?3.4:4.2,WALES?4.6:5.6),wall),q=LP(pc,cl,0);
+  const D=seg.depot,pc=at(D.c),wall=WALES?M.ashlar:M.brick,LEN=WALES?14:24,W=WALES?6.4:7.2,H=WALES?4.6:6,y=WALES?pc.y+.05:pc.y-1.1;
+  const place=(geo,mat,lat,dy,ds,yaw=0,ref=pc)=>{const m=new THREE.Mesh(geo,mat),q=LP(ref,lat,0);m.position.set(q.x+Math.cos(ref.h)*ds,y+dy,q.z+Math.sin(ref.h)*ds);m.rotation.y=-ref.h+yaw;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  // galpão pequeno de uma via (a locomotiva começa aqui dentro)
+  for(const lat of [-W/2+.3,W/2-.3]){place(meterUV(new THREE.BoxGeometry(LEN,H,.6)),wall,lat,H/2,0);
+    for(const k of [-LEN/4,LEN/4]){place(new THREE.BoxGeometry(1.4,1.9,.1),M.win,lat+(lat<0?-.32:.32),H*.56,k);place(new THREE.BoxGeometry(1.7,.18,.2),M.stone,lat+(lat<0?-.35:.35),H*.56-1.05,k);}}
+  for(const e of [-1,1]){const m=new THREE.Mesh(doorWallGeo(W,H,[0],WALES?3.2:4.2,WALES?4:5.4),wall),q=LP(pc,0,0);
     m.position.set(q.x+Math.cos(pc.h)*e*LEN/2,y,q.z+Math.sin(pc.h)*e*LEN/2);m.rotation.y=faceTrain(pc.h);m.castShadow=true;m.receiveShadow=true;g.add(m);}
-  // telhado de ardósia, lanternim de ventilação e chaminés de fumaça sobre cada via
-  const rf=place(roofGeo(),M.slate,cl,H,0);rf.scale.set(LEN+1.2,W*.18+.4,W+1.2);
-  place(new THREE.BoxGeometry(LEN-6,1.1,2.2),M.sigPost,cl,H+W*.18+.75,0);const rv=place(roofGeo(),M.slate,cl,H+W*.18+1.3,0);rv.scale.set(LEN-5,.7,3);
-  for(const r of roads)for(const k of [-12,0,12]){place(new THREE.CylinderGeometry(.45,.6,2.2,10),M.sigPost,r,H+W*.12+1.1,k);place(new THREE.CylinderGeometry(.75,.45,.5,10),M.sigPost,r,H+W*.12+2.3,k);}
-  // dentro: valeta de inspeção, bancada, lâmpadas
-  const inn=[];for(const r of roads){inn.push([LP(at(D.c-LEN/2+2),r,-.55),LP(at(D.c+LEN/2-2),r,-.55),.9,.12]);}
-  for(let k=-LEN/2+5;k<LEN/2;k+=9)for(const r of roads)inn.push([LP(at(D.c+k),r,H-.6),LP(at(D.c+k),r,H-.3),.5,.5]);
-  g.add(beamsMesh(inn.slice(0,roads.length),M.sigPost,false));g.add(beamsMesh(inn.slice(roads.length),M.bulb,false));
-  place(new THREE.BoxGeometry(10,.9,.8),M.wood,hi-1.2,.45,-6);place(new THREE.BoxGeometry(10,.06,.9),M.wood,hi-1.2,.92,-6);
-  // plataforma de carvão com guindaste de braço, caixa-d'água, cinzas, dormentes, tambores, lampiões
-  const cs=at(D.c+LEN/2+22);const cq=(lat,dy)=>{const q=LP(cs,lat,0);return new V3(q.x,y+dy,q.z);};
-  {const m=new THREE.Mesh(meterUV(new THREE.BoxGeometry(12,1.6,3.6)),wall);const q=cq(lo-1.6,.8);m.position.copy(q);m.rotation.y=-cs.h;m.castShadow=true;g.add(m);
-    coalHeap(g,q.x,y+1.6,q.z,3,8,1.2,260);g.add(beamsMesh([[cq(lo-3,.0),cq(lo-3,5.2),.3,.3],[cq(lo-3,5),cq(lo+.2,4.2),.2,.25],[cq(lo+.2,4.2),cq(lo+.2,2.6),.03,.03]],M.sigPost));}
-  {const wq=at(D.c-LEN/2-26),q=LP(wq,lo-2.5,0);const b1=new THREE.Mesh(meterUV(new THREE.BoxGeometry(4.6,5,4.6)),wall);b1.position.set(q.x,y+2.5,q.z);b1.rotation.y=-wq.h;g.add(b1);
-    const tk=new THREE.Mesh(new THREE.BoxGeometry(5.6,2.4,5.6),M.sigPost);tk.position.set(q.x,y+6.2,q.z);tk.rotation.y=-wq.h;tk.castShadow=true;g.add(tk);
-    g.add(beamsMesh([[LP(wq,-2.7,-.6),LP(wq,-2.7,3.8),.3,.3],[LP(wq,-2.7,3.7),LP(wq,-.4,3.5),.2,.2],[LP(wq,-.4,3.5),LP(wq,-.4,2.6),.14,.14]],M.sigPost));}
-  {const aq=cq(lo-6,0);const ash=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0x5f5c58,roughness:1,flatShading:true}));ash.userData.ownMat=true;ash.position.set(aq.x,y+.2,aq.z);ash.scale.set(2.6,.8,2);g.add(ash);}
-  {const sp=[];const base=at(D.c-LEN/2-12);for(let l=0;l<6;l++)for(let k=0;k<5;k++){const q=LP(base,hi+3+k*.3,.15+l*.24);const dir=new V3(Math.cos(base.h),0,Math.sin(base.h)).multiplyScalar(1.1);
-      sp.push([new V3(q.x-dir.x,q.y,q.z-dir.z),new V3(q.x+dir.x,q.y,q.z+dir.z),.24,.14]);}g.add(beamsMesh(sp,M.wood));}
-  for(let k=0;k<6;k++){const q=LP(at(D.c+LEN/2+8+(k%3)*1.1),hi+2+Math.floor(k/3)*1.1,0);const dr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,12),new THREE.MeshStandardMaterial({color:[0x2f4a3a,0x7a2b22,0x26272b][k%3],roughness:.5,metalness:.4}));dr.userData.ownMat=true;dr.position.set(q.x,y+.45,q.z);g.add(dr);}
-  for(const k of [-LEN/2-18,LEN/2+40]){const q=at(D.c+k);g.add(beamsMesh([[LP(q,hi+1.5,0),LP(q,hi+1.5,4.2),.14,.14]],M.sigPost));g.add(beamsMesh([[LP(q,hi+1.5,4.2),LP(q,hi+1.5,4.7),.4,.4]],M.lantern,false));}
-  // locomotivas paradas no depósito (sem fogo): uma no galpão, outra no pátio
-  if(WALES){const others=Object.keys(TRAINS).filter(k=>TRAINS[k].wales&&k!==S.trainKey&&k!=='prince').sort(()=>Math.random()-.5).slice(0,2);
-    others.forEach((k,i)=>{const c=MAKERS[TRAINS[k].consist[0]]();const sl=D.c+(i?-LEN/2-40:2);const pp=at(sl),q=LP(pp,R2*smooth((sl-r0)/70),0);
-      c.g.position.set(q.x,pp.y+RAIL_TOP,q.z);c.g.rotation.set(0,-pp.h-Math.PI/2,0,'YXZ');animRods(c,Math.random()*5);if(c.ctl&&c.ctl.glow)c.ctl.glow.visible=false;if(c.fire)c.fire.visible=false;g.add(c.g);});}
+  const rf=place(roofGeo(),M.slate,0,H,0);rf.scale.set(LEN+1,W*.2+.3,W+1);
+  place(new THREE.CylinderGeometry(.35,.48,1.8,10),M.sigPost,0,H+W*.2,-LEN/4);place(new THREE.CylinderGeometry(.6,.35,.4,10),M.sigPost,0,H+W*.2+1,-LEN/4);
+  place(new THREE.BoxGeometry(LEN-2,.04,.9),M.sigPost,0,.08,0);place(new THREE.BoxGeometry(4,.8,.7),M.wood,W/2-1,.4,-2);place(new THREE.BoxGeometry(4,.06,.8),M.wood,W/2-1,.82,-2);
+  g.add(beamsMesh([[LP(at(D.c-3),0,H-.5),LP(at(D.c-3),0,H-.2),.4,.4],[LP(at(D.c+3),0,H-.5),LP(at(D.c+3),0,H-.2),.4,.4]],M.bulb,false));
+  // pátio: caixa-d'água antes do galpão, monte de cinzas, dormentes, tambores, lampiões
+  {const wq=at(D.c-LEN/2-14),q=LP(wq,-6,0);const b1=new THREE.Mesh(meterUV(new THREE.BoxGeometry(3.6,4,3.6)),wall);b1.position.set(q.x,y+2,q.z);b1.rotation.y=-wq.h;g.add(b1);
+    const tk=new THREE.Mesh(new THREE.BoxGeometry(4.4,2,4.4),M.sigPost);tk.position.set(q.x,y+5,q.z);tk.rotation.y=-wq.h;tk.castShadow=true;g.add(tk);
+    g.add(beamsMesh([[LP(wq,-2.6,-.6),LP(wq,-2.6,3.2),.26,.26],[LP(wq,-2.6,3.1),LP(wq,-.4,2.9),.18,.18],[LP(wq,-.4,2.9),LP(wq,-.4,2.2),.12,.12]],M.sigPost));}
+  {const sp=[];const base=at(D.c-LEN/2-6);for(let l=0;l<5;l++)for(let k=0;k<4;k++){const q=LP(base,W/2+2.5+k*.3,.15+l*.24);const dir=new V3(Math.cos(base.h),0,Math.sin(base.h)).multiplyScalar(1);sp.push([new V3(q.x-dir.x,q.y,q.z-dir.z),new V3(q.x+dir.x,q.y,q.z+dir.z),.24,.14]);}g.add(beamsMesh(sp,M.wood));}
+  for(let k=0;k<5;k++){const q=LP(at(D.c-2+(k%3)*1.1),-W/2-1.6-Math.floor(k/3)*1.1,0);const dr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,12),new THREE.MeshStandardMaterial({color:[0x2f4a3a,0x7a2b22,0x26272b][k%3],roughness:.5,metalness:.4}));dr.userData.ownMat=true;dr.position.set(q.x,y+.45,q.z);g.add(dr);}
+  for(const k of [-LEN/2-4,LEN/2+3]){const q=at(D.c+k);g.add(beamsMesh([[LP(q,-W/2-1,0),LP(q,-W/2-1,4),.14,.14]],M.sigPost));g.add(beamsMesh([[LP(q,-W/2-1,4),LP(q,-W/2-1,4.45),.4,.4]],M.lantern,false));}
+  if(!WALES||!D.tc)return;
+  // plataforma giratória: poço de pedra, trilho de rolamento, ponte com longarinas e trilhos, alavanca de empurrar
+  const tp=at(D.tc),Rt=D.rt,ty=tp.y,cyg=new THREE.Group();cyg.position.set(tp.x,0,tp.z);g.add(cyg);
+  {const sh=new THREE.Shape();sh.moveTo(-32,-15);sh.lineTo(26,-15);sh.lineTo(26,17);sh.lineTo(-32,17);sh.lineTo(-32,-15);const hole=new THREE.Path();hole.absarc(0,0,Rt+.55,0,Math.PI*2,true);sh.holes.push(hole);
+    const yg=new THREE.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:false,curveSegments:40});yg.rotateX(-Math.PI/2);const yard=new THREE.Mesh(yg,new THREE.MeshStandardMaterial({color:0x34322e,roughness:1,map:TX.ballast}));yard.userData.ownMat=true;
+    yard.position.set(0,ty-.45,0);yard.rotation.y=-tp.h;yard.receiveShadow=true;cyg.add(yard);}
+  const rim=new THREE.Mesh(new THREE.RingGeometry(Rt+.05,Rt+.6,48).rotateX(-Math.PI/2),M.ashlar);rim.position.y=ty+.06;cyg.add(rim);
+  const wallC=new THREE.Mesh(new THREE.CylinderGeometry(Rt+.05,Rt+.05,.9,48,1,true),new THREE.MeshStandardMaterial({color:0x6a665e,roughness:.95,side:THREE.BackSide}));wallC.userData.ownMat=true;wallC.position.y=ty-.39;cyg.add(wallC);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(Rt+.05,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2e2c29,roughness:1}));floor.userData.ownMat=true;floor.position.y=ty-.82;cyg.add(floor);
+  const rr=new THREE.Mesh(new THREE.TorusGeometry(Rt-.25,.05,6,64).rotateX(Math.PI/2),M.railTop);rr.position.y=ty-.75;cyg.add(rr);
+  const deck=new THREE.Group();deck.position.y=ty;cyg.add(deck);const ga=(TR().gauge||.686)/2+.035;
+  for(const sx of [-1,1]){const gd=new THREE.Mesh(new THREE.BoxGeometry(.28,.6,Rt*2-.1),M.sigPost);gd.position.set(sx*(ga+.45),-.35,0);gd.castShadow=true;deck.add(gd);
+    const rl=new THREE.Mesh(new THREE.BoxGeometry(.07,.16,Rt*2-.1),M.railTop);rl.position.set(sx*ga,RAIL_TOP-.08,0);deck.add(rl);
+    for(const ez of [-1,1]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.12,12).rotateZ(Math.PI/2),M.sigPost);wh.position.set(sx*(ga+.45),-.62,ez*(Rt-.35));deck.add(wh);}}
+  for(let z=-Rt+.4;z<Rt;z+=.55){const pl=new THREE.Mesh(new THREE.BoxGeometry(ga*2+1.3,.08,.45),M.wood);pl.position.set(0,.13,z);pl.receiveShadow=true;deck.add(pl);}
+  {const bar=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,2.2),M.sigPost);bar.position.set(ga+.9,.6,Rt+.6);bar.rotation.x=-.25;deck.add(bar);}
+  deck.rotation.y=Math.PI/2-tp.h;
+  // ramais radiais: um com outra locomotiva parada, outro com vagões de ardósia (cada um com para-choque)
+  const spurs=[{a:.95,len:16},{a:-1.05,len:14}];D.tt={deck,h0:tp.h,angs:[0,...spurs.map(sp=>sp.a)],cur:0,tgt:0};
+  spurs.forEach((sp,i)=>{const hh=tp.h+sp.a,dx=Math.cos(hh),dz=Math.sin(hh),pts=[];for(let d=Rt+.3;d<=Rt+sp.len;d+=STEP/2)pts.push({x:tp.x+dx*d,y:ty,z:tp.z+dz*d,h:hh});addTrack(g,pts,0,pts.length-1);
+    const e=pts[pts.length-1];const be=new V3(e.x+dx*.3,ty+.55,e.z+dz*.3),nx=-dz,nz=dx;g.add(beamsMesh([[new V3(be.x-nx*.7,be.y,be.z-nz*.7),new V3(be.x+nx*.7,be.y,be.z+nz*.7),.35,.6]],M.armRed));
+    const place2=(c,d)=>{c.g.position.set(tp.x+dx*d,ty+RAIL_TOP,tp.z+dz*d);c.g.rotation.set(0,-hh-Math.PI/2,0,'YXZ');g.add(c.g);};
+    if(i===0){const keys=Object.keys(TRAINS).filter(k=>TRAINS[k].wales&&k!==S.trainKey&&k!=='prince');const c=MAKERS[TRAINS[keys[Math.floor(Math.random()*keys.length)]].consist[0]]();
+      animRods(c,2.1);if(c.ctl&&c.ctl.glow)c.ctl.glow.visible=false;if(c.fire)c.fire.visible=false;place2(c,Rt+sp.len-c.L/2-.6);}
+    else{let d=Rt+sp.len-2;for(let k=0;k<3;k++){const c=mkNGSlate();place2(c,d);d-=c.L+.56;}}});
+  // plataforma de carvão junto ao ramal da locomotiva
+  {const hh=tp.h+spurs[0].a,dx=Math.cos(hh),dz=Math.sin(hh),nx=-dz,nz=dx,d=Rt+9,x=tp.x+dx*d+nx*-2.6,z=tp.z+dz*d+nz*-2.6;
+    const cs=new THREE.Mesh(meterUV(new THREE.BoxGeometry(2.6,1.2,7)),wall);cs.position.set(x,ty+.6-.45,z);cs.rotation.y=-hh-Math.PI/2+Math.PI/2;cs.rotation.y=Math.atan2(dx,dz);g.add(cs);coalHeap(g,x,ty+1.15-.45,z,2.2,6,.9,200);
+    g.add(beamsMesh([[new V3(x-nx*1.4,ty-.4,z-nz*1.4),new V3(x-nx*1.4,ty+3.8,z-nz*1.4),.24,.24],[new V3(x-nx*1.4,ty+3.6,z-nz*1.4),new V3(x+nx*1.2,ty+3.1,z+nz*1.2),.16,.2]],M.sigPost));}
+  {const aq=at(D.tc+12),q=LP(aq,-7,0);const ash=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0x5f5c58,roughness:1,flatShading:true}));ash.userData.ownMat=true;ash.position.set(q.x,ty+.1,q.z);ash.scale.set(2.2,.7,1.8);g.add(ash);}
 }
 // pátio de cruzamento no meio da linha: desvio de passagem, sinais nas pontas, cabine de alavancas, às vezes um trem esperando
 function buildLoop(seg,g,at){seg.loop=null;if(!WALES||Math.random()<.2)return;const st=seg.st,mid=(st.p0+st.p1)/2;
@@ -1343,7 +1355,8 @@ function buildPreview(seg){const g=new THREE.Group();addTracks(g,seg.pts,0,Math.
 function buildFull(seg){
   disposeGroup(seg.preview);seg.preview=null;
   const g=new THREE.Group(),pts=seg.pts,n=pts.length-1;
-  addTracks(g,pts,0,n);
+  if(seg.depot&&WALES){seg.depot.rt=5.4;seg.depot.tc=seg.depot.c+15.6;const i0=Math.floor((seg.depot.tc-seg.depot.rt-.2)/STEP),i1=Math.ceil((seg.depot.tc+seg.depot.rt+.2)/STEP);addTracks(g,pts,0,i0);addTracks(g,pts,i1,n);}
+  else addTracks(g,pts,0,n);
   seg.lx=null;if(seg.biome!=='montanha'&&Math.random()<.65){for(let k=0;k<6;k++){const sl=350+Math.random()*(seg.L-800);
     if(Math.abs(sl-(seg.st.p0+seg.st.p1)/2)<280||(sl>seg.feat.a-220&&sl<seg.feat.b+220)||(seg.depot&&sl<seg.depot.b+250))continue;seg.lx=Math.round(sl/STEP)*STEP;break;}}
   const at=sl=>ptAt(seg,sl);
@@ -1376,7 +1389,7 @@ function buildFull(seg){
           if(prev[k]){for(const dy of [0,-.42,-.84]){const a=prev[k].clone();a.y+=dy;const b=top.clone();b.y+=dy;fence.push([a,b,.03,.03]);}}}
         prev[k]=top;}}
     g.add(beamsMesh(fence,M.stone,false));if(panels.length)g.add(beamsMesh(panels,M.concrete,false));}
-  if(WALES){const wl=[];for(let sl=2;sl<seg.L-6;sl+=4){const p=at(sl),q=at(sl+4);const bm=p.t>.5?p.bB:p.bA;if(p.zone||(bm!=='montanha'&&bm!=='campo'))continue;
+  if(WALES){const wl=[];for(let sl=2;sl<seg.L-6;sl+=4){const p=at(sl),q=at(sl+4);const bm=p.t>.5?p.bB:p.bA;if(p.zone||(bm!=='montanha'&&bm!=='campo')||(seg.depot&&sl>seg.depot.a-60&&sl<seg.depot.b+80))continue;
       wl.push([LP(p,-3.3,-.25),LP(q,-3.3,-.25),.55,1.1]);if(bm==='montanha')wl.push([LP(p,-3.75,-2.4),LP(q,-3.75,-2.4),.5,3.6]);}
     if(wl.length)g.add(beamsMesh(wl,M.stone));}
   // marcos de milha a cada quarto de milha (ferro fundido, número branco em fundo preto)
@@ -2478,6 +2491,9 @@ function environment(dt){
       if(!c.set||Math.hypot(c.x-camW.x,c.z-camW.z)>1100){const a=Math.random()*6.283,r=250+Math.random()*800;c.x=camW.x+Math.cos(a)*r;c.z=camW.z+Math.sin(a)*r;c.y=heightAt(c.x,c.z)+8+Math.random()*25;c.set=true;}
       c.x+=dt*1.5;c.sp.position.set(c.x,c.y,c.z);c.sp.scale.set(220+c.k*180,40+c.k*30,1);c.sp.material.color.setRGB(.86,.88,.9).lerp(NIGHT_B,n*.8);c.sp.material.opacity=mw*.38;}}
   birdMat.color.set(WALES&&w[0]>.3?0xf1f1ec:0x2b2c33);
+  for(const sg of S.segs){const tt=sg.depot&&sg.depot.tt;if(!tt)continue;const near=Math.abs(S.s-(sg.s0+sg.depot.tc))<45;
+    if(near)tt.tgt=0;else{const ph=Math.floor(S.t/14)%4;tt.tgt=ph===1?tt.angs[1]:ph===3?tt.angs[2]:0;}
+    const dd=tt.tgt-tt.cur;tt.cur+=clamp(dd,-dt*.25,dt*.25);tt.deck.rotation.y=Math.PI/2-(tt.h0+tt.cur);}
   for(const sg of S.segs)for(const b of sg.boats||[]){b.m.position.y=b.y+Math.sin(S.t*1.3+b.ph)*.12;b.m.rotation.z=Math.sin(S.t*1.1+b.ph)*.06;}
   seaMesh.visible=WALES&&w[0]>.06&&S.tun<.5;if(seaMesh.visible){seaMesh.position.set(camW.x,poseAt(S.s).y-4.6,camW.z);}FALLTEX.offset.y=S.t*.9;
   cF.copy(cB).lerp(new THREE.Color(.03,.03,.04),S.tun);scene.fog.color.copy(cF);
