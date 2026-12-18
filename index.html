@@ -128,6 +128,29 @@ button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 #toast.show{opacity:1}
 #toast small{display:block;font-family:var(--body);font-weight:600;font-size:14px;color:var(--signal);letter-spacing:.02em}
 
+#mapOv{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(8,12,16,.62);opacity:0;transition:opacity .22s ease}
+#mapOv.show{opacity:1}
+.mapbox{position:relative;width:min(96vw,1500px);height:min(92vh,1060px);border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);transform:scale(.965);transition:transform .22s ease;background:#16303d}
+#mapOv.show .mapbox{transform:none}
+#mapCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#mapCv.drag{cursor:grabbing}
+.maphd{position:absolute;left:14px;top:12px;padding:8px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);pointer-events:none}
+.maphd b{display:block;font-family:var(--display);font-size:20px;letter-spacing:.04em}
+.maphd span{font-size:12px;color:var(--muted)}
+.mapctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+.mapctl .ibtn{width:42px;height:42px;padding:0;font-size:20px}
+.maplg{position:absolute;left:14px;bottom:12px;max-width:min(330px,60%);padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:13px;display:grid;gap:5px}
+.maplg i{display:inline-block;width:24px;height:6px;border-radius:3px;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 1.5px rgba(0,0,0,.6)}
+.maplg .sym{display:inline-grid;place-items:center;width:24px;margin-right:8px;font-size:13px}
+#mapInfo{position:absolute;min-width:200px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);transform:translate(-50%,calc(-100% - 16px))}
+#mapInfo b{display:block;font-size:16px}
+#mapInfo .sub{display:block;font-size:12px;color:var(--muted);margin:2px 0 8px}
+#mapInfo .lns{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+#mapInfo .lns span{font-size:11px;padding:2px 6px;border-radius:6px;color:#111;font-weight:700}
+#mapInfo button{width:100%}
+.mapdest{position:absolute;right:14px;bottom:12px;padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--signal);font-size:13px;max-width:min(360px,60%)}
+@media (prefers-reduced-motion: reduce){#mapOv,.mapbox{transition:none}}
+@media (max-width:760px){.maplg{display:none}.maphd b{font-size:16px}}
 .overlay{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;
   background:linear-gradient(90deg,rgba(9,15,29,.9) 0%,rgba(9,15,29,.72) 42%,rgba(9,15,29,.08) 75%);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -215,6 +238,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
   <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h4l5-4.5v14l-5-4.5h-4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="8.5" width="9" height="7" rx="3.5"/><rect x="12.5" y="8.5" width="9" height="7" rx="3.5"/></symbol>
   <symbol id="i-unlink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="1.5" y="8.5" width="8.5" height="7" rx="3.5"/><rect x="14" y="8.5" width="8.5" height="7" rx="3.5"/><path d="M12 4.5v3M12 16.5v3"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5l5.5-2.5 7 2.5L21 4v13.5l-5.5 2.5-7-2.5L3 20z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></symbol>
 </svg>
 <div id="ui" hidden>
@@ -242,6 +266,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
       <button class="ibtn" id="camBtn" title="Trocar a câmera (C)"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><span class="cap" id="camName">Cabine</span></button>
       <button class="ibtn" id="revBtn" title="Inverter o reversor (R)" aria-label="Inverter o reversor (R)"><svg class="ic" aria-hidden="true"><use href="#i-rev"/></svg><span class="cap" id="revName">Frente</span></button>
       <button class="ibtn" id="cplBtn" hidden title="Desengatar os vagões (U)" aria-label="Desengatar os vagões"><svg class="ic" aria-hidden="true"><use href="#i-unlink"/></svg><span class="cap" id="cplName">0</span></button>
+      <button class="ibtn" id="mapBtn" title="Mapa da ilha (M)" aria-label="Abrir o mapa da ilha"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></button>
       <button class="ibtn" id="cleanBtn" title="Esconder o painel (V)" aria-label="Esconder o painel"><svg class="ic" aria-hidden="true"><use id="cleanUse" href="#i-eyeoff"/></svg></button>
       <button class="ibtn" id="pauseBtn" title="Pausar (P)" aria-label="Pausar"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
       <button class="ibtn" id="muteBtn" title="Som" aria-label="Desligar som"><svg class="ic" aria-hidden="true"><use id="muteUse" href="#i-sound"/></svg></button>
@@ -294,6 +319,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     </section>
     <div id="errBox" class="err" hidden>Não foi possível carregar o motor 3D. Verifique a conexão e recarregue a página.</div>
     <div class="actions">
+      <button class="go" id="contBtn" hidden>Continuar viagem</button>
       <button class="go" id="startBtn">Partir</button>
       <span class="keys" id="startInfo"></span>
     </div>
@@ -301,6 +327,21 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
   <div id="plate" aria-hidden="true"><span class="pl1" id="plB"></span><span class="pn" id="plN"></span><span class="pl2" id="plT"></span></div>
 </div>
 
+<div id="mapOv" hidden role="dialog" aria-modal="true" aria-label="Mapa da ilha">
+  <div class="mapbox">
+    <canvas id="mapCv"></canvas>
+    <div class="maphd"><b>Ilha de Trilhos</b><span>Arraste para mover · roda ou + − para aproximar · clique numa estação</span></div>
+    <div class="mapctl">
+      <button class="ibtn" id="mapClose" aria-label="Fechar o mapa (M)" title="Fechar (M)">×</button>
+      <button class="ibtn" id="mapIn" aria-label="Aproximar" title="Aproximar">+</button>
+      <button class="ibtn" id="mapOut" aria-label="Afastar" title="Afastar">−</button>
+      <button class="ibtn" id="mapFit" aria-label="Ver a ilha inteira" title="Ilha inteira">⌖</button>
+    </div>
+    <div class="maplg" id="mapLegend"></div>
+    <div class="mapdest" id="mapDest" hidden></div>
+    <div id="mapInfo" hidden></div>
+  </div>
+</div>
 <div class="overlay" id="pause" hidden>
   <div class="wrap" style="min-height:100%;justify-content:center">
     <span class="eyebrow" id="pauseEye">Trem parado no sinal</span>
@@ -393,14 +434,14 @@ const NAMES=['Ashcombe','Little Brindle','Hadley Cross','Netherby','Kingsmoor','
 const CAMS=[{id:'cab',name:'Cabine'},{id:'orbit',name:'Externa'},{id:'side',name:'Beira da linha'}];
 
 // ---------- estado ----------
-const S={rakes:[],dir:1,useW:0,useC:0,water:1,coal:1,press:1,over:false,fuelWarn:{},refill:'',ctlReg:0,ctlBrk:0,mode:'menu',trainKey:'talyllyn',s:0,v:0,segs:[],ghost:null,score:0,served:0,odo:0,day:.2,nameIdx:0,
+const S={used:{},rakes:[],dir:1,useW:0,useC:0,water:1,coal:1,press:1,over:false,fuelWarn:{},refill:'',ctlReg:0,ctlBrk:0,mode:'menu',trainKey:'talyllyn',s:0,v:0,segs:[],ghost:null,score:0,served:0,odo:0,day:.2,nameIdx:0,
   input:{acc:false,brk:false},t:0,autoChoiceDone:false,tun:0,cam:'orbit',
   look:{yaw:0,pitch:0},orbit:{az:0,el:.32,dist:46},side:null};
 const TR=()=>TRAINS[S.trainKey];
 const STEP=2,GAP=.9,RAIL_TOP=.34;
 let TRACKS=[0,4.1,8.2],TW=8.2,TC=4.1;   // eixos das vias (o trem anda na da esquerda); no País de Gales a via é singela
 const WATER_AT=6,COAL_AT=44;
-let DEPOTZ=null;
+let DEPOTZ=null,ISL=null;
 const inDepot=(x,z,m=0)=>{if(!DEPOTZ)return false;const dx=x-DEPOTZ.x,dz=z-DEPOTZ.z,c=Math.cos(DEPOTZ.h),sn=Math.sin(DEPOTZ.h),u=dx*c+dz*sn,v=-dx*sn+dz*c;return u>DEPOTZ.a-m&&u<DEPOTZ.b+m&&v>DEPOTZ.l0-m&&v<DEPOTZ.l1+m;};
 let WALES=false,TUN={hw:10.4,h:7.8,ow:14.5,oh:10.8};
 
@@ -683,7 +724,7 @@ function beamsMesh(list,mat,shadow=true){
 const NAMES_W=['Pant-y-Gwyn','Abergwynant','Rhyd-y-Felin','Cwm Llan','Tan-y-Coed','Hafod Wen','Pen-y-Bont','Nant Hir','Bryn Hyfryd','Llanfair Fach','Ty-Isaf','Maes-y-Garn','Dol-y-Moch','Coed-y-Brenin','Blaen Cwm','Garth Ddu'];
 const HALTS_W=['Rhydyronen','Cefn Isaf','Pont Dyfi','Ty Mawr','Gwernol','Cae Coch','Bryn Glas','Y Ffridd','Llwyn Onn','Pant Mawr','Hendre','Graig Lwyd'];
 function nextName(){const L=WALES?NAMES_W:NAMES;const n=L[S.nameIdx%L.length];S.nameIdx++;return n;}
-const G=(x,z)=>22*fbm2(x/1100+3.1,z/1100-7.7)+(WALES?.011*x:0);
+const G=(x,z)=>ISL?ISL.H(x,z):22*fbm2(x/1100+3.1,z/1100-7.7)+(WALES?.011*x:0);
 function curvEnv(seg,sl,turnLen){
   const z=[[-1e9,turnLen+120],[seg.st.p0-150,seg.st.p1+80],[seg.L-260,1e9]];
   let e=1;for(const [a,b] of z){if(sl>=a&&sl<=b)return 0;const d=sl<a?a-sl:sl-b;e=Math.min(e,d/150);}return clamp(e,0,1);
@@ -894,11 +935,13 @@ function genIsland(seed){
     const ends=40;for(let i=0;i<n;i++){const ta=smooth((ends*2-i)/ends),tb=smooth((i-(n-1-ends*2))/ends);y[i]=lerp(lerp(y[i],A.y,ta),B.y,tb*(1-ta));}
     let grade=Math.max(IS_GRADE,Math.abs(B.y-A.y)/(n*STEP)*1.15);const dz=grade*STEP;
     for(let pass=0;pass<3;pass++){y[0]=A.y;for(let i=1;i<n;i++)y[i]=clamp(y[i],y[i-1]-dz,y[i-1]+dz);y[n-1]=B.y;for(let i=n-2;i>=0;i--)y[i]=clamp(y[i],y[i+1]-dz,y[i+1]+dz);}
-    const pts=P.map((p,i)=>{const q=P[Math.min(i+1,n-1)],o=P[Math.max(i-1,0)];return{x:p[0],z:p[1],y:y[i],h:Math.atan2(q[1]-o[1],q[0]-o[0]),g:g[i]};});
+    const pts=P.map((p,i)=>{const q=P[Math.min(i+1,n-1)],o=P[Math.max(i-1,0)];return{x:p[0],z:p[1],y:y[i],h:Math.atan2(q[1]-o[1],q[0]-o[0]),g:g[i],zone:0,w:0};});
     // pontes (vale fundo, rio, braço de mar) e túneis (morro acima da linha)
     const spans=(test,minLen,gap)=>{const out=[];let a=-1;for(let i=0;i<=n;i++){const on=i<n&&test(i);if(on&&a<0)a=i;if(!on&&a>=0){out.push([a*STEP,(i-1)*STEP]);a=-1;}}
       const m=[];for(const s of out){const last=m[m.length-1];if(last&&s[0]-last[1]<gap)last[1]=s[1];else m.push([...s]);}return m.filter(s=>s[1]-s[0]>=minLen);};
     const bridges=spans(i=>g[i]<.6||y[i]-IS_TRACK_UP-g[i]>7,24,40),tunnels=spans(i=>g[i]-(y[i]-IS_TRACK_UP)>11,70,60);
+    for(const [a,b] of bridges)for(let i=Math.floor(a/STEP);i<=Math.min(n-1,Math.ceil(b/STEP));i++){pts[i].zone=1;pts[i].w=Math.pow(Math.sin(Math.PI*clamp((i*STEP-a)/Math.max(1,b-a),0,1)),.6);}
+    for(const [a,b] of tunnels)for(let i=Math.floor(a/STEP);i<=Math.min(n-1,Math.ceil(b/STEP));i++){pts[i].zone=2;pts[i].w=.28+.72*smooth(Math.min(i*STEP-a,b-i*STEP)/60);}
     const e={id:edges.length,a:{node:A.id,port:pa.side},b:{node:B.id,port:pb.side},pts,len:(n-1)*STEP,bridges,tunnels,grade,curv:curv(P)};pa.edges.push(e.id);pb.edges.push(e.id);edges.push(e);return e;};
   for(const l of links)buildEdge(l);
   // quem ficou sem trilho tenta outros vizinhos, virando a estação de frente para cada um
@@ -929,7 +972,19 @@ function genIsland(seed){
     for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)rp.push({a:i,b:j,d:Math.hypot(pts[i].x-pts[j].x,pts[i].z-pts[j].z)});rp.sort((p,q)=>p.d-q.d);
     const pr=pts.map((_,i)=>i),fd=i=>pr[i]===i?i:(pr[i]=fd(pr[i]));const sel=[];for(const p of rp){const a=fd(p.a),b=fd(p.b);if(a!==b){pr[a]=b;sel.push(p);}}let ex=0;for(const p of rp){if(ex>=4)break;if(sel.includes(p)||p.d>2200)continue;sel.push(p);ex++;}
     for(const p of sel){const A=pts[p.a],B=pts[p.b],path=astar(A.x,A.z,B.x,B.z,H(A.x,A.z),H(B.x,B.z));if(path.length<2)continue;roads.push(chaikin(path.filter((_,i)=>i%3===0||i===path.length-1),3));}}
-  return{seed,NX,NZ,hg,coast,forest,H,Cst,rivers,towns,nodes,edges,lines,halts,crossings,roads,pois};
+  // ramal do galpão: sai da ponta da cidade com menos ramais, desviando do que já existe, plano e em terra firme (o trem começa lá dentro)
+  let depot=null;{const city=nodes.find(n=>n.town.kind==='cidade')||nodes[0];let best=null;
+    for(const pt of [...city.ports].sort((a,b)=>a.edges.length-b.edges.length)){if(pt.edges.length>=2)continue;
+      let other=0;if(pt.edges.length){const e=edges[pt.edges[0]],ep=e.a.node===city.id&&e.a.port===pt.side?e.pts:[...e.pts].reverse(),q=ep[Math.min(ep.length-1,140)];let d=Math.atan2(q.z-pt.z,q.x-pt.x)-pt.out;other=Math.sign(Math.atan2(Math.sin(d),Math.cos(d)))||1;}
+      for(const sd of pt.edges.length?[-other]:[0,1,-1])for(const ang of pt.edges.length?[.45,.65]:[0,.35]){const P=[];let x=pt.x,z=pt.z,h=pt.out,turned=0;
+        for(let k=0;k*STEP<=720;k++){P.push({x,z,h});const want=ang*(sd||0);if(Math.abs(turned-want)>.002){const dh=clamp(want-turned,-STEP/90,STEP/90);h+=dh;turned+=dh;}x+=Math.cos(h)*STEP;z+=Math.sin(h)*STEP;}
+        let land=0,flat=0;for(const q of P){const hh=H(q.x,q.z);if(hh>2)land++;flat+=Math.abs(hh-(city.y-IS_TRACK_UP));}
+        const score=land*3-flat*.02-(edges.some(e=>e.pts.some((r,ri)=>ri%5===0&&P.some((q,qi)=>qi>60&&qi%5===0&&Math.abs(q.x-r.x)<18&&Math.abs(q.z-r.z)<18)))?1e4:0);
+        if(!best||score>best.score)best={score,P,pt};}
+      if(best&&best.score>0)break;}
+    if(best){const P=best.P.map(q=>({x:q.x,z:q.z,y:city.y,h:q.h,g:H(q.x,q.z),zone:0,w:0}));depot={node:city.id,port:best.pt.side,edge:{id:-1,depot:true,a:{node:city.id,port:best.pt.side},b:{node:-1,port:0},pts:P,len:(P.length-1)*STEP,bridges:[],tunnels:[],line:-1}};}}
+  const F=(x,z)=>forest[clamp(Math.round((z+IS_H/2)/IS_C),0,NZ-1)*NX+clamp(Math.round((x+IS_W/2)/IS_C),0,NX-1)];
+  return{seed,NX,NZ,hg,coast,forest,H,Cst,F,rivers,towns,nodes,edges,lines,halts,crossings,roads,pois,depot};
 }
 // mapa cartográfico da ilha (base em pixels, desenhada uma vez por ilha): mar, praia, relevo sombreado, florestas, cidades
 function islandBase(I,px){const W=px,Hh=Math.round(px*IS_H/IS_W),c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d'),img=g.createImageData(W,Hh),d=img.data;
@@ -963,7 +1018,9 @@ function drawIslandOverlay(g,I,toPx,scale,opts={}){
     path(0,e.pts.length-1);g.strokeStyle='rgba(20,22,26,.85)';g.lineWidth=w+3;g.setLineDash([]);g.stroke();g.strokeStyle=L.color;g.lineWidth=w;g.stroke();
     for(const [a,b] of e.tunnels){path(Math.floor(a/STEP),Math.floor(b/STEP));g.strokeStyle='rgba(20,22,26,.9)';g.lineWidth=w+3;g.stroke();g.strokeStyle='rgba(240,236,224,.9)';g.setLineDash([w*1.5,w*1.5]);g.lineWidth=w*.6;g.stroke();g.setLineDash([]);}
     for(const [a,b] of e.bridges){path(Math.floor(a/STEP),Math.floor(b/STEP));g.strokeStyle='#f4efe2';g.lineWidth=w+5;g.globalCompositeOperation='destination-over';g.stroke();g.globalCompositeOperation='source-over';}}
+  if(I.depot){g.beginPath();I.depot.edge.pts.forEach((p,i)=>{if(i%4)return;const [x,y]=toPx(p.x,p.z);i?g.lineTo(x,y):g.moveTo(x,y);});g.strokeStyle='rgba(20,22,26,.85)';g.lineWidth=Math.max(3,3*scale)+2;g.stroke();g.strokeStyle='#b8b2a4';g.lineWidth=Math.max(2,2.4*scale);g.stroke();}
   for(const h of I.halts){const p=I.edges[h.edge].pts[Math.round(h.s/STEP)],[x,y]=toPx(p.x,p.z);g.fillStyle='#f4efe2';g.strokeStyle='#1b1d22';g.lineWidth=2;g.beginPath();g.arc(x,y,Math.max(3,4*scale),0,7);g.fill();g.stroke();}
+  if(opts.afterLines)opts.afterLines();
   for(const c of I.crossings){const [x,y]=toPx(c.x,c.z);g.strokeStyle='#f4efe2';g.lineWidth=2;g.beginPath();g.moveTo(x-6,y-6);g.lineTo(x+6,y+6);g.moveTo(x+6,y-6);g.lineTo(x-6,y+6);g.stroke();}
   for(const p of I.pois){const [x,y]=toPx(p.x,p.z),r=Math.max(7,9*scale);if(p.kind==='porto'){g.font=`${Math.max(14,18*scale)|0}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f4efe2';g.fillText('⚓',x-r*2.2,y+r*1.6);continue;}
     g.fillStyle='#1b1d22';g.strokeStyle='#f4efe2';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#f4efe2';
@@ -975,9 +1032,79 @@ function drawIslandOverlay(g,I,toPx,scale,opts={}){
     g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#1b1d22';g.fillRect(x-r*.5,y-r*.15,r,r*.3);
     if(opts.labels!==false){g.font=`700 ${Math.max(12,14*scale)|0}px Barlow, system-ui, sans-serif`;g.textAlign='left';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(15,17,20,.8)';g.strokeText(n.town.name,x+r+5,y);g.fillStyle='#f4efe2';g.fillText(n.town.name,x+r+5,y);}}
 }
+// ---------- a ilha como mundo do jogo ----------
+// O trem anda numa corrente de trechos: cada trecho é uma ligação da malha (num sentido) mais o trecho reto da estação de chegada.
+// No fim do trecho (a ponta de saída da estação) os filhos são as ligações daquela ponta: duas = bifurcação, uma = segue, nenhuma = fim da linha.
+let ISL_CACHE=null,ISL_FINE=null,ISL_COARSE=null;
+function islandWorld(){if(!ISL_CACHE){ISL_CACHE=genIsland(ISLAND_SEED);
+    // grades estáticas de pontos de via (todas as ligações, estações e o ramal do galpão) para o relevo abrir o leito de cada linha
+    const fine=new Map(),coarse=new Map(),add=p=>{const k=Math.floor(p.x/60)+','+Math.floor(p.z/60);let a=fine.get(k);if(!a){a=[];fine.set(k,a);}a.push(p);};
+    const addC=p=>{const k=Math.floor(p.x/160)+','+Math.floor(p.z/160);let a=coarse.get(k);if(!a){a=[];coarse.set(k,a);}a.push(p);};
+    const all=[...ISL_CACHE.edges.map(e=>e.pts),...ISL_CACHE.nodes.map(n=>nodeStraight(n,0)),...(ISL_CACHE.depot?[ISL_CACHE.depot.edge.pts]:[])];
+    for(const P of all)P.forEach((p,i)=>{if(i%4===0)add(p);if(i%16===0)addC(p);});ISL_FINE=fine;ISL_COARSE=coarse;}
+  return ISL_CACHE;}
+function nodeStraight(nd,entrySide){const a=nd.ports[entrySide],b=nd.ports[1-entrySide],h=Math.atan2(b.z-a.z,b.x-a.x),out=[];
+  for(let s=STEP;s<=nd.len+.01;s+=STEP)out.push({x:a.x+Math.cos(h)*s,z:a.z+Math.sin(h)*s,y:nd.y,h,zone:0,w:0});return out;}
+// pesos de bioma na ilha: campo, bosque, encosta, pedreiras, charneca
+function islBiomeW(x,z,g){const w=[1,0,0,0,0];if(g==null)g=ISL.H(x,z);const f=ISL.F(x,z),mt=smooth((g-90)/80),moor=smooth((g-210)/60);
+  let q=0;for(const t of ISL.towns)if(t.kind==='pedreira')q=Math.max(q,1-Math.hypot(x-t.x,z-t.z)/650);
+  w[1]=smooth((f-.48)/.1)*(1-mt);w[2]=mt*(1-moor);w[4]=moor;w[3]=clamp(q,0,1)*1.5;const sum=w.reduce((a,b)=>a+b,0);w[0]=Math.max(0,1.2-sum);const t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t);}
+function islBiomeAt(x,z){const w=islBiomeW(x,z);return BIOMES[w.indexOf(Math.max(...w))];}
+function islHeightAt(x,z,out){
+  const g=ISL.H(x,z),det=(fbm2(x/70,z/70)-.5)*2.4*smooth((g-1.5)/5),c=fdist(x,z);let h=g+det,d=999,zone=0;
+  if(c&&c.d<60){d=c.d;const p=c.p;if(p.zone===1){/* ponte: o vale fica embaixo */}else if(p.zone===2){h=Math.max(h,p.y+5+3*(1-smooth(d/30)));zone=2;}else h=lerp(p.y-1.1,h,smooth((d-6)/38));}
+  if(DEPOTZ){const dx=x-DEPOTZ.x,dz=z-DEPOTZ.z,c0=Math.cos(DEPOTZ.h),s0=Math.sin(DEPOTZ.h),u=dx*c0+dz*s0,v=-dx*s0+dz*c0;
+    const du=Math.max(DEPOTZ.a-u,0,u-DEPOTZ.b),dv=Math.max(DEPOTZ.l0-v,0,v-DEPOTZ.l1),dd=Math.hypot(du,dv);if(dd<80)h=lerp(DEPOTZ.y-.03-1.12*smooth(dd/14),h,smooth(dd/80));}
+  if(out){out.w=islBiomeW(x,z,g);out.rel=g>60?(g-60)/8:0;out.zone=zone;out.d=d;out.lk=h<.7?1.05:9;out.tip=0;out.lat=c?c.lat:99;}
+  return h;}
+// trecho do jogo a partir de uma ligação da ilha (dir 1: de a para b)
+function makeIslandSeg(e,dir,s0,biomePrev){
+  const src=dir>0?e.pts:[...e.pts].reverse(),pts=src.map(p=>({x:p.x,z:p.z,y:p.y,h:dir>0?p.h:p.h+Math.PI,zone:p.zone||0,w:p.w||0}));
+  const edgeLen=(pts.length-1)*STEP,arr=dir>0?e.b:e.a,nd=ISL.nodes[arr.node];
+  pts.push(...nodeStraight(nd,arr.port));
+  for(let i=1;i<pts.length;i++){while(pts[i].h-pts[i-1].h>Math.PI)pts[i].h-=2*Math.PI;while(pts[i].h-pts[i-1].h<-Math.PI)pts[i].h+=2*Math.PI;}
+  const n=pts.length,L=(n-1)*STEP,biome=islBiomeAt(nd.x,nd.z);
+  pts.forEach((p,i)=>{p.bA=biomePrev||biome;p.bB=biome;p.t=biomePrev?smooth(i*STEP/450):1;});
+  const conv=([a,b])=>dir>0?[a,b]:[edgeLen-b,edgeLen-a],lim=Math.max(20,Math.round(TR().vmax*3.6*.6/10)*10);
+  const feats=[...e.bridges.map(sp=>{const [a,b]=conv(sp);return{type:'bridge',a,b,limit:lim,vIn:0,done:false};}),...e.tunnels.map(sp=>{const [a,b]=conv(sp);return{type:'tunnel',a,b,limit:null,vIn:0,done:false};})].sort((p,q)=>p.a-q.a);
+  const st0=edgeLen+Math.max(10,(nd.len-170)/2),hs=ISL.halts.filter(h=>h.edge===e.id).map(h=>({sl:dir>0?h.s:edgeLen-h.s,name:h.name}));
+  const exitPort=nd.ports[1-arr.port],kind=nd.town.kind;
+  const seg={s0,L,biome,prevBiome:biomePrev||null,side:0,seed:(e.id+2)*17+(dir>0?3:7),choice:0,children:null,g:null,preview:null,trees:[],small:[],built:false,pts,
+    feat:feats[0]||{type:'none',a:-1e9,b:-1e9,limit:null,vIn:0,done:true},feats,hs:null,opts:[],
+    st:{p0:st0,p1:st0+170,marker:st0+158,name:nd.town.name,served:false,missed:false},stY:nd.y,
+    islHalts:hs.map(h=>h.sl),islHaltNames:hs.map(h=>h.name),
+    isl:{edge:e.id,dir,node:nd.id,entry:arr.port,exit:1-arr.port,depot:!!e.depot},nExit:exitPort.edges.length,
+    coal:kind==='cidade'||kind==='pedreira'||(kind!=='lugarejo'&&nd.id%2===0),depot:null};
+  if(e.depot){seg.depot={a:180,b:600,c:400};const q=pts[195];DEPOTZ={x:q.x,z:q.z,h:q.h,y:pts[200].y,a:-225,b:215,l0:-30,l1:44};}
+  return seg;}
+// ligações que saem da ponta de saída do trecho (com o sentido de cada uma)
+function islExits(seg){const nd=ISL.nodes[seg.isl.node],pt=nd.ports[seg.isl.exit];
+  return pt.edges.map(id=>{const e=ISL.edges[id];return{e,dir:e.a.node===nd.id&&e.a.port===pt.side?1:-1};});}
+function islSpawnChildren(seg){const ex=islExits(seg);if(!ex.length){seg.children=null;seg.opts=[];return;}
+  const kids=ex.map(({e,dir})=>makeIslandSeg(e,dir,seg.s0+seg.L,seg.biome));
+  // esquerda primeiro (rumo que diminui, como no ramal 0 de antes)
+  const turn=c=>{const q=c.pts[Math.min(c.pts.length-1,110)];let d=q.h-c.pts[0].h;return Math.atan2(Math.sin(d),Math.cos(d));};kids.sort((a,b)=>turn(a)-turn(b));
+  seg.children=kids;seg.opts=kids.map(c=>({biome:c.biome,label:c.st.name}));seg.choice=Math.min(seg.choice,kids.length-1);for(const c of kids)buildPreview(c);}
+// ré atravessando a estação de trás: acrescenta o trecho anterior no começo da corrente
+function islPrepend(){const f=S.segs[0];if(!f.isl||f.isl.depot||f.noPrev)return false;const e=f.isl.edge>=0?ISL.edges[f.isl.edge]:null;if(!e)return false;
+  const dep=f.isl.dir>0?e.a:e.b,nd=ISL.nodes[dep.node],entry=nd.ports[1-dep.port];
+  if(!entry.edges.length){f.noPrev=true;return false;}
+  let pick=entry.edges[0];for(const id of entry.edges)if((S.used[id]||0)>(S.used[pick]||0))pick=id;
+  const pe=ISL.edges[pick],dir=pe.b.node===nd.id&&pe.b.port===entry.side?1:-1;
+  const prev=makeIslandSeg(pe,dir,0,null);prev.s0=f.s0-prev.L;prev.children=[f];prev.opts=islExits(prev).map(({e,dir})=>({biome:f.biome,label:ISL.nodes[(dir>0?e.b:e.a).node].town.name}));prev.choice=Math.max(0,prev.opts.findIndex(o=>o.label===f.st.name));prev.st.served=true;buildFull(prev);S.segs.unshift(prev);rebuildCandidates();return true;}
+// linhas vizinhas (fora da corrente atual) aparecem com trilho simples quando a câmera chega perto
+const NEARL=new Map();let nearT=0;
+function islNearLines(force){if(!ISL)return;nearT-=1;if(nearT>0&&!force)return;nearT=40;
+  const act=new Set();for(const sg of S.segs)if(sg.isl)act.add(sg.isl.edge);const ls=lastSeg();if(ls&&ls.children)for(const c of ls.children)act.add(c.isl.edge);if(S.ghost&&S.ghost.isl)act.add(S.ghost.isl.edge);
+  for(const e of ISL.edges){let dmin=1e9;for(let i=0;i<e.pts.length;i+=25){const p=e.pts[i];dmin=Math.min(dmin,Math.hypot(p.x-camW.x,p.z-camW.z));}
+    const want=!act.has(e.id)&&dmin<1300,has=NEARL.get(e.id);
+    if(want&&!has){const g=new THREE.Group();addTracks(g,e.pts,0,e.pts.length-1);scene.add(g);NEARL.set(e.id,g);}
+    else if(!want&&has&&(act.has(e.id)||dmin>1700)){disposeGroup(has);NEARL.delete(e.id);}}}
+function islClearNear(){for(const g of NEARL.values())disposeGroup(g);NEARL.clear();}
 // ---------- terreno ----------
 let fineGrid=new Map(),coarseGrid=new Map();
 function rebuildCandidates(){
+  if(ISL){fineGrid=ISL_FINE;coarseGrid=ISL_COARSE;LAKES=[];terrainDirty=true;farDirty=true;return;}
   fineGrid=new Map();coarseGrid=new Map();
   const add=(seg,maxI)=>{const pts=seg.pts,n=Math.min(pts.length,maxI);
     for(let i=0;i<n;i+=4){const p=pts[i];const k=Math.floor(p.x/60)+','+Math.floor(p.z/60);let a=fineGrid.get(k);if(!a){a=[];fineGrid.set(k,a);}a.push(p);}
@@ -1027,6 +1154,7 @@ function slateTips(x,z,R=0){const C=230,ci=Math.floor(x/C),cj=Math.floor(z/C),ou
 function slateTip(x,z){let best=0;for(const t of slateTips(x,z)){const d=Math.hypot(x-t.x,z-t.z);if(d>=t.r)continue;
     const base=t.H*clamp((t.r-d)/(t.r*.42),0,1)*(.92+.08*noise2(x/9,z/9)),q=base/6.5,f=Math.floor(q),st=6.5*(f+smooth((q-f-.72)/.28));best=Math.max(best,st);}return best;}
 function heightAt(x,z,out,noLake){
+  if(ISL)return islHeightAt(x,z,out);
   const w=biomeW(x,z),g=G(x,z)+valleyHills(x,z,w,coarseD),N=shapeN(x,z,w);
   const c=fdist(x,z);
   let h,zone=0,d=999,lk=9;
@@ -1678,12 +1806,12 @@ function genWales(seg,trees,small){
   seg.boats=[];for(let k=0;k<10;k++){const sl=100+Math.random()*(seg.L-200),p=at(sl);if(bio(p)!=='campo')continue;const q=LP(p,-(45+Math.random()*170),0);
     const hy=heightAt(q.x,q.z),sea=p.y-4.6;if(hy>sea-1.2)continue;const bt=mkBoat(Math.random()<.4);bt.position.set(q.x,sea,q.z);bt.rotation.y=Math.random()*6.28;g.add(bt);seg.boats.push({m:bt,y:sea,ph:Math.random()*6});}
   // paradas pequenas (plataforma curta, abrigo de madeira, placa e lampião)
-  seg.halts=[];for(let k=0;k<3;k++){const sl=300+Math.random()*(seg.L-600);if(far(sl)||Math.abs(sl-mid)<500||seg.halts.some(h=>Math.abs(h.sl-sl)<300))continue;const p=at(sl),sd=-1,PT=.55,y=p.y;
+  seg.halts=[];const HSL=seg.isl?seg.islHalts:[0,1,2].map(()=>300+Math.random()*(seg.L-600));for(let k=0;k<HSL.length;k++){const sl=HSL[k];if((!seg.isl&&far(sl))||Math.abs(sl-mid)<500||seg.halts.some(h=>Math.abs(h.sl-sl)<300))continue;const p=at(sl),sd=-1,PT=.55,y=p.y;
     const pl=new THREE.Mesh(meterUV(new THREE.BoxGeometry(28,PT+.3,3)),M.ashlar),q=LP(p,-3.75,0);pl.position.set(q.x,y+(PT-.3)/2,q.z);pl.rotation.y=-p.h;pl.receiveShadow=true;g.add(pl);
     const tp=new THREE.Mesh(new THREE.BoxGeometry(28,.06,2.8),M.slate);tp.position.set(q.x,y+PT,q.z);tp.rotation.y=-p.h;g.add(tp);
     const sh=LP(p,-4.6,0);const hut=new THREE.Mesh(new THREE.BoxGeometry(3.4,2.3,1.8),M.wood);hut.position.set(sh.x+Math.cos(p.h)*5,y+PT+1.15,sh.z+Math.sin(p.h)*5);hut.rotation.y=-p.h;hut.castShadow=true;g.add(hut);
     const rf=new THREE.Mesh(roofGeo(),M.slate);rf.position.set(hut.position.x,y+PT+2.3,hut.position.z);rf.rotation.y=-p.h;rf.scale.set(3.8,.7,2.2);g.add(rf);
-    const nm=HALTS_W[(S.nameIdx+k*5)%HALTS_W.length];seg.halts.push({sl,name:nm,served:false});const brd=textPlane(3.2,.6,(gg,w,h)=>{gg.fillStyle='#2f4a3a';gg.fillRect(0,0,w,h);gg.strokeStyle='#efe6c8';gg.lineWidth=6;gg.strokeRect(6,6,w-12,h-12);gg.fillStyle='#efe6c8';gg.font='700 '+Math.round(h*.5)+'px Georgia, serif';gg.textAlign='center';gg.textBaseline='middle';gg.fillText(nm.toUpperCase(),w/2,h/2+2,w-30);});
+    const nm=seg.isl?seg.islHaltNames[k]:HALTS_W[(S.nameIdx+k*5)%HALTS_W.length];seg.halts.push({sl,name:nm,served:false});const brd=textPlane(3.2,.6,(gg,w,h)=>{gg.fillStyle='#2f4a3a';gg.fillRect(0,0,w,h);gg.strokeStyle='#efe6c8';gg.lineWidth=6;gg.strokeRect(6,6,w-12,h-12);gg.fillStyle='#efe6c8';gg.font='700 '+Math.round(h*.5)+'px Georgia, serif';gg.textAlign='center';gg.textBaseline='middle';gg.fillText(nm.toUpperCase(),w/2,h/2+2,w-30);});
     const bq=LP(p,-5.1,0);brd.position.set(bq.x-Math.cos(p.h)*6,y+PT+1.9,bq.z-Math.sin(p.h)*6);brd.rotation.y=-p.h;brd.material.side=THREE.FrontSide;g.add(brd);const b2=brd.clone();b2.rotation.y+=Math.PI;g.add(b2);
     g.add(beamsMesh([[LP(p,-5.1,PT),LP(p,-5.1,PT+1.6),.1,.1],[LP(at(sl-6),-5.1,PT),LP(at(sl-6),-5.1,PT+1.6),.1,.1],[LP(at(sl+9),-5.0,PT),LP(at(sl+9),-5.0,PT+3.2),.12,.12]],M.sigPost));
     g.add(beamsMesh([[LP(at(sl+9),-5.0,PT+3.2),LP(at(sl+9),-5.0,PT+3.65),.34,.34]],M.lantern,false));}
@@ -1841,7 +1969,7 @@ function drawSign(seg){
   for(let i=0;i<2;i++){
     const x0=i?w/2:0;if(seg.choice===i){g.fillStyle='#ffb21e';g.fillRect(x0+14,14,w/2-28,h-28);}
     g.fillStyle=seg.choice===i?'#1d1406':'#f4efe2';g.textAlign='center';
-    g.fillText(i?bname(seg.opts[1].biome).toUpperCase()+' →':'← '+bname(seg.opts[0].biome).toUpperCase(),x0+w/4,h/2+2,w/2-40);
+    g.fillText(i?optName(seg.opts[1]).toUpperCase()+' →':'← '+optName(seg.opts[0]).toUpperCase(),x0+w/4,h/2+2,w/2-40);
   }
   m.material.map.needsUpdate=true;
   if(seg.arms)seg.arms.forEach((a,i)=>setArm(a,seg.choice===i));
@@ -1851,7 +1979,8 @@ function drawSign(seg){
 const offPts=(pts,o)=>pts.map(p=>{const q=LP(p,o,0);return{x:q.x,y:p.y,z:q.z,h:p.h};});
 function addTracks(g,pts,i0,i1){addTrack(g,pts,i0,i1);for(const o of TRACKS.slice(1))addTrack(g,offPts(pts,o),i0,i1);}
 function buildPreview(seg){const g=new THREE.Group();addTracks(g,seg.pts,0,Math.min(seg.pts.length-1,400));scene.add(g);seg.preview=g;}
-function buildFull(seg){
+function buildFull(seg){const r0=Math.random;Math.random=mulberry((seg.seed*7919)|0);try{buildFullRaw(seg);}finally{Math.random=r0;}}
+function buildFullRaw(seg){
   disposeGroup(seg.preview);seg.preview=null;
   const g=new THREE.Group(),pts=seg.pts,n=pts.length-1;
   if(seg.depot&&WALES){seg.depot.rt=5.4;seg.depot.tc=seg.depot.c+15.6;const i0=Math.floor((seg.depot.tc-seg.depot.rt-.2)/STEP),i1=Math.ceil((seg.depot.tc+seg.depot.rt+.2)/STEP);addTracks(g,pts,0,i0);addTracks(g,pts,i1,n);}
@@ -2052,7 +2181,7 @@ function buildFull(seg){
     wb.position.copy(LP(pw,-3.4,1.7));wb.rotation.y=faceTrain(pw.h);g.add(wb);g.add(beamsMesh([[LP(pw,-3.4,-.4),LP(pw,-3.4,1.3),.12,.12]],M.sigPost));
   }
   // ponte
-  const f=seg.feat;
+  for(const f of (seg.feats||[seg.feat])){
   if(f.type==='bridge'&&seg.biome!=='deserto'){
     const mat=(seg.biome==='montanha'||seg.biome==='neve')?M.ashlar:M.brick,par=[];
     const SP=15;for(let sl=f.a-10;sl<f.b+10;sl+=SP){const p=at(sl),q=at(Math.min(sl+SP,f.b+10));
@@ -2064,12 +2193,12 @@ function buildFull(seg){
     g.add(beamsMesh(par,mat===M.ashlar?M.stone:M.brick));
     const pm=at((f.a+f.b)/2);
     const wg=new THREE.PlaneGeometry(f.b-f.a+140,190).rotateX(-Math.PI/2);{const uv=wg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(f.b-f.a+140)/24,uv.getY(i)*190/24);}
-    if(WALES){const pm2=at((f.a+f.b)/2+18);for(const [l0,l1,wd] of [[62,24,9],[-28,-56,6]]){
+    if(WALES&&!seg.isl){const pm2=at((f.a+f.b)/2+18);for(const [l0,l1,wd] of [[62,24,9],[-28,-56,6]]){
         const A=LP(pm2,l0,0),Bp=LP(pm2,l1,0);A.y=heightAt(A.x,A.z)+.35;Bp.y=heightAt(Bp.x,Bp.z)+.35;const tx=Math.cos(pm2.h)*wd/2,tz=Math.sin(pm2.h)*wd/2;
         const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute([A.x-tx,A.y,A.z-tz,A.x+tx,A.y,A.z+tz,Bp.x+tx,Bp.y,Bp.z+tz,Bp.x-tx,Bp.y,Bp.z-tz],3));
         fg.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,4,0,4],2));fg.setIndex([0,1,2,0,2,3]);fg.computeVertexNormals();
         const fm=new THREE.Mesh(fg,FALLMAT);fm.renderOrder=2;g.add(fm);const foam=new THREE.Mesh(new THREE.CircleGeometry(wd*.9,16).rotateX(-Math.PI/2),FOAMMAT);foam.position.set(Bp.x,Bp.y+.05,Bp.z);g.add(foam);}}
-    const wm=new THREE.Mesh(wg,waterMat(PAL[seg.biome].water,false));wm.userData.ownMat=true;wm.position.set(pm.x,pm.y-20,pm.z);wm.rotation.y=-pm.h;wm.receiveShadow=true;g.add(wm);
+    const wm=new THREE.Mesh(wg,waterMat(PAL[seg.biome].water,false));wm.userData.ownMat=true;wm.position.set(pm.x,pm.y-20,pm.z);wm.rotation.y=-pm.h;wm.receiveShadow=true;if(!seg.isl)g.add(wm);else{wm.geometry.dispose();wm.material.dispose();}
   }else if(f.type==='bridge'){
     const parts=[],piers=[];
     for(let sl=f.a-6;sl<f.b+6;sl+=8){const p=at(sl),q=at(Math.min(sl+8,f.b+6));
@@ -2082,7 +2211,7 @@ function buildFull(seg){
     const pm=at((f.a+f.b)/2);const dry=seg.biome==='deserto';
     const wg=new THREE.PlaneGeometry(f.b-f.a+140,190).rotateX(-Math.PI/2);{const uv=wg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(f.b-f.a+140)/24,uv.getY(i)*190/24);}
     const wm=new THREE.Mesh(wg,dry?new THREE.MeshLambertMaterial({color:PAL[seg.biome].water}):waterMat(PAL[seg.biome].water,seg.biome==='neve'));
-    wm.userData.ownMat=true;wm.position.set(pm.x,pm.y-20,pm.z);wm.rotation.y=-pm.h;wm.receiveShadow=true;g.add(wm);
+    wm.userData.ownMat=true;wm.position.set(pm.x,pm.y-20,pm.z);wm.rotation.y=-pm.h;wm.receiveShadow=true;if(!seg.isl)g.add(wm);else{wm.geometry.dispose();wm.material.dispose();}
   }else if(f.type==='tunnel'){
     const i0=Math.max(0,Math.floor((f.a-2)/STEP)),i1=Math.min(n,Math.ceil((f.b+2)/STEP));
     const prof=[];for(let k=0;k<=14;k++){const a=Math.PI*k/14;prof.push([TC+Math.cos(a)*TUN.hw,Math.sin(a)*TUN.h-.9]);}
@@ -2096,8 +2225,11 @@ function buildFull(seg){
     {const pw=at(f.a-330);const wb=textPlane(.8,.8,(gg,w,h)=>{gg.fillStyle='#f4f2ea';gg.fillRect(0,0,w,h);gg.fillStyle='#16181c';gg.font='800 '+Math.round(h*.7)+'px Barlow, sans-serif';gg.textAlign='center';gg.textBaseline='middle';gg.fillText('W',w/2,h/2+4);});
       wb.position.copy(LP(pw,-3.4,1.7));wb.rotation.y=faceTrain(pw.h);g.add(wb);g.add(beamsMesh([[LP(pw,-3.4,-.4),LP(pw,-3.4,1.3),.12,.12]],M.sigPost));}
   }
+  }
+  // fim de linha: para-choque
+  if(seg.isl&&seg.nExit===0){const e=at(seg.L-1.5);g.add(beamsMesh([[LP(e,-.75,.3),LP(e,.75,.3),.35,.6],[LP(e,-.85,.75),LP(e,.85,.75),.25,.25]],M.armRed));}
   // placa, sinal e aparelho de mudança de via
-  {const p=at(seg.L-150);const sign=textPlane(9,2.6,()=>{});sign.position.copy(LP(p,-11,6.2));sign.rotation.y=faceTrain(p.h);g.add(sign);seg.sign=sign;
+  if(!seg.isl||seg.nExit===2){const p=at(seg.L-150);const sign=textPlane(9,2.6,()=>{});sign.position.copy(LP(p,-11,6.2));sign.rotation.y=faceTrain(p.h);g.add(sign);seg.sign=sign;
     g.add(beamsMesh([[LP(p,-7.8,-.5),LP(p,-7.8,7.4),.25,.25],[LP(p,-14.2,-.5),LP(p,-14.2,7.4),.25,.25]],M.steel));
     const q=at(seg.L-60);
     g.add(beamsMesh([[LP(q,-3.7,-1),LP(q,-3.7,5.6),.3,.3],[LP(q,-5.4,5.6),LP(q,-2.0,5.6),.3,.5],[LP(q,-5.2,5.6),LP(q,-5.2,8.4),.2,.2],[LP(q,-2.2,5.6),LP(q,-2.2,8.1),.2,.2],[LP(q,-3.7,3.4),LP(q,-5.2,5.4),.1,.1],[LP(q,-3.7,3.4),LP(q,-2.2,5.4),.1,.1]],M.sigPost));
@@ -2111,24 +2243,25 @@ function buildFull(seg){
     const tg=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.06),new THREE.MeshLambertMaterial({color:0xe8c23a}));tg.userData.ownMat=true;tg.position.copy(LP(sw,-2.6,1.85));g.add(tg);seg.target=tg;seg.targetH=sw.h;
     drawSign(seg);
   }
-  genLakes(seg,g);
+  if(!seg.isl)genLakes(seg,g);
   g.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)o.receiveShadow=true;});
   scene.add(g);seg.g=g;seg.built=true;
   genScenery(seg);
 }
 function spawnChildren(seg){
+  if(seg.isl){islSpawnChildren(seg);return;}
   const e=seg.pts[seg.pts.length-1];const start={x:e.x,z:e.z,h:e.h};
   seg.children=[createSeg(start,seg.s0+seg.L,seg.opts[0].biome,seg.biome,-1),createSeg(start,seg.s0+seg.L,seg.opts[1].biome,seg.biome,1)];
   for(const c of seg.children)c.coal=WALES&&(!seg.coal||Math.random()<.3);
   for(const c of seg.children)buildPreview(c);
 }
 function commit(seg){
-  const c=seg.children[seg.choice],other=seg.children[1-seg.choice];
+  const c=seg.children[seg.choice],other=seg.children.length>1?seg.children[1-seg.choice]:null;
   if(S.ghost)disposeGroup(S.ghost.preview);
-  S.ghost=other;
+  S.ghost=other;if(c.isl)S.used[c.isl.edge]=performance.now();
   S.segs.push(c);spawnChildren(c);rebuildCandidates();buildFull(c);
   S.autoChoiceDone=false;
-  if(S.mode==='play')toast(`Rumo a ${bname(c.biome)}`,seg.choice===0?'Ramal da esquerda':'Ramal da direita');
+  if(S.mode==='play')toast(c.isl?`Rumo a ${c.st.name}`:`Rumo a ${bname(c.biome)}`,c.isl?(seg.children.length>1?(seg.choice===0?'Ramal da esquerda':'Ramal da direita'):ISL.lines[ISL.edges[c.isl.edge].line].name):(seg.choice===0?'Ramal da esquerda':'Ramal da direita'));
   lastJunctionKey='';terrainDirty=true;
 }
 
@@ -2780,7 +2913,7 @@ function bindHold(el,key){
 bindHold($('throttle'),'acc');bindHold($('brake'),'brk');
 // o mapa da bifurcação só aparece perto do garfo: 10 m parado, mais 3 s de reação na velocidade atual
 const JN_NEAR=10;
-function junctionNear(){const s=lastSeg(),jd=s.s0+s.L-S.s;return jd>=0&&jd<=JN_NEAR+S.v*3;}
+function junctionNear(){const s=lastSeg(),jd=s.s0+s.L-S.s;if(!s.children||s.children.length<2)return false;return jd>=0&&jd<=JN_NEAR+S.v*3;}
 function choose(i){const s=lastSeg();if(S.mode==='play'&&!junctionNear())return;if(S.s<s.s0+s.L){if(s.choice!==i&&S.mode==='play')leverSound();s.choice=i;drawSign(s);updateJunctionUI(true);}}
 $('jL').addEventListener('click',()=>choose(0));$('jR').addEventListener('click',()=>choose(1));
 $('jsvg').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();choose(e.clientX<r.left+r.width/2?0:1);});
@@ -2795,6 +2928,8 @@ function toggleClean(){const u=$('ui');u.classList.toggle('clean');const c=u.cla
 $('cleanBtn').addEventListener('click',toggleClean);
 const keyMap={ArrowUp:'acc',KeyW:'acc',ArrowDown:'brk',KeyS:'brk',Space:'brk'};
 window.addEventListener('keydown',e=>{
+  if(e.code==='KeyM'&&(S.mode==='play'||MAP.open)){toggleMap();e.preventDefault();return;}
+  if(MAP.open&&e.code==='Escape'){toggleMap(false);e.preventDefault();return;}
   if(S.mode!=='play')return;
   if(keyMap[e.code]){S.input[keyMap[e.code]]=true;e.preventDefault();audioInit();}
   else if(e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='KeyQ'){choose(0);e.preventDefault();}
@@ -2969,6 +3104,68 @@ function fuelUpdate(T,dt){
       if(val>lim+.05)S.fuelWarn[id]=false;}}
   if(S.v===0&&!rf&&S.press<.04&&(S.water<=0||S.coal<=0))endRun(S.water<=0?'A caldeira ficou sem água':'O fogo apagou sem carvão');
 }
+// ---------- mapa completo da ilha (tecla M) ----------
+// a ilha é gerada uma vez (semente fixa) e a base cartográfica fica em cache; zoom no cursor, arrastar, clique numa estação, destino com trajeto
+const MAP={open:false,I:null,base:null,cx:0,cz:0,sc:.1,fit:.1,sel:null,dest:null,route:null,ptr:new Map(),moved:false};
+try{const d=localStorage.getItem('trilhos.destino');if(d!=null)MAP.dest=+d;}catch(e){console.warn('sem armazenamento local',e);}
+function mapIsland(){if(!MAP.I){MAP.I=islandWorld();MAP.base=islandBase(MAP.I,2400);
+  const lg=$('mapLegend');lg.textContent='';const row=(html)=>{const d=document.createElement('div');d.innerHTML=html;lg.append(d);};
+  for(const L of MAP.I.lines)row(`<i style="background:${L.color}"></i>${L.name}`);
+  row('<span class="sym">◉</span>Estação · <span class="sym" style="width:auto;margin:0 4px 0 6px">○</span>parada');row('<span class="sym">┅</span>Túnel · ponte com borda clara');
+  if(MAP.dest!=null)MAP.route=mapRoute(MAP.dest);}return MAP.I;}
+const mapStart=()=>{if(ISL&&S.segs.length){const sg=segAt(S.s);if(sg&&sg.isl)return MAP.I.nodes[sg.isl.node];}return MAP.I.nodes.find(n=>n.town.kind==='cidade')||MAP.I.nodes[0];};
+function mapRoute(dest){const I=MAP.I,N=I.nodes.length,dist=new Array(N).fill(Infinity),prev=new Array(N).fill(-1),pe=new Array(N).fill(-1),done=new Array(N).fill(false),s=mapStart().id;dist[s]=0;
+  for(;;){let u=-1;for(let i=0;i<N;i++)if(!done[i]&&dist[i]<Infinity&&(u<0||dist[i]<dist[u]))u=i;if(u<0||u===dest)break;done[u]=true;
+    for(const e of I.edges){const o=e.a.node===u?e.b.node:e.b.node===u?e.a.node:-1;if(o<0)continue;const d=dist[u]+e.len+I.nodes[o].len;if(d<dist[o]){dist[o]=d;prev[o]=u;pe[o]=e.id;}}}
+  if(dist[dest]===Infinity)return null;const edges=[];for(let v=dest;v!==s;v=prev[v])edges.push(pe[v]);return{edges,len:dist[dest]};}
+function toggleMap(force){const open=force!=null?force:!MAP.open;if(open===MAP.open)return;MAP.open=open;const ov=$('mapOv');
+  if(open){mapIsland();ov.hidden=false;requestAnimationFrame(()=>{ov.classList.add('show');fitMap();if(ISL&&S.segs.length){const q=poseAt(S.s);MAP.cx=clamp(q.x,-IS_W/2,IS_W/2)*.0;MAP.cz=0;}drawMap();setTimeout(()=>{if(MAP.open){fitMap();drawMap();}},60);});$('mapClose').focus();}
+  else{ov.classList.remove('show');$('mapInfo').hidden=true;MAP.sel=null;setTimeout(()=>{if(!MAP.open)ov.hidden=true;},230);}}
+function fitMap(){const cv=$('mapCv');MAP.fit=Math.min(cv.clientWidth/IS_W,cv.clientHeight/IS_H)*.96;MAP.sc=MAP.fit;MAP.cx=0;MAP.cz=0;}
+const mapToPx=(x,z)=>{const cv=$('mapCv');return[cv.clientWidth/2+(x-MAP.cx)*MAP.sc,cv.clientHeight/2+(z-MAP.cz)*MAP.sc];};
+const mapFromPx=(px,py)=>{const cv=$('mapCv');return[MAP.cx+(px-cv.clientWidth/2)/MAP.sc,MAP.cz+(py-cv.clientHeight/2)/MAP.sc];};
+function zoomMap(f,px,py){const cv=$('mapCv');if(px==null){px=cv.clientWidth/2;py=cv.clientHeight/2;}const [wx,wz]=mapFromPx(px,py);
+  MAP.sc=clamp(MAP.sc*f,MAP.fit*.8,MAP.fit*14);MAP.cx=wx-(px-cv.clientWidth/2)/MAP.sc;MAP.cz=wz-(py-cv.clientHeight/2)/MAP.sc;clampMap();drawMap();}
+function clampMap(){MAP.cx=clamp(MAP.cx,-IS_W/2,IS_W/2);MAP.cz=clamp(MAP.cz,-IS_H/2,IS_H/2);}
+function drawMap(){if(!MAP.open)return;const cv=$('mapCv'),dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#16303d';g.fillRect(0,0,w,h);
+  const [x0,y0]=mapToPx(-IS_W/2,-IS_H/2);g.imageSmoothingEnabled=true;g.drawImage(MAP.base,x0,y0,IS_W*MAP.sc,IS_H*MAP.sc);
+  const rel=MAP.sc/MAP.fit,k=clamp(.75+(rel-1)*.12,.75,1.7);
+  // trajeto até o destino: faixa clara por baixo das linhas
+  const routeLines=()=>{if(!MAP.route)return;g.lineCap='round';g.lineJoin='round';for(const pass of [0,1])for(const id of MAP.route.edges){const e=MAP.I.edges[id];g.beginPath();e.pts.forEach((p,i)=>{if(i%4)return;const [x,y]=mapToPx(p.x,p.z);i?g.lineTo(x,y):g.moveTo(x,y);});
+    g.strokeStyle=pass?'#ff4fd8':'rgba(20,10,20,.9)';g.lineWidth=pass?Math.max(5,7*k):Math.max(9,11*k);g.stroke();}};
+  drawIslandOverlay(g,MAP.I,mapToPx,k,{afterLines:routeLines});
+  // destino: alfinete
+  if(MAP.dest!=null){const n=MAP.I.nodes[MAP.dest],[x,y]=mapToPx(n.x,n.z);g.fillStyle='#e2322a';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(x,y-10);g.arc(x,y-28,11,Math.PI*.75,Math.PI*.25);g.closePath();g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(x,y-28,4,0,7);g.fill();}
+  // o trem: posição e rumo reais
+  if(ISL&&S.segs.length){const p=poseAt(S.s),[x,y]=mapToPx(p.x,p.z);g.save();g.translate(x,y);g.rotate(p.h+(S.dir<0?Math.PI:0));g.fillStyle='rgba(255,178,30,.25)';g.beginPath();g.arc(0,0,22,0,7);g.fill();g.fillStyle='#ffb21e';g.strokeStyle='#1b1d22';g.lineWidth=2.5;g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-4,0);g.lineTo(-9,9);g.closePath();g.fill();g.stroke();g.restore();}
+  // painel do destino
+  const dd=$('mapDest');if(MAP.dest!=null&&MAP.route){dd.hidden=false;dd.textContent=`Destino: ${MAP.I.nodes[MAP.dest].town.name} · ${(MAP.route.len/1000).toFixed(1).replace('.',',')} km por trilho a partir de ${mapStart().town.name}`;}else dd.hidden=true;
+  MAP.lastStart=mapStart().id;
+  if(MAP.sel!=null)placeMapInfo();}
+function placeMapInfo(){const n=MAP.I.nodes[MAP.sel],[x,y]=mapToPx(n.x,n.z),box=$('mapInfo');box.style.left=x+'px';box.style.top=y+'px';}
+function openMapInfo(id){const I=MAP.I,n=I.nodes[id],box=$('mapInfo');MAP.sel=id;box.textContent='';
+  const kind={cidade:'Cidade · galpão e porto',vila:'Vila',aldeia:'Aldeia',lugarejo:'Lugarejo',pedreira:'Pedreira de ardósia'}[n.town.kind]||'';
+  const lines=[...new Set(I.edges.filter(e=>e.a.node===id||e.b.node===id).map(e=>e.line))].map(i=>I.lines[i]);
+  const b=document.createElement('b');b.textContent=n.town.name;const sub=document.createElement('span');sub.className='sub';sub.textContent=lines.length?kind+' · estação':kind+' · sem trilho (só estrada)';
+  const ln=document.createElement('div');ln.className='lns';for(const L of lines){const t=document.createElement('span');t.style.background=L.color;t.textContent=L.name;ln.append(t);}
+  box.append(b,sub,ln);
+  if(lines.length){const bt=document.createElement('button');bt.className=MAP.dest===id?'ghost':'go';bt.textContent=MAP.dest===id?'Remover destino':'Marcar como destino';
+    bt.addEventListener('click',()=>{if(MAP.dest===id){MAP.dest=null;MAP.route=null;}else{MAP.dest=id;MAP.route=mapRoute(id);}try{MAP.dest==null?localStorage.removeItem('trilhos.destino'):localStorage.setItem('trilhos.destino',String(MAP.dest));}catch(e){console.warn(e);}openMapInfo(id);drawMap();});box.append(bt);}
+  box.hidden=false;placeMapInfo();}
+{const cv=$('mapCv');
+  cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomMap(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId);}catch(err){void err;}MAP.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});MAP.moved=false;cv.classList.add('drag');});
+  cv.addEventListener('pointermove',e=>{const p=MAP.ptr.get(e.pointerId);if(!p)return;const r=cv.getBoundingClientRect();
+    if(MAP.ptr.size===2){const [a,b]=[...MAP.ptr.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const [a2,b2]=[...MAP.ptr.values()],d1=Math.hypot(a2.x-b2.x,a2.y-b2.y);if(d0>0)zoomMap(d1/d0,(a2.x+b2.x)/2-r.left,(a2.y+b2.y)/2-r.top);MAP.moved=true;return;}
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)+Math.abs(dy)>3)MAP.moved=true;p.x=e.clientX;p.y=e.clientY;MAP.cx-=dx/MAP.sc;MAP.cz-=dy/MAP.sc;clampMap();drawMap();});
+  const up=e=>{MAP.ptr.delete(e.pointerId);if(!MAP.ptr.size)cv.classList.remove('drag');};cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();
+    if(!MAP.moved&&MAP.ptr.size===1){const px=e.clientX-r.left,py=e.clientY-r.top;let best=-1,bd=22;MAP.I.nodes.forEach(n=>{const [x,y]=mapToPx(n.x,n.z),d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=n.id;}});
+      if(best>=0)openMapInfo(best);else{$('mapInfo').hidden=true;MAP.sel=null;}}up(e);});cv.addEventListener('pointercancel',up);
+  $('mapClose').addEventListener('click',()=>toggleMap(false));$('mapIn').addEventListener('click',()=>zoomMap(1.4));$('mapOut').addEventListener('click',()=>zoomMap(1/1.4));$('mapFit').addEventListener('click',()=>{fitMap();drawMap();});
+  $('mapBtn').addEventListener('click',()=>toggleMap());$('mapOv').addEventListener('click',e=>{if(e.target.id==='mapOv')toggleMap(false);});
+  window.addEventListener('resize',()=>{if(MAP.open){fitMap();drawMap();}});}
 function toggleDir(){
   if(S.mode!=='play')return;
   if(S.v>.3){toast('Pare o trem antes de inverter o reversor',`${Math.round(S.v*3.6)} km/h`);return;}
@@ -2996,6 +3193,7 @@ function update(dt){
   S.v=clamp(S.v+a*dt,0,T.vmax*1.02);
   if(S.v<.05&&!S.input.acc&&S.mode==='play')S.v=0;
   S.s+=S.dir*S.v*dt;S.odo+=S.v*dt;
+  if(S.mode!=='play'&&S.dir<0&&ISL)S.dir=1;
   if(S.mode==='play')couplingCheck(T);
   if(S.dir<0){const tl=train.reduce((a,c)=>a+c.L,0),minS=S.segs[0].s0+tl+6;if(S.s<minS){S.s=minS;S.v=0;if(!S.endWarn){S.endWarn=true;toast('Fim da linha para trás','Inverta o reversor (R) para seguir em frente');}}else if(S.s>minS+20)S.endWarn=false;}
   if(S.mode==='play'&&T.fuel)fuelUpdate(T,dt);
@@ -3018,8 +3216,10 @@ function update(dt){
     }
   }
   const ls=lastSeg();
-  if(S.mode!=='play'&&!S.autoChoiceDone&&S.s>ls.s0+ls.L-600){ls.choice=Math.random()<.5?0:1;drawSign(ls);S.autoChoiceDone=true;}
-  if(S.s>=ls.s0+ls.L)commit(ls);
+  if(S.mode!=='play'&&!S.autoChoiceDone&&S.s>ls.s0+ls.L-600&&ls.children&&ls.children.length){ls.choice=Math.floor(Math.random()*ls.children.length);drawSign(ls);S.autoChoiceDone=true;}
+  if(ls.isl&&!(ls.children&&ls.children.length)){const end=ls.s0+ls.L-4;if(S.s>end){S.s=end;S.v=0;if(S.mode!=='play'){S.dir=-S.dir;}else if(!S.endWarn){S.endWarn=true;toast('Fim da linha','Inverta o reversor (R) para voltar');}}}
+  else if(S.s>=ls.s0+ls.L)commit(ls);
+  if(ISL&&S.dir<0&&S.s-runLen(train)<S.segs[0].s0+60)islPrepend();
   let removed=false;
   while(S.segs.length>2&&S.segs[0].s0+S.segs[0].L<S.s-500){disposeGroup(S.segs[0].g);S.segs.shift();removed=true;}
   if(S.ghost&&S.s>S.ghost.s0+1000){disposeGroup(S.ghost.preview);S.ghost=null;removed=true;}
@@ -3080,7 +3280,7 @@ const cA=new THREE.Color(),cB=new THREE.Color(),cF=new THREE.Color(),cR=new THRE
 function environment(dt){
   const seg=segAt(S.s),sl=S.s-seg.s0,p=ptAt(seg,clamp(sl,0,seg.L));
   const w=[0,0,0,0,0];w[BIOMES.indexOf(p.bA)]+=1-p.t;w[BIOMES.indexOf(p.bB)]+=p.t;
-  const ls=lastSeg();if(seg===ls&&sl>ls.L-400&&ls.children){const k=smooth((sl-(ls.L-400))/400)*.5;const nb=ls.children[ls.choice].biome;for(let i=0;i<5;i++)w[i]*=1-k;w[BIOMES.indexOf(nb)]+=k;}
+  const ls=lastSeg();if(seg===ls&&sl>ls.L-400&&ls.children&&ls.children[ls.choice]){const k=smooth((sl-(ls.L-400))/400)*.5;const nb=ls.children[ls.choice].biome;for(let i=0;i<5;i++)w[i]*=1-k;w[BIOMES.indexOf(nb)]+=k;}
   camBiomeW=w;
   const mix=(key,out)=>{out.setRGB(0,0,0);for(let i=0;i<5;i++)if(w[i]){const c=PALC[BIOMES[i]][key];out.r+=c.r*w[i];out.g+=c.g*w[i];out.b+=c.b*w[i];}return out;};
   const num=key=>{let v=0;for(let i=0;i<5;i++)v+=PAL[BIOMES[i]][key]*w[i];return v;};
@@ -3132,8 +3332,8 @@ function environment(dt){
     if(near)tt.tgt=0;else{const ph=Math.floor(S.t/14)%4;tt.tgt=ph===1?tt.angs[1]:ph===3?tt.angs[2]:0;}
     const dd=tt.tgt-tt.cur;tt.cur+=clamp(dd,-dt*.25,dt*.25);tt.deck.rotation.y=Math.PI/2-(tt.h0+tt.cur);}
   for(const sg of S.segs)for(const b of sg.boats||[]){b.m.position.y=b.y+Math.sin(S.t*1.3+b.ph)*.12;b.m.rotation.z=Math.sin(S.t*1.1+b.ph)*.06;}
-  WATER_T.value=S.t;updateGrassField();
-  seaMesh.visible=WALES&&w[0]>.06&&S.tun<.5;if(seaMesh.visible){seaMesh.position.set(camW.x,poseAt(S.s).y-4.6,camW.z);}FALLTEX.offset.y=S.t*.9;
+  WATER_T.value=S.t;updateGrassField();islNearLines();
+  seaMesh.visible=ISL?S.tun<.5:WALES&&w[0]>.06&&S.tun<.5;if(seaMesh.visible){seaMesh.position.set(camW.x,ISL?-.35:poseAt(S.s).y-4.6,camW.z);}FALLTEX.offset.y=S.t*.9;
   cF.copy(cB).lerp(new THREE.Color(.03,.03,.04),S.tun);scene.fog.color.copy(cF);
   scene.fog.near=lerp(lerp(160,60,snowW*.6),10,S.tun);scene.fog.far=lerp(lerp(2500,900,snowW*.7)*(1-.35*cover)*(WALES?.72:1-.35*w[3]),180,S.tun);
   // água: ondas andando e reflexo da cor do céu
@@ -3205,10 +3405,12 @@ function environment(dt){
 
 // ---------- painel ----------
 let lastJunctionKey='';
+const optName=o=>o.label||bname(o.biome);
 function updateJunctionUI(force){
   const s=lastSeg();const key=s.s0+':'+s.choice;
   if(!force&&key===lastJunctionKey)return;lastJunctionKey=key;
-  $('jLName').textContent=bname(s.opts[0].biome);$('jRName').textContent=bname(s.opts[1].biome);
+  if(!s.opts||s.opts.length<2)return;
+  $('jLName').textContent=optName(s.opts[0]);$('jRName').textContent=optName(s.opts[1]);
   $('jL').setAttribute('aria-pressed',String(s.choice===0));$('jR').setAttribute('aria-pressed',String(s.choice===1));
   for(const [i,k] of [[0,'L'],[1,'R']]){const on=s.choice===i;$('jp'+k).classList.toggle('on',on);$('ja'+k).classList.toggle('on',on);
     const c=s.children&&s.children[i];$('j'+k+'Coal').toggleAttribute('hidden',!(c&&c.coal));$('j'+k).title=c&&c.coal?'Tem plataforma de carvão neste ramal':'';}
@@ -3259,7 +3461,7 @@ function hud(){
   }else if(st.served&&sl<st.p1+60){stTxt=st.name+' · embarque feito';lamp='ok';}
   else stTxt='Depois da bifurcação';
   setText($('stName'),stTxt);setText($('stDist'),stD);$('lampSt').className='ico '+lamp;
-  setText($('jnName'),'← '+bname(ls.opts[0].biome)+' · '+bname(ls.opts[1].biome)+' →');
+  setText($('jnName'),!ls.opts||!ls.opts.length?'Fim da linha':ls.opts.length===1?'→ '+optName(ls.opts[0]):'← '+optName(ls.opts[0])+' · '+optName(ls.opts[1])+' →');
   const jd=ls.s0+ls.L-S.s;setText($('jnDist'),fmtDist(jd));setText($('jlabel'),'Bifurcação em '+fmtDist(jd));
   {const near=junctionNear();if($('jpanel').hidden===near)$('jpanel').hidden=!near;}
   {const y=Math.round(clamp(jd/Math.max(1,JN_NEAR+S.v*3),0,1)*16);$('jTrain').setAttribute('transform',`translate(0,${y-16})`);}
@@ -3369,13 +3571,29 @@ function resetWorld(){
   applyTheme();
   for(const s of S.segs){disposeGroup(s.g);if(s.children)for(const c of s.children)disposeGroup(c.preview);}
   if(S.ghost)disposeGroup(S.ghost.preview);
-  S.segs=[];S.ghost=null;S.nameIdx=Math.floor(Math.random()*NAMES.length);
-  const first=createSeg({x:0,z:0,h:0},-400,'campo',null,0);
+  S.segs=[];S.ghost=null;S.nameIdx=Math.floor(Math.random()*NAMES.length);S.used={};islClearNear();
+  ISL=WALES?islandWorld():null;
+  const first=ISL&&ISL.depot?makeIslandSeg(ISL.depot.edge,-1,-400,null):createSeg({x:0,z:0,h:0},-400,'campo',null,0);
   S.segs.push(first);spawnChildren(first);rebuildCandidates();buildFull(first);
   S.s=0;S.v=S.mode==='play'?0:TR().vmax*.3;if(S.mode==='menu')Object.assign(S.orbit,{az:-.95,el:.1,dist:TR().gauge<1?9:22});S.score=0;S.served=0;S.odo=0;S.autoChoiceDone=false;S.side=null;S.water=1;S.coal=1;S.press=1;S.over=false;S.fuelWarn={};S.refill='';S.dir=1;S.endWarn=false;{const F=TR().fuel;S.useW=F?F.w/6000*.7:0;S.useC=F?F.c/10500*.7:0;}
   buildTrain();buildCab();terrainDirty=true;lastJunctionKey='';GF.cx=1e9;GF.job=null;
   if(S.mode==='play'&&TR().wales)addRake([mkNGCoach(NGLIV.coach),mkNGCoach(NGLIV.coach),mkNGVan(true)],-24);
 }
+// ---------- salvar o progresso (por navegador) ----------
+const SAVE_KEY='trilhos.save.v1';
+function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;if(!ISL||S.over)return;const sg=segAt(S.s);if(!sg||!sg.isl)return;
+  const data={key:S.trainKey,edge:sg.isl.edge,dir:sg.isl.dir,sl:S.s-sg.s0,mv:S.dir,water:S.water,coal:S.coal,score:S.score,served:S.served,odo:S.odo,when:Date.now()};
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));}catch(e){console.warn('não foi possível salvar',e);}}
+function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return d&&TRAINS[d.key]&&TRAINS[d.key].wales?d:null;}catch(e){console.warn(e);return null;}}
+function restoreGame(d){S.trainKey=d.key;startGame();if(!ISL)return;
+  const e=d.edge<0?ISL.depot.edge:ISL.edges[d.edge];if(!e)return;
+  if(d.edge>=0){for(const sg of S.segs){disposeGroup(sg.g);if(sg.children)for(const c of sg.children)disposeGroup(c.preview);}if(S.ghost)disposeGroup(S.ghost.preview);S.ghost=null;
+    for(const r of [...S.rakes])dropRake(r);const seg=makeIslandSeg(e,d.dir,0,null);S.segs=[seg];spawnChildren(seg);rebuildCandidates();buildFull(seg);}
+  const sg=S.segs[0];S.s=sg.s0+clamp(d.sl,0,sg.L-5);S.v=0;S.dir=d.mv<0?-1:1;setText($('revName'),S.dir>0?'Frente':'Ré');$('dirTag').hidden=S.dir>0;
+  Object.assign(S,{water:d.water,coal:d.coal,score:d.score,served:d.served,odo:d.odo});terrainDirty=true;GF.cx=1e9;GF.job=null;
+  toast(`${TR().name} de volta à linha`,`Perto de ${sg.st.name}`);}
+setInterval(()=>{if(S.mode==='play')saveGame();},5000);
+window.addEventListener('pagehide',saveGame);
 function startGame(){
   audioInit();try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){console.warn(e);}
   S.mode='play';resetWorld();setCam('cab');setText($('revName'),'Frente');$('dirTag').hidden=true;
@@ -3384,6 +3602,7 @@ function startGame(){
 }
 function saveBest(){const k=bestKey(S.trainKey),prev=parseInt(store.get(k)||'0',10);if(S.score>prev&&S.score>0)store.set(k,String(S.score));}
 function setPaused(p){
+  if(p)saveGame();
   if(S.mode!=='play'&&S.mode!=='paused')return;
   if(S.over)return;
   setText($('pauseEye'),'Trem parado no sinal');setText($('pauseTitle'),'Pausa');$('resumeBtn').hidden=false;
@@ -3392,10 +3611,12 @@ function setPaused(p){
   if(p){$('pauseInfo').textContent=`${TR().name} · ${S.score} pontos · ${S.served} paradas · ${(S.odo/1000).toFixed(1).replace('.',',')} km rodados.`;$('resumeBtn').focus();}
 }
 $('startBtn').addEventListener('click',startGame);
+$('contBtn').addEventListener('click',()=>{const d=loadSave();if(d)restoreGame(d);});
+{const d=loadSave();if(d){$('contBtn').hidden=false;$('contBtn').title=`${TRAINS[d.key].name} · ${(d.odo/1000).toFixed(1).replace('.',',')} km · ${d.score} pontos`;}}
 $('pauseBtn').addEventListener('click',()=>setPaused(true));
 $('resumeBtn').addEventListener('click',()=>setPaused(false));
 $('menuBtn').addEventListener('click',()=>{saveBest();S.mode='menu';S.cam='orbit';$('pause').hidden=true;$('ui').hidden=true;$('menu').hidden=false;buildCards();resetWorld();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='play')setPaused(true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='play'){saveGame();setPaused(true);}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const s of S.segs)drawSign(s);}).catch(e=>console.warn(e));
 
 // ---------- laço ----------
@@ -3406,6 +3627,7 @@ function frame(now){
   placeCamera();environment(S.mode==='paused'?0:dt);
   renderer.render(scene,camera);
   if(S.mode==='play')hud();
+  if(MAP.open&&(MAP.tick=(MAP.tick||0)+1)%10===0){if(MAP.dest!=null&&MAP.lastStart!==mapStart().id)MAP.route=mapRoute(MAP.dest);drawMap();}
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show');}
   audioTick();
   requestAnimationFrame(frame);

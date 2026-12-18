@@ -1,6 +1,8 @@
 # Trilhos do Horizonte
 
-Jogo de trem em 3D, em primeira pessoa, que roda no navegador. A ambientação é o interior da Grã-Bretanha no fim dos anos 40, e a linha não tem fim: a cada bifurcação você escolhe o próximo ramal.
+Jogo de trem em 3D, em primeira pessoa, que roda no navegador. A ambientação é o País de Gales do fim dos anos 40: as locomotivas a vapor de bitola estreita rodam numa ilha com serra, rios, vilas, pedreiras de ardósia e uma malha de linhas com estações e entroncamentos. O mapa da ilha (tecla M) mostra onde o trem está e marca um destino; o progresso é salvo no navegador ("Continuar viagem").
+
+A diesel e o trem-bala ainda rodam na linha sem fim antiga.
 
 O jogo inteiro está em um único arquivo, `index.html`, com as texturas embutidas. Não precisa instalar nada.
 
@@ -25,6 +27,7 @@ Depois acesse `http://localhost:8000`.
 | V | Esconde o painel |
 | R | Inverte o reversor (só com o trem parado): frente ou ré |
 | U | Desengata os vagões (só com o trem parado) |
+| M | Abre e fecha o mapa da ilha |
 | H | Apito |
 | P | Pausa |
 
