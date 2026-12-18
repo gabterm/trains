@@ -824,11 +824,11 @@ const BALLAST=[[-3.3,-1.1],[-2.15,.08],[-1.7,.1],[1.7,.1],[2.15,.08],[3.3,-1.1]]
 const railProf=x=>[[x-.075,.16],[x-.075,.18],[x-.013,.2],[x-.013,.29],[x-.036,.3],[x-.036,RAIL_TOP],[x+.036,RAIL_TOP],[x+.036,.3],[x+.013,.29],[x+.013,.2],[x+.075,.18],[x+.075,.16]];
 const RAIL_SIDE=[railProf(-.75),railProf(.75)];
 const RAIL_TOPS=[[[-.786,RAIL_TOP+.002],[-.714,RAIL_TOP+.002]],[[.714,RAIL_TOP+.002],[.786,RAIL_TOP+.002]]];
-function trackSpec(){const ga=(TR().gauge||1.435)/2+.035;if(ga>.7)return{rs:RAIL_SIDE,tops:RAIL_TOPS,bal:BALLAST,hw:null,rx:.75};
+function trackSpec(gauge){const ga=(gauge||TR().gauge||1.435)/2+.035;if(ga>.7)return{rs:RAIL_SIDE,tops:RAIL_TOPS,bal:BALLAST,hw:null,rx:.75};
   const k=.7,prof=x=>railProf(x).map(([px,py])=>[x+(px-x)*k,py]);
   return{rs:[prof(-ga),prof(ga)],tops:[[[-ga-.025,RAIL_TOP+.002],[-ga+.025,RAIL_TOP+.002]],[[ga-.025,RAIL_TOP+.002],[ga+.025,RAIL_TOP+.002]]],bal:BALLAST.map(([x,y])=>[x*.66,y]),hw:ga+.4,rx:ga};}
-function addTrack(group,pts,i0,i1){
-  const concrete=S.trainKey==='bala',TS=trackSpec();
+function addTrack(group,pts,i0,i1,gauge){
+  const concrete=S.trainKey==='bala',TS=trackSpec(gauge);
   for(let a=i0;a<i1;a+=120){const b=Math.min(i1,a+120);
     const bal=new THREE.Mesh(ribbonGeo(pts,a,b,[TS.bal],.35),concrete?M.ballastC:M.ballast);bal.receiveShadow=true;group.add(bal);
     const rs=new THREE.Mesh(ribbonGeo(pts,a,b,TS.rs,1),M.railSide);rs.castShadow=true;rs.receiveShadow=true;group.add(rs);
@@ -838,209 +838,251 @@ function addTrack(group,pts,i0,i1){
 }
 function disposeGroup(g){if(!g)return;scene.remove(g);g.traverse(o=>{if(o.geometry&&o.geometry!==BOX&&!o.userData.shared)o.geometry.dispose();if(o.material&&o.userData.ownMat){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
 
-// ---------- ilha: relevo, costa, rios, vilas e malha ferroviária, gerados de uma vez a partir de uma semente ----------
-// A grade de relevo tem 25 m; o terreno fino do jogo amostra essa grade e acrescenta detalhe.
-const IS_W=7200,IS_H=5400,IS_C=25,IS_TRACK_UP=1.1,IS_GRADE=.025,IS_RMIN=60; // raio mínimo de bitola estreita galesa (a Festiniog chega a ~40 m)
+// ---------- ilha: relevo, costa, rios, povoados, indústrias e duas redes ferroviárias, gerados de uma vez a partir de uma semente ----------
+// Bitola padrão (companhia principal) nas planícies e na costa; ferrovias de bitola estreita independentes na serra,
+// cada uma ligada à rede principal por uma estação de intercâmbio (as redes não compartilham trilho).
+const IS_W=14000,IS_H=10000,IS_C=25,IS_TRACK_UP=1.1;
+const NETP={sg:{gauge:1.435,grade:.016,rmin:260,stLen:400,maxPair:.02,haltEvery:2600,slopeW:45,avoid:0},
+            ng:{gauge:.686,grade:.035,rmin:60,stLen:200,maxPair:.045,haltEvery:1400,slopeW:28,avoid:1}};
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-const ISLAND_SEED=11; // a ilha é uma só (sempre a mesma)
-const LINE_NAMES=['Linha da Costa','Linha do Vale','Linha da Serra','Ramal das Pedreiras','Ramal do Porto','Linha do Norte','Ramal do Lago','Linha do Sul'];
-const LINE_COLS=['#e0a526','#d2473c','#3f8fd2','#8e5fc2','#2fa58a','#e07b2e','#c2558f','#7a9a2f'];
+const ISLAND_SEED=7; // a ilha é uma só (sempre a mesma)
+const SG_COLS=['#c8372d','#e0a526','#e07b2e','#c2558f','#d46b8f'],NG_COLS=['#3f8fd2','#2fa58a','#8e5fc2','#7a9a2f'];
+const KIND_NAME={cidade:'Cidade · porto e galpão',vila:'Vila',aldeia:'Aldeia',lugarejo:'Lugarejo da serra',pedreira:'Pedreira de ardósia',mina:'Mina',serraria:'Serraria',intercambio:'Estação de intercâmbio'};
 function genIsland(seed){
   const R=mulberry(seed),rnd=(a,b)=>a+(b-a)*R(),ox=R()*900,oz=R()*900;
   const NX=Math.round(IS_W/IS_C)+1,NZ=Math.round(IS_H/IS_C)+1,N=NX*NZ,hg=new Float32Array(N),coast=new Float32Array(N),forest=new Float32Array(N);
   const X=i=>-IS_W/2+i*IS_C,Z=j=>-IS_H/2+j*IS_C;
-  // costa: elipse deformada por ruído em duas escalas; relevo: colinas mais serras em crista no interior
-  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=X(i),z=Z(j);const r=Math.hypot(x/(IS_W*.43),z/(IS_H*.43));
-    const c=1-r+.34*(fbm2(x/1200+ox,z/1200+oz)-.5)+.12*(noise2(x/330+oz,z/330+ox)-.5);coast[k]=c;
-    if(c<0){hg[k]=Math.max(-45,c*140-1.5);continue;}
-    const inl=smooth(c/.3),hills=fbm2(x/850+oz,z/850-ox)*55,mt=Math.pow(ridge2(x/1400+ox*1.3,z/1400+oz*.7),1.4)*Math.pow(smooth((c-.15)/.45),1.4)*430;
-    hg[k]=1.2+smooth(c/.06)*4+inl*(hills+mt);
-    forest[k]=fbm2(x/600-oz,z/600+ox);}
+  // costa: elipse deformada por ruído e por lóbulos (penínsulas); relevo: planícies na beira, serra em crista no interior
+  const lobes=[];for(let k=0;k<4;k++){const a=R()*6.283,rr=rnd(.62,.85);lobes.push({x:Math.cos(a)*IS_W*.44*rr,z:Math.sin(a)*IS_H*.44*rr,s:rnd(900,1500),k:rnd(.18,.3)});}
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=X(i),z=Z(j);const r=Math.hypot(x/(IS_W*.4),z/(IS_H*.4));
+    let c=1-r+.3*(fbm2(x/2300+ox,z/2300+oz)-.5)+.1*(noise2(x/520+oz,z/520+ox)-.5);for(const L of lobes)c+=L.k*Math.exp(-((x-L.x)**2+(z-L.z)**2)/(2*L.s*L.s));coast[k]=c;
+    if(c<0){hg[k]=Math.max(-50,c*140-1.5);continue;}
+    const inl=smooth(c/.32),hills=fbm2(x/1300+oz,z/1300-ox)*48,mt=Math.pow(ridge2(x/2300+ox*1.3,z/2300+oz*.7),1.5)*Math.pow(smooth((c-.24)/.42),1.6)*520;
+    hg[k]=1.2+smooth(c/.05)*4+inl*(hills*(1-smooth((c-.1)/.25)*.4)+mt);forest[k]=fbm2(x/800-oz,z/800+ox);}
   const H=(x,z)=>{const fx=(x+IS_W/2)/IS_C,fz=(z+IS_H/2)/IS_C;const i=clamp(Math.floor(fx),0,NX-2),j=clamp(Math.floor(fz),0,NZ-2),u=clamp(fx-i,0,1),v=clamp(fz-j,0,1),k=j*NX+i;
     return lerp(lerp(hg[k],hg[k+1],u),lerp(hg[k+NX],hg[k+NX+1],u),v);};
   const Cst=(x,z)=>{const i=clamp(Math.round((x+IS_W/2)/IS_C),0,NX-1),j=clamp(Math.round((z+IS_H/2)/IS_C),0,NZ-1);return coast[j*NX+i];};
-  // rios: nascem nas serras e descem pela maior declividade até o mar, escavando o vale
-  const rivers=[];{const springs=[];for(let t=0;t<900&&springs.length<14;t++){const i=Math.floor(rnd(2,NX-2)),j=Math.floor(rnd(2,NZ-2)),k=j*NX+i;if(hg[k]<150)continue;if(springs.some(s=>Math.hypot(s[0]-i,s[1]-j)<40))continue;springs.push([i,j]);}
+  const F=(x,z)=>forest[clamp(Math.round((z+IS_H/2)/IS_C),0,NZ-1)*NX+clamp(Math.round((x+IS_W/2)/IS_C),0,NX-1)];
+  // rios: nascem na serra e descem pela maior declividade até o mar, escavando o vale
+  const rivers=[];{const springs=[];for(let t=0;t<2000&&springs.length<20;t++){const i=Math.floor(rnd(2,NX-2)),j=Math.floor(rnd(2,NZ-2)),k=j*NX+i;if(hg[k]<200)continue;if(springs.some(s=>Math.hypot(s[0]-i,s[1]-j)<50))continue;springs.push([i,j]);}
     for(const [si,sj] of springs){let i=si,j=sj;const path=[];const seen=new Set();
-      for(let n=0;n<900;n++){const k=j*NX+i;path.push([i,j]);seen.add(k);if(hg[k]<.3)break;let bi=-1,bj=-1,bh=1e9;
+      for(let n=0;n<1600;n++){const k=j*NX+i;path.push([i,j]);seen.add(k);if(hg[k]<.3)break;let bi=-1,bj=-1,bh=1e9;
         for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ii=i+di,jj=j+dj;if(ii<1||jj<1||ii>=NX-1||jj>=NZ-1)continue;const kk=jj*NX+ii;if(seen.has(kk))continue;const hh=hg[kk];if(hh<bh){bh=hh;bi=ii;bj=jj;}}
         if(bi<0||bh>=hg[k])break;i=bi;j=bj;}
-      if(rivers.length>=4||path.length<40||hg[path[path.length-1][1]*NX+path[path.length-1][0]]>.3)continue;if(rivers.some(rv=>rv.pts.some(q=>Math.hypot(q.x-X(path[0][0]),q.z-Z(path[0][1]))<300)))continue;
-      // leito sempre descendo; vale escavado em volta, mais largo rio abaixo
+      if(rivers.length>=6||path.length<60||hg[path[path.length-1][1]*NX+path[path.length-1][0]]>.3)continue;if(rivers.some(rv=>rv.pts.some(q=>Math.hypot(q.x-X(path[0][0]),q.z-Z(path[0][1]))<400)))continue;
       let bed=hg[path[0][1]*NX+path[0][0]]-2;const pts=[];
-      path.forEach(([pi,pj],n)=>{const k=pj*NX+pi;bed=Math.min(bed,hg[k]-2.5);bed=Math.max(bed,-1);const w=2+n/path.length*5,rr=Math.round(1+n/path.length*2.4);pts.push({x:X(pi),z:Z(pj),w:4+n/path.length*14,y:bed+1});
-        for(let dj=-rr;dj<=rr;dj++)for(let di=-rr;di<=rr;di++){const ii=pi+di,jj=pj+dj;if(ii<0||jj<0||ii>=NX||jj>=NZ)continue;const d=Math.hypot(di,dj)/rr;if(d>1)continue;const kk=jj*NX+ii;hg[kk]=Math.min(hg[kk],bed+(d<.2?0:Math.pow((d-.2)/.8,1.3)*Math.max(0,hg[kk]-bed)));}
-        void w;});
+      path.forEach(([pi,pj],n)=>{const k=pj*NX+pi;bed=Math.min(bed,hg[k]-2.5);bed=Math.max(bed,-1);const rr=Math.round(1+n/path.length*2.6);pts.push({x:X(pi),z:Z(pj),w:4+n/path.length*18,y:bed+1});
+        for(let dj=-rr;dj<=rr;dj++)for(let di=-rr;di<=rr;di++){const ii=pi+di,jj=pj+dj;if(ii<0||jj<0||ii>=NX||jj>=NZ)continue;const d=Math.hypot(di,dj)/rr;if(d>1)continue;const kk=jj*NX+ii;hg[kk]=Math.min(hg[kk],bed+(d<.2?0:Math.pow((d-.2)/.8,1.3)*Math.max(0,hg[kk]-bed)));}});
       rivers.push({pts});}}
-  // povoados: cidade, vilas e aldeias em lugares baixos e planos (perto da costa ou de rios); lugarejos espalhados; pedreiras de ardósia na serra
+  // povoados e indústrias
   const nearRiver=(x,z)=>{let best=1e9;for(const rv of rivers)for(let n=0;n<rv.pts.length;n+=3){const p=rv.pts[n];best=Math.min(best,Math.hypot(p.x-x,p.z-z));}return best;};
   const slopeAt=(x,z)=>Math.max(Math.abs(H(x+60,z)-H(x-60,z)),Math.abs(H(x,z+60)-H(x,z-60)))/120;
-  const sample=(n,ok,score)=>{const out=[];for(let t=0;t<n;t++){const x=rnd(-IS_W*.44,IS_W*.44),z=rnd(-IS_H*.44,IS_H*.44),h=H(x,z),c=Cst(x,z),sl=slopeAt(x,z);if(!ok(h,c,sl,x,z))continue;out.push({x,z,h,score:score(h,c,sl,x,z)});}return out.sort((a,b)=>b.score-a.score);};
-  const places=[];const take=(list,max,sp,spAll,kind)=>{let n=0;for(const c of list){if(n>=max)break;if(places.some(t=>Math.hypot(t.x-c.x,t.z-c.z)<(t.kind===kind?sp:spAll)))continue;c.kind=kind;places.push(c);n++;}};
-  take(sample(6000,(h,c,sl)=>h>=4&&h<=95&&c>=.04&&c<=.62&&sl<.09,(h,c,sl,x,z)=>(1-sl*8)+(c<.2?.5:0)+(nearRiver(x,z)<500?.6:0)+R()*.4),8,1100,1100,'vila');
-  take(sample(4000,(h,c,sl)=>h>=110&&h<=210&&sl>.03&&sl<.25,(h)=>h/300+R()*.5),3,1400,900,'pedreira');
-  take(sample(6000,(h,c,sl)=>h>=4&&h<=170&&c>=.03&&sl<.13,(h,c,sl)=>(1-sl*5)+R()),9,650,650,'lugarejo');
-  const vilas=places.filter(p=>p.kind==='vila');if(vilas[0])vilas[0].kind='cidade';vilas.slice(3).forEach(v=>v.kind='aldeia');
-  const names=[...NAMES_W,...HALTS_W].filter((v,i,a)=>a.indexOf(v)===i).sort(()=>R()-.5),qn=['Chwarel Fawr','Chwarel y Graig','Chwarel Ddu'];let qi=0,ni=0;
-  const towns=places;towns.forEach((t,i)=>{t.id=i;t.name=t.kind==='pedreira'?qn[qi++%qn.length]:names[ni++%names.length];});
+  const sample=(n,ok,score)=>{const out=[];for(let t=0;t<n;t++){const x=rnd(-IS_W*.46,IS_W*.46),z=rnd(-IS_H*.46,IS_H*.46),h=H(x,z),c=Cst(x,z),sl=slopeAt(x,z);if(!ok(h,c,sl,x,z))continue;out.push({x,z,h,score:score(h,c,sl,x,z)});}return out.sort((a,b)=>b.score-a.score);};
+  const places=[];const take=(list,max,sp,spAll,kind,net)=>{let n=0;for(const c of list){if(n>=max)break;if(places.some(t=>Math.hypot(t.x-c.x,t.z-c.z)<(t.kind===kind?sp:t.net!==net?Math.max(spAll,1100):spAll)))continue;c.kind=kind;c.net=net;places.push(c);n++;}};
+  take(sample(9000,(h,c,sl)=>h>=4&&h<=40&&c>=.03&&c<=.18&&sl<.05,(h,c,sl,x,z)=>(1-sl*10)+(nearRiver(x,z)<700?.8:0)+R()*.3),1,0,0,'cidade','sg');
+  take(sample(9000,(h,c,sl)=>h>=4&&h<=80&&c>=.03&&c<=.4&&sl<.06,(h,c,sl,x,z)=>(1-sl*8)+(c<.2?.4:0)+(nearRiver(x,z)<600?.5:0)+R()*.4),4,2600,1600,'vila','sg');
+  take(sample(9000,(h,c,sl)=>h>=3&&h<=90&&c>=.03&&c<=.45&&sl<.08,(h,c,sl)=>(1-sl*6)+R()),6,1500,1400,'aldeia','sg');
+  take(sample(9000,(h,c,sl)=>h>=170&&h<=330&&sl>.03&&sl<.28,(h)=>h/300+R()*.4),2,2200,900,'mina','ng');
+  take(sample(9000,(h,c,sl)=>h>=120&&h<=280&&sl>.03&&sl<.25,(h)=>h/300+R()*.4),2,2200,900,'pedreira','ng');
+  take(sample(9000,(h,c,sl,x,z)=>h>=50&&h<=230&&sl<.15&&F(x,z)>.55,()=>R()),2,2200,900,'serraria','ng');
+  take(sample(9000,(h,c,sl)=>h>=80&&h<=280&&sl<.13&&c>.2,(h,c,sl)=>(1-sl*5)+R()),8,1100,900,'lugarejo','ng');
+  const names=[...NAMES_W,...HALTS_W].filter((v,i,a)=>a.indexOf(v)===i).sort(()=>R()-.5);let ni=0;
+  const indN={mina:['Gwaith Plwm','Gwaith Copr'],pedreira:['Chwarel Fawr','Chwarel Ddu'],serraria:['Melin Goed','Melin y Coed']},indI={mina:0,pedreira:0,serraria:0};
+  const towns=places;towns.forEach((t,i)=>{t.id=i;t.name=indN[t.kind]?indN[t.kind][indI[t.kind]++%2]:names[ni++%names.length];});
   // pontos de interesse: castelo num morro perto da costa, farol na ponta mais saliente, porto na cidade
-  const pois=[];{const cs=sample(3000,(h,c)=>h>30&&h<140&&c>.05&&c<.24,(h)=>h+R()*20)[0];if(cs)pois.push({kind:'castelo',name:'Castell Coch',x:cs.x,z:cs.z});
-    let best=null;for(let t=0;t<4000;t++){const a=R()*6.283,x=Math.cos(a)*IS_W*.48,z=Math.sin(a)*IS_H*.48;for(let k=0;k<60;k++){const f=1-k/60,xx=x*f,zz=z*f;if(Cst(xx,zz)>.005){const d=Math.hypot(xx/IS_W,zz/IS_H);if(!best||d>best.d)best={d,x:xx,z:zz};break;}}}
-    if(best)pois.push({kind:'farol',name:'Goleudy',x:best.x,z:best.z});const city=towns.find(t=>t.kind==='cidade');if(city&&Cst(city.x,city.z)<.25)pois.push({kind:'porto',name:'Porth '+city.name.split(' ')[0],x:city.x,z:city.z});}
-  // ligações: árvore mínima mais extras (circuitos), sem cruzar em linha reta; pedreira é ponta de ramal (uma ligação só)
-  const maxDeg=t=>t.kind==='pedreira'?1:t.kind==='lugarejo'?2:4;
-  const pairCost=(a,b)=>{const d=Math.hypot(a.x-b.x,a.z-b.z);let pen=0;for(let s=1;s<20;s++){const t=s/20,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),h=H(x,z);if(h<.5)pen+=Cst(x,z)<0?8:1.5;pen+=Math.max(0,h-Math.max(a.h,b.h)-60)/60;}return d*(1+pen*.15)*(a.kind==='pedreira'||b.kind==='pedreira'?1.15:1);};
-  const pairs=[];for(let i=0;i<towns.length;i++)for(let j=i+1;j<towns.length;j++){if(towns[i].kind==='pedreira'&&towns[j].kind==='pedreira')continue;const qq=towns[i].kind==='pedreira'||towns[j].kind==='pedreira';if(Math.abs(towns[i].h-towns[j].h)>(qq?.065:.04)*Math.hypot(towns[i].x-towns[j].x,towns[i].z-towns[j].z))continue;pairs.push({a:i,b:j,c:pairCost(towns[i],towns[j]),d:Math.hypot(towns[i].x-towns[j].x,towns[i].z-towns[j].z)});}
-  pairs.sort((p,q)=>p.c-q.c);const par=towns.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));const links=[],deg=towns.map(()=>0);
-  const cross=(p,q)=>{const A=towns[p.a],B=towns[p.b],C=towns[q.a],D=towns[q.b];if(p.a===q.a||p.a===q.b||p.b===q.a||p.b===q.b)return false;const o=(P,Q,R2)=>Math.sign((Q.x-P.x)*(R2.z-P.z)-(Q.z-P.z)*(R2.x-P.x));return o(A,B,C)!==o(A,B,D)&&o(C,D,A)!==o(C,D,B);};
-  const okDeg=p=>deg[p.a]<maxDeg(towns[p.a])&&deg[p.b]<maxDeg(towns[p.b]);
-  for(const p of pairs){const ra=find(p.a),rb=find(p.b);if(ra===rb||!okDeg(p))continue;if(links.some(q=>cross(p,q)))continue;par[ra]=rb;links.push(p);deg[p.a]++;deg[p.b]++;}
-  for(const p of pairs){if(towns.every((_,i)=>find(i)===find(0)))break;const ra=find(p.a),rb=find(p.b);if(ra===rb)continue;if(links.some(q=>cross(p,q)))continue;par[ra]=rb;links.push(p);deg[p.a]++;deg[p.b]++;}
-  let extra=0;for(const p of pairs){if(extra>=5)break;if(links.includes(p)||p.d>2700||!okDeg(p)||links.some(q=>cross(p,q)))continue;links.push(p);deg[p.a]++;deg[p.b]++;extra++;}
-  // estações: trecho reto em cada povoado (300 m; 200 no lugarejo e na pedreira), com uma ponta de cada lado; o rumo deixa as vizinhas nas pontas
-  const nodes=towns.map(t=>{const ST_LEN=t.kind==='lugarejo'||t.kind==='pedreira'?200:300;const nb=links.filter(l=>l.a===t.id||l.b===t.id).map(l=>towns[l.a===t.id?l.b:l.a]);let best=0,bh=0;
-    for(let k=0;k<72;k++){const h=k/72*Math.PI;let sc=0,cA=0,cB=0;for(const n of nb){const a=Math.atan2(n.z-t.z,n.x-t.x),c=Math.cos(a-h);sc+=Math.abs(c);if(Math.abs(c)<.4)sc-=1.5;c>0?cB++:cA++;}
-      sc-=4*(Math.max(0,cA-2)+Math.max(0,cB-2));let flat=0;for(let s=-1;s<=1;s+=.25)flat+=Math.abs(H(t.x+Math.cos(h)*s*ST_LEN*.6,t.z+Math.sin(h)*s*ST_LEN*.6)-t.h);sc-=flat*.02;if(sc>best||k===0){best=sc;bh=h;}}
-    const y=t.h+IS_TRACK_UP;return{id:t.id,town:t,x:t.x,z:t.z,y,h:bh,len:ST_LEN,ports:[0,1].map(sd=>{const dir=sd?1:-1;return{node:t.id,side:sd,x:t.x+Math.cos(bh)*dir*ST_LEN/2,z:t.z+Math.sin(bh)*dir*ST_LEN/2,out:sd?bh:bh+Math.PI,edges:[]};})};});
-  // roteamento: A* numa grade de 50 m (encosta cara, rio vira ponte, mar proibido), depois suavizado até o raio mínimo
+  const pois=[];{const cs=sample(4000,(h,c)=>h>30&&h<160&&c>.05&&c<.22,(h)=>h+R()*20)[0];if(cs)pois.push({kind:'castelo',name:'Castell Coch',x:cs.x,z:cs.z});
+    let best=null;for(let t=0;t<5000;t++){const a=R()*6.283,x=Math.cos(a)*IS_W*.5,z=Math.sin(a)*IS_H*.5;for(let k=0;k<80;k++){const f=1-k/80,xx=x*f,zz=z*f;if(Cst(xx,zz)>.005){const d=Math.hypot(xx/IS_W,zz/IS_H);if(!best||d>best.d)best={d,x:xx,z:zz};break;}}}
+    if(best)pois.push({kind:'farol',name:'Goleudy',x:best.x,z:best.z});const city=towns.find(t=>t.kind==='cidade');if(city)pois.push({kind:'porto',name:'Porth '+city.name.split(' ')[0],x:city.x,z:city.z});}
+  // estações: trecho reto em cada povoado; o rumo deixa as vizinhas nas pontas, no máximo duas por ponta
+  const nodes=[];
+  const mkNode=(t,len,h,y)=>{const nd={id:nodes.length,town:t,net:t.net,x:t.x,z:t.z,y,h,len,ports:[0,1].map(sd=>({node:nodes.length,side:sd,x:0,z:0,out:0,edges:[]}))};setHeading(nd,h);nodes.push(nd);return nd;};
+  const setHeading=(nd,h)=>{nd.h=h;nd.ports.forEach(pt=>{const dir=pt.side?1:-1;pt.x=nd.x+Math.cos(h)*dir*nd.len/2;pt.z=nd.z+Math.sin(h)*dir*nd.len/2;pt.out=pt.side?h:h+Math.PI;});};
+  const bestHeading=(t,nb,len)=>{let best=0,bh=0;for(let k=0;k<72;k++){const h=k/72*Math.PI;let sc=0,cA=0,cB=0;for(const n of nb){const a=Math.atan2(n.z-t.z,n.x-t.x),c=Math.cos(a-h);sc+=Math.abs(c);if(Math.abs(c)<.4)sc-=1.5;c>0?cB++:cA++;}
+      sc-=4*(Math.max(0,cA-2)+Math.max(0,cB-2));let flat=0;for(let s=-1;s<=1;s+=.25)flat+=Math.abs(H(t.x+Math.cos(h)*s*len*.6,t.z+Math.sin(h)*s*len*.6)-t.h);sc-=flat*.02;if(sc>best||k===0){best=sc;bh=h;}}return bh;};
+  // ligações: árvore mínima mais extras, sem cruzar em linha reta, respeitando a rampa possível entre as duas pontas
+  const planLinks=(ids,P,maxExtra,extraD)=>{const pairs=[];for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const A=towns[ids[i]],B=towns[ids[j]];if((A.ind&&B.ind)||(A.kind!=='intercambio'&&B.kind!=='intercambio'&&indN[A.kind]&&indN[B.kind]))continue;
+      const d=Math.hypot(A.x-B.x,A.z-B.z),ind=indN[A.kind]||indN[B.kind],itc=A.kind==='intercambio'||B.kind==='intercambio';if(Math.abs(A.h-B.h)>(ind?.09:itc?.06:P.maxPair)*d)continue;let pen=0;for(let s=1;s<20;s++){const t=s/20,x=lerp(A.x,B.x,t),z=lerp(A.z,B.z,t),h=H(x,z);if(h<.5)pen+=Cst(x,z)<0?8:1.5;pen+=Math.max(0,h-Math.max(A.h,B.h)-60)/60;}
+      pairs.push({a:A.id,b:B.id,c:d*(1+pen*.15),d});}
+    pairs.sort((p,q)=>p.c-q.c);const par={},find=i=>par[i]===i?i:(par[i]=find(par[i]));ids.forEach(i=>par[i]=i);const links=[],deg={};ids.forEach(i=>deg[i]=0);
+    const maxDeg=t=>indN[t.kind]?1:t.kind==='lugarejo'||t.kind==='aldeia'?2:t.kind==='intercambio'?2:4;
+    const cross=(p,q)=>{const A=towns[p.a],B=towns[p.b],C=towns[q.a],D=towns[q.b];if(p.a===q.a||p.a===q.b||p.b===q.a||p.b===q.b)return false;const o=(P2,Q,R2)=>Math.sign((Q.x-P2.x)*(R2.z-P2.z)-(Q.z-P2.z)*(R2.x-P2.x));return o(A,B,C)!==o(A,B,D)&&o(C,D,A)!==o(C,D,B);};
+    const okDeg=p=>deg[p.a]<maxDeg(towns[p.a])&&deg[p.b]<maxDeg(towns[p.b]);
+    for(const p of pairs){const ra=find(p.a),rb=find(p.b);if(ra===rb||!okDeg(p))continue;if(links.some(q=>cross(p,q)))continue;par[ra]=rb;links.push(p);deg[p.a]++;deg[p.b]++;}
+    let extra=0;for(const p of pairs){if(extra>=maxExtra)break;if(links.includes(p)||p.d>extraD||!okDeg(p)||links.some(q=>cross(p,q)))continue;links.push(p);deg[p.a]++;deg[p.b]++;extra++;}
+    return{links,pairs,maxDeg};};
+  // roteamento: A* numa grade de 50 m; a rede estreita evita a faixa da rede padrão (só se aproxima no intercâmbio)
   const G=2,GX=Math.ceil(NX/G),GZ=Math.ceil(NZ/G),gh=k=>{const i=(k%GX)*G,j=Math.floor(k/GX)*G;return hg[Math.min(j,NZ-1)*NX+Math.min(i,NX-1)];};
   const gk=(x,z)=>clamp(Math.round((z+IS_H/2)/(IS_C*G)),0,GZ-1)*GX+clamp(Math.round((x+IS_W/2)/(IS_C*G)),0,GX-1);
   const gxz=k=>[-IS_W/2+(k%GX)*IS_C*G,-IS_H/2+Math.floor(k/GX)*IS_C*G];
-  function astar(sx,sz,tx,tz,yA,yB){const s=gk(sx,sz),t=gk(tx,tz),gs=new Float64Array(GX*GZ).fill(Infinity),from=new Int32Array(GX*GZ).fill(-1),heap=[];const [txx,tzz]=gxz(t);
+  const occ=new Uint8Array(GX*GZ);
+  function astar(sx,sz,tx,tz,yA,yB,P){const s=gk(sx,sz),t=gk(tx,tz),gs=new Float64Array(GX*GZ).fill(Infinity),from=new Int32Array(GX*GZ).fill(-1),heap=[];const [txx,tzz]=gxz(t);
     const push=(k,f)=>{heap.push([f,k]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p;}};
     const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m;}}return top;};
-    gs[s]=0;push(s,0);const cell=IS_C*G;let guard=0;
-    while(heap.length&&guard++<400000){const [,k]=pop();if(k===t)break;const ki=k%GX,kj=Math.floor(k/GX),hk=gh(k);const [kx,kz]=gxz(k);
+    gs[s]=0;push(s,0);const cell=IS_C*G;let guard=0;const lvl=lerp(yA,yB,.5);
+    while(heap.length&&guard++<900000){const [,k]=pop();if(k===t)break;const ki=k%GX,kj=Math.floor(k/GX),hk=gh(k);
       for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ii=ki+di,jj=kj+dj;if(ii<0||jj<0||ii>=GX||jj>=GZ)continue;const kk=jj*GX+ii,hn=gh(kk),d=cell*(di&&dj?1.414:1);
-        const [nx,nz]=gxz(kk);const sea=Cst(nx,nz)<0;if(sea&&Math.hypot(nx-tx,nz-tz)>150&&Math.hypot(nx-sx,nz-sz)>150)continue;
-        const lvl=lerp(yA,yB,.5);const slope=Math.abs(hn-hk)/d;let c=d*(1+slope*28)+(hn<.8?d*6:0)+Math.max(0,hn-lvl-45)*d*.03;void kx;void kz;
+        const [nx,nz]=gxz(kk),dS=Math.hypot(nx-sx,nz-sz),dT=Math.hypot(nx-tx,nz-tz);if(Cst(nx,nz)<0&&dT>150&&dS>150)continue;
+        const slope=Math.abs(hn-hk)/d;let c=d*(1+slope*P.slopeW)+(hn<.8?d*6:0)+Math.max(0,hn-lvl-45)*d*.03;
+        if(P.avoid&&occ[kk]&&dS>500&&dT>500)c*=25;
         const g2=gs[k]+c;if(g2<gs[kk]){gs[kk]=g2;from[kk]=k;push(kk,g2+Math.hypot(nx-txx,nz-tzz));}}}
-    const path=[];for(let k=t;k>=0&&path.length<5000;k=from[k]){path.push(gxz(k));if(k===s)break;}return path.reverse();}
+    const path=[];for(let k=t;k>=0&&path.length<9000;k=from[k]){path.push(gxz(k));if(k===s)break;}return path.reverse();}
   const chaikin=(P,it)=>{for(let n=0;n<it;n++){const Q=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];Q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}Q.push(P[P.length-1]);P=Q;}return P;};
   const resample=(P,step)=>{const out=[[...P[0]]];let carry=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let t=step-carry;while(t<=L){out.push([a[0]+(b[0]-a[0])*t/L,a[1]+(b[1]-a[1])*t/L]);t+=step;}carry=L-(t-step);}const e=P[P.length-1];if(Math.hypot(e[0]-out[out.length-1][0],e[1]-out[out.length-1][1])>.5)out.push([...e]);return out;};
   const curv=P=>{let m=0;for(let i=6;i<P.length-6;i++){const a=Math.atan2(P[i][1]-P[i-5][1],P[i][0]-P[i-5][0]),b=Math.atan2(P[i+5][1]-P[i][1],P[i+5][0]-P[i][0]);let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));m=Math.max(m,Math.abs(d)/(5*STEP));}return m;};
   const edges=[];
-  const buildEdge=l=>{const A=nodes[l.a],B=nodes[l.b];
-    // escolhe as pontas que se olham (a ponta de A voltada para B e vice-versa)
-    const pick=(N,O)=>{const sd=Math.cos(Math.atan2(O.z-N.z,O.x-N.x)-N.h)>0?1:0;return N.ports[sd].edges.length<2?N.ports[sd]:N.ports[1-sd];};const pa=pick(A,B),pb=pick(B,A);
-    const L0=170,sa=[pa.x+Math.cos(pa.out)*L0,pa.z+Math.sin(pa.out)*L0],sb=[pb.x+Math.cos(pb.out)*L0,pb.z+Math.sin(pb.out)*L0];
-    const path=astar(sa[0],sa[1],sb[0],sb[1],A.y,B.y);
-    // traçado "dirigido": um veículo sai da ponta A no rumo dela e persegue os pontos do A*, virando no máximo o que o raio permite;
-    // os últimos 70 m são encaixados na reta de chegada da ponta B
-    const kmax=1/(IS_RMIN*1.15),wps=[sa,...path.filter((q,i)=>i%6===0&&Math.hypot(q[0]-pa.x,q[1]-pa.z)>320&&Math.hypot(q[0]-pb.x,q[1]-pb.z)>320),sb,[pb.x+Math.cos(pb.out)*70,pb.z+Math.sin(pb.out)*70],[pb.x,pb.z]];
-    let P=[[pa.x,pa.z]];{let x=pa.x,z=pa.z,h=pa.out,wi=0,guard=0,best=1e9,stall=0;
-      while(wi<wps.length&&guard++<30000){const [tx,tz]=wps[wi],d=Math.hypot(tx-x,tz-z),last=wi===wps.length-1;
-        if(d<(last?2.5:40)){wi++;best=1e9;stall=0;continue;}if(d<best-.5){best=d;stall=0;}else if(++stall>40){wi++;best=1e9;stall=0;continue;}
-        let da=Math.atan2(tz-z,tx-x)-h;da=Math.atan2(Math.sin(da),Math.cos(da));h+=clamp(da,-kmax*STEP,kmax*STEP);x+=Math.cos(h)*STEP;z+=Math.sin(h)*STEP;P.push([x,z]);}}
-    {const n0=P.length,K=Math.min(35,n0-2),ux=Math.cos(pb.out),uz=Math.sin(pb.out);for(let k=0;k<K;k++){const i=n0-1-k,t=smooth((K-k)/K),q=P[i];
-      const along=Math.max(0,(q[0]-pb.x)*ux+(q[1]-pb.z)*uz);q[0]=lerp(q[0],pb.x+ux*along,t);q[1]=lerp(q[1],pb.z+uz*along,t);}P[n0-1]=[pb.x,pb.z];}
-    P=resample(P,STEP);
-    // descarta traçado absurdo: volta grande demais ou correndo colado a outra linha
-    {const straight=Math.hypot(pb.x-pa.x,pb.z-pa.z),plen=P.length*STEP;if(plen>straight*1.7+500||curv(P)>1/45)return null;
-      let near=0;for(let i=125;i<P.length-125;i+=5){const q=P[i];if(edges.some(o=>{for(let k=0;k<o.pts.length;k+=6){const r=o.pts[k];if(Math.abs(r.x-q[0])<45&&Math.abs(r.z-q[1])<45)return true;}return false;}))near++;}
+  const buildEdge=(l,P,net)=>{const A=nodes[l.na],B=nodes[l.nb];
+    const pick=(N2,O)=>{const sd=Math.cos(Math.atan2(O.z-N2.z,O.x-N2.x)-N2.h)>0?1:0;return N2.ports[sd].edges.length<2?N2.ports[sd]:N2.ports[1-sd];};const pa=pick(A,B),pb=pick(B,A);
+    const L0=net==='sg'?320:170,sa=[pa.x+Math.cos(pa.out)*L0,pa.z+Math.sin(pa.out)*L0],sb=[pb.x+Math.cos(pb.out)*L0,pb.z+Math.sin(pb.out)*L0];
+    const path=astar(sa[0],sa[1],sb[0],sb[1],A.y,B.y,P);
+    // traçado "dirigido": persegue os pontos do A* virando no máximo o que o raio permite; encaixe final na reta da ponta B
+    const kmax=1/(P.rmin*1.15),sp=net==='sg'?10:6,far=net==='sg'?520:320,wps=[sa,...path.filter((q,i)=>i%sp===0&&Math.hypot(q[0]-pa.x,q[1]-pa.z)>far&&Math.hypot(q[0]-pb.x,q[1]-pb.z)>far),sb,[pb.x+Math.cos(pb.out)*(L0*.45),pb.z+Math.sin(pb.out)*(L0*.45)],[pb.x,pb.z]];
+    let PP=[[pa.x,pa.z]];{let x=pa.x,z=pa.z,h=pa.out,wi=0,guard=0,best=1e9,stall=0;const rad=net==='sg'?80:40;
+      while(wi<wps.length&&guard++<60000){const [tx,tz]=wps[wi],d=Math.hypot(tx-x,tz-z),last=wi===wps.length-1;
+        if(d<(last?2.5:rad)){wi++;best=1e9;stall=0;continue;}if(d<best-.5){best=d;stall=0;}else if(++stall>40){wi++;best=1e9;stall=0;continue;}
+        let da=Math.atan2(tz-z,tx-x)-h;da=Math.atan2(Math.sin(da),Math.cos(da));h+=clamp(da,-kmax*STEP,kmax*STEP);x+=Math.cos(h)*STEP;z+=Math.sin(h)*STEP;PP.push([x,z]);}}
+    {const n0=PP.length,K=Math.min(net==='sg'?60:35,n0-2),ux=Math.cos(pb.out),uz=Math.sin(pb.out);for(let k=0;k<K;k++){const i=n0-1-k,t=smooth((K-k)/K),q=PP[i];
+      const along=Math.max(0,(q[0]-pb.x)*ux+(q[1]-pb.z)*uz);q[0]=lerp(q[0],pb.x+ux*along,t);q[1]=lerp(q[1],pb.z+uz*along,t);}PP[n0-1]=[pb.x,pb.z];}
+    PP=resample(PP,STEP);
+    {const straight=Math.hypot(pb.x-pa.x,pb.z-pa.z),plen=PP.length*STEP;if(plen>straight*1.7+700||curv(PP)>1/(P.rmin*.7))return null;
+      let near=0;for(let i=125;i<PP.length-125;i+=5){const q=PP[i];if(edges.some(o=>{for(let k=0;k<o.pts.length;k+=6){const r=o.pts[k];if(Math.abs(r.x-q[0])<45&&Math.abs(r.z-q[1])<45)return true;}return false;}))near++;}
       if(near>15)return null;}
-    // greide: segue o terreno amaciado, com rampa máxima e pontas presas à altura das estações
-    const n=P.length,g=P.map(p=>H(p[0],p[1])),y=new Float32Array(n);const W=90;
+    const n=PP.length,g=PP.map(p=>H(p[0],p[1])),y=new Float32Array(n);const W=net==='sg'?140:90;
     for(let i=0;i<n;i++){let s=0,c=0;for(let k=Math.max(0,i-W);k<=Math.min(n-1,i+W);k+=6){s+=Math.max(g[k],.5);c++;}y[i]=s/c+IS_TRACK_UP;}
     const ends=40;for(let i=0;i<n;i++){const ta=smooth((ends*2-i)/ends),tb=smooth((i-(n-1-ends*2))/ends);y[i]=lerp(lerp(y[i],A.y,ta),B.y,tb*(1-ta));}
-    let grade=Math.max(IS_GRADE,Math.abs(B.y-A.y)/(n*STEP)*1.15);const dz=grade*STEP;
+    const grade=Math.max(P.grade,Math.abs(B.y-A.y)/(n*STEP)*1.15),dz=grade*STEP;
     for(let pass=0;pass<3;pass++){y[0]=A.y;for(let i=1;i<n;i++)y[i]=clamp(y[i],y[i-1]-dz,y[i-1]+dz);y[n-1]=B.y;for(let i=n-2;i>=0;i--)y[i]=clamp(y[i],y[i+1]-dz,y[i+1]+dz);}
-    const pts=P.map((p,i)=>{const q=P[Math.min(i+1,n-1)],o=P[Math.max(i-1,0)];return{x:p[0],z:p[1],y:y[i],h:Math.atan2(q[1]-o[1],q[0]-o[0]),g:g[i],zone:0,w:0};});
-    // pontes (vale fundo, rio, braço de mar) e túneis (morro acima da linha)
+    const pts=PP.map((p,i)=>{const q=PP[Math.min(i+1,n-1)],o=PP[Math.max(i-1,0)];return{x:p[0],z:p[1],y:y[i],h:Math.atan2(q[1]-o[1],q[0]-o[0]),g:g[i],zone:0,w:0};});
     const spans=(test,minLen,gap)=>{const out=[];let a=-1;for(let i=0;i<=n;i++){const on=i<n&&test(i);if(on&&a<0)a=i;if(!on&&a>=0){out.push([a*STEP,(i-1)*STEP]);a=-1;}}
       const m=[];for(const s of out){const last=m[m.length-1];if(last&&s[0]-last[1]<gap)last[1]=s[1];else m.push([...s]);}return m.filter(s=>s[1]-s[0]>=minLen);};
     const bridges=spans(i=>g[i]<.6||y[i]-IS_TRACK_UP-g[i]>7,24,40),tunnels=spans(i=>g[i]-(y[i]-IS_TRACK_UP)>11,70,60);
     for(const [a,b] of bridges)for(let i=Math.floor(a/STEP);i<=Math.min(n-1,Math.ceil(b/STEP));i++){pts[i].zone=1;pts[i].w=Math.pow(Math.sin(Math.PI*clamp((i*STEP-a)/Math.max(1,b-a),0,1)),.6);}
     for(const [a,b] of tunnels)for(let i=Math.floor(a/STEP);i<=Math.min(n-1,Math.ceil(b/STEP));i++){pts[i].zone=2;pts[i].w=.28+.72*smooth(Math.min(i*STEP-a,b-i*STEP)/60);}
-    const e={id:edges.length,a:{node:A.id,port:pa.side},b:{node:B.id,port:pb.side},pts,len:(n-1)*STEP,bridges,tunnels,grade,curv:curv(P)};pa.edges.push(e.id);pb.edges.push(e.id);edges.push(e);return e;};
-  for(const l of links)buildEdge(l);
-  // quem ficou sem trilho tenta outros vizinhos, virando a estação de frente para cada um
-  const setHeading=(nd,h)=>{nd.h=h;nd.ports.forEach(pt=>{const dir=pt.side?1:-1;pt.x=nd.x+Math.cos(h)*dir*nd.len/2;pt.z=nd.z+Math.sin(h)*dir*nd.len/2;pt.out=pt.side?h:h+Math.PI;});};
-  for(const nd of nodes){if(nd.ports[0].edges.length||nd.ports[1].edges.length)continue;
-    for(const p of pairs.filter(p=>p.a===nd.id||p.b===nd.id).slice(0,6)){const o=nodes[p.a===nd.id?p.b:p.a];if(o.town.kind==='pedreira'||o.ports[0].edges.length+o.ports[1].edges.length>=maxDeg(o.town))continue;{const ang=Math.atan2(nd.z-o.z,nd.x-o.x),sd=Math.cos(ang-o.h)>0?1:0,pt=o.ports[sd];if(pt.edges.length>=2||Math.cos(ang-pt.out)<.35)continue;}
-      setHeading(nd,Math.atan2(o.z-nd.z,o.x-nd.x));if(buildEdge(p))break;}}
-  // linhas: encadeia trechos que atravessam uma estação de ponta a ponta (cada linha ganha nome e cor)
-  const lineOf=new Array(edges.length).fill(-1),lines=[];
-  const other=(e,node)=>e.a.node===node?e.b:e.a;
+    const e={id:edges.length,net,gauge:P.gauge,company:l.company,a:{node:A.id,port:pa.side},b:{node:B.id,port:pb.side},pts,len:(n-1)*STEP,bridges,tunnels,grade,curv:curv(PP)};pa.edges.push(e.id);pb.edges.push(e.id);edges.push(e);
+    if(net==='sg')for(let i=0;i<pts.length;i+=10){const k0=gk(pts[i].x,pts[i].z),ki=k0%GX,kj=Math.floor(k0/GX);for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const ii=ki+di,jj=kj+dj;if(ii>=0&&jj>=0&&ii<GX&&jj<GZ)occ[jj*GX+ii]=1;}}
+    return e;};
+  const buildNet=(ids,P,net,company,maxExtra,extraD,fixedLinks)=>{const plan=planLinks(ids,P,maxExtra,extraD),links=fixedLinks||plan.links,pairs=plan.pairs,maxDeg=plan.maxDeg;
+    for(const id of ids){const t=towns[id];if(t.node!=null)continue;const nb=links.filter(l=>l.a===id||l.b===id).map(l=>towns[l.a===id?l.b:l.a]);t.node=mkNode(t,P.stLen,bestHeading(t,nb,P.stLen),t.h+IS_TRACK_UP).id;}
+    const nodeOf=id=>nodes[towns[id].node],live=nd=>nd.ports[0].edges.length+nd.ports[1].edges.length;
+    for(const l of links)buildEdge({na:towns[l.a].node,nb:towns[l.b].node,company},P,net);
+    // segunda chance para quem ficou sem trilho (o intercâmbio não gira: fica paralelo à estação padrão)
+    for(const id of ids){const nd=nodeOf(id);if(live(nd))continue;const itc=nd.town.kind==='intercambio';
+      for(const p of pairs.filter(p=>p.a===id||p.b===id).slice(0,8)){const o=nodeOf(p.a===id?p.b:p.a);if(indN[o.town.kind]||live(o)>=maxDeg(o.town))continue;
+        {const ang=Math.atan2(nd.z-o.z,nd.x-o.x),sd=Math.cos(ang-o.h)>0?1:0,pt=o.ports[sd];if(pt.edges.length>=2||Math.cos(ang-pt.out)<.35)continue;}
+        if(!itc)setHeading(nd,Math.atan2(o.z-nd.z,o.x-nd.x));if(buildEdge({na:nd.id,nb:o.id,company},P,net)||buildEdge({na:nd.id,nb:o.id,company},{...P,rmin:P.rmin*.8},net))break;}}
+    // reparo: liga pedaços soltos da mesma rede pelo par mais barato entre eles
+    for(let round=0;round<6;round++){const par={},find=i=>par[i]===i?i:(par[i]=find(par[i]));const ns=ids.map(id=>towns[id].node).filter(n=>live(nodes[n]));ns.forEach(n=>par[n]=n);
+      for(const e of edges)if(e.net===net&&par[e.a.node]!=null&&par[e.b.node]!=null)par[find(e.a.node)]=find(e.b.node);
+      const roots=new Set(ns.map(find));if(roots.size<=1)break;let done=false;
+      const cand=[];for(const a of ns)for(const b of ns){if(a>=b||find(a)===find(b))continue;const A=nodes[a],B=nodes[b];if(live(A)>=maxDeg(A.town)||live(B)>=maxDeg(B.town))continue;cand.push({a,b,d:Math.hypot(A.x-B.x,A.z-B.z)});}
+      cand.sort((p,q)=>p.d-q.d);for(const c of cand.slice(0,10)){if(buildEdge({na:c.a,nb:c.b,company},{...P,rmin:P.rmin*.8},net)){done=true;break;}}if(!done)break;}};
+  // rede de bitola padrão (companhia principal)
+  const companies=[{id:0,net:'sg',name:'Ferrovia Central da Ilha',short:'FCI',color:SG_COLS[0]}];
+  const sgIds=towns.filter(t=>t.net==='sg').map(t=>t.id);
+  {const ring=[...sgIds].sort((a,b)=>Math.atan2(towns[a].z/IS_H,towns[a].x/IS_W)-Math.atan2(towns[b].z/IS_H,towns[b].x/IS_W));const links=[];
+    for(let k=0;k<ring.length;k++){const a=ring[k],b=ring[(k+1)%ring.length];if(Math.hypot(towns[a].x-towns[b].x,towns[a].z-towns[b].z)<6500)links.push({a,b});}
+    buildNet(sgIds,NETP.sg,'sg',0,0,0,links);}
+  // ferrovias de bitola estreita: a serra é dividida em grupos; cada grupo vira uma companhia com intercâmbio na estação padrão mais próxima
+  {const ngs=towns.filter(t=>t.net==='ng');const K=Math.min(3,Math.max(1,Math.round(ngs.length/4)));let cen=ngs.slice(0,K).map(t=>({x:t.x,z:t.z}));let grp=[];
+    for(let it=0;it<12;it++){grp=cen.map(()=>[]);for(const t of ngs){let bi=0,bd=1e18;cen.forEach((c,i)=>{const d=(c.x-t.x)**2+(c.z-t.z)**2;if(d<bd){bd=d;bi=i;}});grp[bi].push(t);}cen=grp.map((g,i)=>g.length?{x:g.reduce((a,t)=>a+t.x,0)/g.length,z:g.reduce((a,t)=>a+t.z,0)/g.length}:cen[i]);}
+    const used=new Set();
+    grp.forEach((g,ci)=>{if(!g.length)return;const c=cen[ci];
+      // estação padrão do intercâmbio: a mais próxima do grupo, com estação ligada e ainda livre
+      const cand=nodes.filter(n=>n.net==='sg'&&(n.ports[0].edges.length||n.ports[1].edges.length)&&!used.has(n.id)).sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z));const sgN=cand[0];if(!sgN)return;used.add(sgN.id);
+      const side=Math.sign(-Math.sin(sgN.h)*(c.x-sgN.x)+Math.cos(sgN.h)*(c.z-sgN.z))||1,off=75;
+      const it={x:sgN.x-Math.sin(sgN.h)*off*side,z:sgN.z+Math.cos(sgN.h)*off*side,kind:'intercambio',net:'ng',name:sgN.town.name,id:towns.length,inter:sgN.id};it.h=H(it.x,it.z);towns.push(it);
+      const nd=mkNode(it,NETP.ng.stLen,sgN.h,sgN.y);it.node=nd.id;sgN.town.inter=(sgN.town.inter||[]).concat(nd.id);
+      const dom=['mina','pedreira','serraria'].find(k=>g.some(t=>t.kind===k)),main=g.filter(t=>t.kind==='lugarejo').sort((a,b)=>b.h-a.h)[0]||g[0];
+      const nm=dom==='mina'?`Ferrovia Mineira de ${main.name}`:dom==='pedreira'?`Ferrovia da Ardósia de ${main.name}`:dom==='serraria'?`Ferrovia Florestal de ${main.name}`:`Ferrovia Ligeira de ${main.name}`;
+      const comp={id:companies.length,net:'ng',name:nm,short:nm.split(' ').map(w=>w[0]).join('').slice(0,4).toUpperCase(),color:NG_COLS[(companies.length-1)%NG_COLS.length],inter:nd.id,home:main.id};companies.push(comp);
+      g.forEach(t=>t.company=comp.id);it.company=comp.id;
+      buildNet([it.id,...g.map(t=>t.id)],NETP.ng,'ng',comp.id,1,2600);});}
+  // linhas: encadeia trechos que atravessam uma estação de ponta a ponta; na bitola estreita a cor é a da companhia
+  const lineOf=new Array(edges.length).fill(-1),lines=[];const other=(e,node)=>e.a.node===node?e.b:e.a;
   for(const e0 of edges){if(lineOf[e0.id]>=0)continue;const li=lines.length,chain=[e0.id];lineOf[e0.id]=li;
-    for(const dirEnd of ['a','b']){let e=e0,end=e0[dirEnd];for(let guard=0;guard<20;guard++){const nd=nodes[end.node],op=nd.ports[1-end.port];const nx=op.edges.map(id=>edges[id]).find(f=>lineOf[f.id]<0);if(!nx)break;lineOf[nx.id]=li;dirEnd==='a'?chain.unshift(nx.id):chain.push(nx.id);end=other(nx,nd.id);e=nx;void e;}}
-    lines.push({id:li,name:'',color:LINE_COLS[li%LINE_COLS.length],edges:chain});}
-  {const longest=lines.reduce((a,b)=>b.edges.reduce((s,id)=>s+edges[id].len,0)>a.edges.reduce((s,id)=>s+edges[id].len,0)?b:a,lines[0]);
-    for(const L of lines){const ns=[...new Set(L.edges.flatMap(id=>[edges[id].a.node,edges[id].b.node]))].map(i=>towns[i]),q=ns.find(t=>t.kind==='pedreira');
-      const ends=L.edges.length?[edges[L.edges[0]],edges[L.edges[L.edges.length-1]]]:[];
-      L.name=L===longest?'Linha da Costa':q?'Ramal de '+q.name:ends.length?`Linha ${towns[ends[0].a.node].name} – ${towns[ends[1].b.node].name}`:L.name;}}
+    for(const dirEnd of ['a','b']){let end=e0[dirEnd];for(let guard=0;guard<30;guard++){const nd=nodes[end.node],op=nd.ports[1-end.port];const nx=op.edges.map(id=>edges[id]).find(f=>lineOf[f.id]<0&&f.net===e0.net);if(!nx)break;lineOf[nx.id]=li;dirEnd==='a'?chain.unshift(nx.id):chain.push(nx.id);end=other(nx,nd.id);}}
+    lines.push({id:li,net:e0.net,company:e0.company,name:'',color:'',edges:chain});}
+  {const len=L=>L.edges.reduce((s,id)=>s+edges[id].len,0);const sgL=lines.filter(L=>L.net==='sg').sort((a,b)=>len(b)-len(a));let bi=1;
+    sgL.forEach((L,i)=>{const ends=[edges[L.edges[0]],edges[L.edges[L.edges.length-1]]],a=nodes[ends[0].a.node].town.name,b=nodes[ends[1].b.node].town.name;L.name=i===0?'Linha Principal':`Ramal ${a} – ${b}`;L.color=i===0?SG_COLS[0]:SG_COLS[bi++%SG_COLS.length]||SG_COLS[1];});
+    for(const L of lines.filter(L=>L.net==='ng')){const C=companies[L.company];L.name=C.name;L.color=C.color;}}
   edges.forEach(e=>e.line=lineOf[e.id]);
-  // paradas no meio dos trechos longos, em lugar plano fora de ponte e túnel
-  const halts=[];let hn=0;for(const e of edges){if(e.len<1900)continue;const k=Math.floor(e.len/1300);for(let q=1;q<=k;q++){let s=e.len*q/(k+1);
-      if(e.bridges.concat(e.tunnels).some(([a,b])=>s>a-120&&s<b+120))continue;halts.push({edge:e.id,s,name:HALTS_W[hn++%HALTS_W.length]});}}
-  // cruzamentos em nível entre trechos (raros: só se as curvas acabarem se cruzando)
+  // paradas no meio dos trechos longos
+  const halts=[];let hn=0;for(const e of edges){const every=NETP[e.net].haltEvery;if(e.len<every*1.4)continue;const k=Math.floor(e.len/every);for(let q=1;q<=k;q++){const s=e.len*q/(k+1);
+      if(e.bridges.concat(e.tunnels).some(([a,b])=>s>a-150&&s<b+150))continue;halts.push({edge:e.id,s,name:HALTS_W[hn++%HALTS_W.length]});}}
+  // cruzamentos entre trechos (devem ser raros)
   const crossings=[];for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){const A=edges[i].pts,B=edges[j].pts;
-    for(let a=0;a<A.length-10;a+=10)for(let b=0;b<B.length-10;b+=10){const p=A[a],q=A[a+10],r=B[b],t=B[b+10];const o=(P,Q,R2)=>Math.sign((Q.x-P.x)*(R2.z-P.z)-(Q.z-P.z)*(R2.x-P.x));
+    for(let a=0;a<A.length-10;a+=10)for(let b=0;b<B.length-10;b+=10){const p=A[a],q=A[a+10],r=B[b],t=B[b+10];if(Math.abs(p.x-r.x)>60||Math.abs(p.z-r.z)>60)continue;const o=(P2,Q,R2)=>Math.sign((Q.x-P2.x)*(R2.z-P2.z)-(Q.z-P2.z)*(R2.x-P2.x));
       if(o(p,q,r)!==o(p,q,t)&&o(r,t,p)!==o(r,t,q)&&nodes.every(nd=>Math.hypot(p.x-nd.x,p.z-nd.z)>450))crossings.push({x:(p.x+r.x)/2,z:(p.z+r.z)/2,e:[i,j]});}}
-  // estradas: árvore mínima entre todos os lugares e pontos de interesse, mais algumas extras, roteadas pelo relevo
-  const roads=[];{const pts=[...towns.map(t=>({x:t.x,z:t.z})),...pois.filter(p=>p.kind!=='porto').map(p=>({x:p.x,z:p.z}))];const rp=[];
+  // estradas entre todos os lugares e pontos de interesse
+  const roads=[];{const pts=[...towns.filter(t=>t.kind!=='intercambio').map(t=>({x:t.x,z:t.z})),...pois.filter(p=>p.kind!=='porto').map(p=>({x:p.x,z:p.z}))];const rp=[];
     for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)rp.push({a:i,b:j,d:Math.hypot(pts[i].x-pts[j].x,pts[i].z-pts[j].z)});rp.sort((p,q)=>p.d-q.d);
-    const pr=pts.map((_,i)=>i),fd=i=>pr[i]===i?i:(pr[i]=fd(pr[i]));const sel=[];for(const p of rp){const a=fd(p.a),b=fd(p.b);if(a!==b){pr[a]=b;sel.push(p);}}let ex=0;for(const p of rp){if(ex>=4)break;if(sel.includes(p)||p.d>2200)continue;sel.push(p);ex++;}
-    for(const p of sel){const A=pts[p.a],B=pts[p.b],path=astar(A.x,A.z,B.x,B.z,H(A.x,A.z),H(B.x,B.z));if(path.length<2)continue;roads.push(chaikin(path.filter((_,i)=>i%3===0||i===path.length-1),3));}}
-  // ramal do galpão: sai da ponta da cidade com menos ramais, desviando do que já existe, plano e em terra firme (o trem começa lá dentro)
-  let depot=null;{const city=nodes.find(n=>n.town.kind==='cidade')||nodes[0];let best=null;
-    for(const pt of [...city.ports].sort((a,b)=>a.edges.length-b.edges.length)){if(pt.edges.length>=2)continue;
-      let other=0;if(pt.edges.length){const e=edges[pt.edges[0]],ep=e.a.node===city.id&&e.a.port===pt.side?e.pts:[...e.pts].reverse(),q=ep[Math.min(ep.length-1,140)];let d=Math.atan2(q.z-pt.z,q.x-pt.x)-pt.out;other=Math.sign(Math.atan2(Math.sin(d),Math.cos(d)))||1;}
-      for(const sd of pt.edges.length?[-other]:[0,1,-1])for(const ang of pt.edges.length?[.45,.65]:[0,.35]){const P=[];let x=pt.x,z=pt.z,h=pt.out,turned=0;
+    const pr=pts.map((_,i)=>i),fd=i=>pr[i]===i?i:(pr[i]=fd(pr[i]));const sel=[];for(const p of rp){const a=fd(p.a),b=fd(p.b);if(a!==b){pr[a]=b;sel.push(p);}}let ex=0;for(const p of rp){if(ex>=6)break;if(sel.includes(p)||p.d>3000)continue;sel.push(p);ex++;}
+    for(const p of sel){const A=pts[p.a],B=pts[p.b],path=astar(A.x,A.z,B.x,B.z,H(A.x,A.z),H(B.x,B.z),NETP.ng);if(path.length<2)continue;roads.push(chaikin(path.filter((_,i)=>i%3===0||i===path.length-1),3));}}
+  // ramais de galpão: o da companhia principal na cidade e o de cada ferrovia estreita no seu povoado principal
+  const mkDepot=nd=>{if(!nd)return null;let best=null;
+    for(const pt of [...nd.ports].sort((a,b)=>(nd.ports[1-b.side].edges.length-nd.ports[1-a.side].edges.length)||(a.edges.length-b.edges.length))){if(pt.edges.length>=2)continue;
+      let oth=0;if(pt.edges.length){const e=edges[pt.edges[0]],ep=e.a.node===nd.id&&e.a.port===pt.side?e.pts:[...e.pts].reverse(),q=ep[Math.min(ep.length-1,140)];let d=Math.atan2(q.z-pt.z,q.x-pt.x)-pt.out;oth=Math.sign(Math.atan2(Math.sin(d),Math.cos(d)))||1;}
+      for(const sd of pt.edges.length?[-oth]:[0,1,-1])for(const ang of pt.edges.length?[.45,.65]:[0,.35]){const P=[];let x=pt.x,z=pt.z,h=pt.out,turned=0;
         for(let k=0;k*STEP<=720;k++){P.push({x,z,h});const want=ang*(sd||0);if(Math.abs(turned-want)>.002){const dh=clamp(want-turned,-STEP/90,STEP/90);h+=dh;turned+=dh;}x+=Math.cos(h)*STEP;z+=Math.sin(h)*STEP;}
-        let land=0,flat=0;for(const q of P){const hh=H(q.x,q.z);if(hh>2)land++;flat+=Math.abs(hh-(city.y-IS_TRACK_UP));}
-        const score=land*3-flat*.02-(edges.some(e=>e.pts.some((r,ri)=>ri%5===0&&P.some((q,qi)=>qi>60&&qi%5===0&&Math.abs(q.x-r.x)<18&&Math.abs(q.z-r.z)<18)))?1e4:0);
+        let land=0,flat=0;for(const q of P){const hh=H(q.x,q.z);if(hh>2)land++;flat+=Math.abs(hh-(nd.y-IS_TRACK_UP));}
+        const score=land*3-flat*.02-(edges.some(e=>e.pts.some((r,ri)=>ri%5===0&&P.some((q,qi)=>qi>60&&qi%5===0&&Math.abs(q.x-r.x)<22&&Math.abs(q.z-r.z)<22)))?1e4:0);
         if(!best||score>best.score)best={score,P,pt};}
       if(best&&best.score>0)break;}
-    if(best){const P=best.P.map(q=>({x:q.x,z:q.z,y:city.y,h:q.h,g:H(q.x,q.z),zone:0,w:0}));depot={node:city.id,port:best.pt.side,edge:{id:-1,depot:true,a:{node:city.id,port:best.pt.side},b:{node:-1,port:0},pts:P,len:(P.length-1)*STEP,bridges:[],tunnels:[],line:-1}};}}
-  const F=(x,z)=>forest[clamp(Math.round((z+IS_H/2)/IS_C),0,NZ-1)*NX+clamp(Math.round((x+IS_W/2)/IS_C),0,NX-1)];
-  return{seed,NX,NZ,hg,coast,forest,H,Cst,F,rivers,towns,nodes,edges,lines,halts,crossings,roads,pois,depot};
+    if(!best)return null;const P=best.P.map(q=>({x:q.x,z:q.z,y:nd.y,h:q.h,g:H(q.x,q.z),zone:0,w:0}));
+    return{node:nd.id,port:best.pt.side,edge:{id:-1,depot:true,net:nd.net,gauge:NETP[nd.net].gauge,a:{node:nd.id,port:best.pt.side},b:{node:-1,port:0},pts:P,len:(P.length-1)*STEP,bridges:[],tunnels:[],line:-1}};};
+  const city=towns.find(t=>t.kind==='cidade');const depots={sg:city&&city.node!=null?mkDepot(nodes[city.node]):null,ng:companies.filter(c=>c.net==='ng').map(c=>{const h=towns[c.home];return h&&h.node!=null?mkDepot(nodes[h.node]):null;})};
+  const depot=depots.ng.find(Boolean)||depots.sg;
+  return{seed,NX,NZ,hg,coast,forest,H,Cst,F,rivers,towns,nodes,edges,lines,halts,crossings,roads,pois,depot,depots,companies};
 }
-// mapa cartográfico da ilha (base em pixels, desenhada uma vez por ilha): mar, praia, relevo sombreado, florestas, cidades
+// mapa cartográfico da ilha (base em pixels, desenhada uma vez): mar, praia, relevo sombreado, matas, campos com sebes, estradas, povoados e indústrias
 function islandBase(I,px){const W=px,Hh=Math.round(px*IS_H/IS_W),c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d'),img=g.createImageData(W,Hh),d=img.data;
-  const sx=IS_W/W;for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const wx=-IS_W/2+(x+.5)*sx,wz=-IS_H/2+(y+.5)*sx,h=I.H(wx,wz),i=(y*W+x)*4;let r,gg,b;
-    if(h<.4){const dep=clamp(-h/40,0,1),cs=I.Cst(wx,wz);r=lerp(58,22,dep);gg=lerp(96,52,dep);b=lerp(118,74,dep);if(cs>-.03&&h>-3){r+=18;gg+=22;b+=20;}}
+  const sx=IS_W/W,farmT=I.towns.filter(t=>!indN0[t.kind]&&t.kind!=='intercambio');
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const wx=-IS_W/2+(x+.5)*sx,wz=-IS_H/2+(y+.5)*sx,h=I.H(wx,wz),i=(y*W+x)*4;let r,gg,b;
+    if(h<.4){const dep=clamp(-h/45,0,1),cs=I.Cst(wx,wz);r=lerp(58,22,dep);gg=lerp(96,52,dep);b=lerp(118,74,dep);if(cs>-.03&&h>-3){r+=18;gg+=22;b+=20;}}
     else{const o=Math.max(sx,IS_C*1.2),hx=I.H(wx+o,wz)-I.H(wx-o,wz),hz=I.H(wx,wz+o)-I.H(wx,wz-o),shade=clamp(.72-(hx*.7+hz*.7)/(o*2)*2.2,.35,1.15);
-      if(h<2.6){r=214;gg=200;b=154;}else{const t=clamp(h/380,0,1);r=lerp(118,150,t);gg=lerp(150,140,t);b=lerp(92,112,t);if(h>230){const k=clamp((h-230)/120,0,1);r=lerp(r,156,k);gg=lerp(gg,150,k);b=lerp(b,140,k);}
-        const fi=clamp(Math.round((wz+IS_H/2)/IS_C),0,I.NZ-1)*I.NX+clamp(Math.round((wx+IS_W/2)/IS_C),0,I.NX-1),fo=I.forest[fi];
-        let farm=0;for(const t of I.towns){if(t.kind==='pedreira')continue;const R0=t.kind==='cidade'?1300:t.kind==='vila'?1000:t.kind==='aldeia'?800:550;farm=Math.max(farm,1-Math.hypot(wx-t.x,wz-t.z)/R0);}
-        if(fo>.5&&h>6&&h<280&&!(farm>.35&&fo<.6)){r*=.66;gg*=.82;b*=.62;}
-        else if(farm>0&&h>3&&h<110){const ca=Math.cos(.42),sa=Math.sin(.42),u=(wx*ca+wz*sa)/115,v=(-wx*sa+wz*ca)/80,iu=Math.floor(u),iv=Math.floor(v),fu=u-iu,fv=v-iv,hh=hash(iu*31.7+iv*7.3);
+      if(h<2.6){r=214;gg=200;b=154;}else{const t=clamp(h/420,0,1);r=lerp(118,150,t);gg=lerp(150,140,t);b=lerp(92,112,t);if(h>260){const k=clamp((h-260)/140,0,1);r=lerp(r,156,k);gg=lerp(gg,150,k);b=lerp(b,140,k);}
+        const fo=I.F(wx,wz);let farm=0;for(const t of farmT){const R0=t.kind==='cidade'?1700:t.kind==='vila'?1300:t.kind==='aldeia'?950:600;farm=Math.max(farm,1-Math.hypot(wx-t.x,wz-t.z)/R0);}
+        if(fo>.5&&h>6&&h<300&&!(farm>.35&&fo<.6)){r*=.66;gg*=.82;b*=.62;}
+        else if(farm>0&&h>3&&h<120){const ca=Math.cos(.42),sa=Math.sin(.42),u=(wx*ca+wz*sa)/115,v=(-wx*sa+wz*ca)/80,iu=Math.floor(u),iv=Math.floor(v),fu=u-iu,fv=v-iv,hh=hash(iu*31.7+iv*7.3);
           if(hh<farm*1.6){const FC=[[128,158,86],[146,170,96],[176,168,104],[150,128,92],[112,148,80]][Math.floor(hash(iu*3.1-iv*5.7)*5)];r=FC[0];gg=FC[1];b=FC[2];if(fu<.05||fv<.06){r=62;gg=86;b=52;}}}}
       r*=shade;gg*=shade;b*=shade;}
     d[i]=r;d[i+1]=gg;d[i+2]=b;d[i+3]=255;}
   g.putImageData(img,0,0);
   const P=(x,z)=>[(x+IS_W/2)/sx,(z+IS_H/2)/sx];
-  // rios
   g.lineCap='round';g.lineJoin='round';for(const rv of I.rivers){for(let k=1;k<rv.pts.length;k++){const a=P(rv.pts[k-1].x,rv.pts[k-1].z),b=P(rv.pts[k].x,rv.pts[k].z);g.strokeStyle='#4f86a8';g.lineWidth=Math.max(1,rv.pts[k].w/sx);g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();}}
-  // estradas (claras com contorno escuro)
-  for(const rd of I.roads){g.beginPath();rd.forEach((q,k)=>{const [x,y]=P(q[0],q[1]);k?g.lineTo(x,y):g.moveTo(x,y);});g.strokeStyle='rgba(60,54,44,.7)';g.lineWidth=3.2;g.stroke();g.strokeStyle='#e8dcc0';g.lineWidth=1.6;g.stroke();}
-  // manchas urbanas dos povoados e rejeito cinza das pedreiras
-  for(const t of I.towns){const [x,y]=P(t.x,t.z),R=(t.kind==='cidade'?360:t.kind==='vila'?240:t.kind==='aldeia'?150:t.kind==='lugarejo'?80:200)/sx;const rr=mulberry(t.id*97+I.seed);
-    if(t.kind==='pedreira'){for(let k=0;k<26;k++){const a=rr()*6.283,dd=Math.sqrt(rr())*R;g.fillStyle=`rgba(${96+rr()*20|0},${100+rr()*20|0},${110+rr()*20|0},.9)`;g.beginPath();g.ellipse(x+Math.cos(a)*dd,y+Math.sin(a)*dd,(6+rr()*10)*120/sx/10,(3+rr()*6)*120/sx/10,a,0,7);g.fill();}continue;}
-    for(let k=0;k<(t.kind==='cidade'?90:t.kind==='vila'?40:t.kind==='aldeia'?18:7);k++){const a=rr()*6.283,dd=Math.sqrt(rr())*R;g.fillStyle=`rgba(${190+rr()*20|0},${182+rr()*18|0},${168+rr()*16|0},.95)`;const w=(4+rr()*7)*120/sx/10;g.fillRect(x+Math.cos(a)*dd-w/2,y+Math.sin(a)*dd-w/2,w,w*(.6+rr()*.8));}}
+  for(const rd of I.roads){g.beginPath();rd.forEach((q,k)=>{const [x,y]=P(q[0],q[1]);k?g.lineTo(x,y):g.moveTo(x,y);});g.strokeStyle='rgba(60,54,44,.7)';g.lineWidth=3;g.stroke();g.strokeStyle='#e8dcc0';g.lineWidth=1.5;g.stroke();}
+  for(const t of I.towns){if(t.kind==='intercambio')continue;const [x,y]=P(t.x,t.z),rr=mulberry(t.id*97+I.seed),S2=120/sx/10;
+    if(indN0[t.kind]){const col=t.kind==='mina'?[70,64,60]:t.kind==='pedreira'?[96,102,112]:[120,92,60];const Rr=170/sx;for(let k=0;k<22;k++){const a=rr()*6.283,dd=Math.sqrt(rr())*Rr;g.fillStyle=`rgba(${col[0]+rr()*20|0},${col[1]+rr()*20|0},${col[2]+rr()*20|0},.92)`;g.beginPath();g.ellipse(x+Math.cos(a)*dd,y+Math.sin(a)*dd,(6+rr()*10)*S2,(3+rr()*6)*S2,a,0,7);g.fill();}continue;}
+    const Rr=(t.kind==='cidade'?480:t.kind==='vila'?300:t.kind==='aldeia'?170:90)/sx;
+    for(let k=0;k<(t.kind==='cidade'?130:t.kind==='vila'?55:t.kind==='aldeia'?22:8);k++){const a=rr()*6.283,dd=Math.sqrt(rr())*Rr;g.fillStyle=`rgba(${190+rr()*20|0},${182+rr()*18|0},${168+rr()*16|0},.95)`;const w=(4+rr()*7)*S2;g.fillRect(x+Math.cos(a)*dd-w/2,y+Math.sin(a)*dd-w/2,w,w*(.6+rr()*.8));}}
   return c;}
-// linhas, pontes, túneis, estações e nomes por cima da base (escala livre: serve para o mapa completo e o minimapa)
+const indN0={mina:1,pedreira:1,serraria:1};
+// linhas, pontes, túneis, estações, indústrias e nomes por cima da base (bitola padrão mais grossa, estreita mais fina)
 function drawIslandOverlay(g,I,toPx,scale,opts={}){
   g.lineCap='round';g.lineJoin='round';
-  for(const e of I.edges){const L=I.lines[e.line],w=Math.max(2,4*scale);
+  for(const e of I.edges){const L=I.lines[e.line],w=e.net==='sg'?Math.max(3,5*scale):Math.max(2,2.8*scale);
     const path=(a,b)=>{g.beginPath();let first=true;for(let i=a;i<=b;i+=3){const p=e.pts[i],[x,y]=toPx(p.x,p.z);first?g.moveTo(x,y):g.lineTo(x,y);first=false;}};
     path(0,e.pts.length-1);g.strokeStyle='rgba(20,22,26,.85)';g.lineWidth=w+3;g.setLineDash([]);g.stroke();g.strokeStyle=L.color;g.lineWidth=w;g.stroke();
+    if(e.net==='sg'){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=Math.max(1,w*.22);g.setLineDash([w*1.6,w*1.6]);g.stroke();g.setLineDash([]);}
     for(const [a,b] of e.tunnels){path(Math.floor(a/STEP),Math.floor(b/STEP));g.strokeStyle='rgba(20,22,26,.9)';g.lineWidth=w+3;g.stroke();g.strokeStyle='rgba(240,236,224,.9)';g.setLineDash([w*1.5,w*1.5]);g.lineWidth=w*.6;g.stroke();g.setLineDash([]);}
     for(const [a,b] of e.bridges){path(Math.floor(a/STEP),Math.floor(b/STEP));g.strokeStyle='#f4efe2';g.lineWidth=w+5;g.globalCompositeOperation='destination-over';g.stroke();g.globalCompositeOperation='source-over';}}
-  if(I.depot){g.beginPath();I.depot.edge.pts.forEach((p,i)=>{if(i%4)return;const [x,y]=toPx(p.x,p.z);i?g.lineTo(x,y):g.moveTo(x,y);});g.strokeStyle='rgba(20,22,26,.85)';g.lineWidth=Math.max(3,3*scale)+2;g.stroke();g.strokeStyle='#b8b2a4';g.lineWidth=Math.max(2,2.4*scale);g.stroke();}
+  const deps=[I.depots&&I.depots.sg,...((I.depots&&I.depots.ng)||[])].filter(Boolean);
+  for(const dp of deps){g.beginPath();dp.edge.pts.forEach((p,i)=>{if(i%4)return;const [x,y]=toPx(p.x,p.z);i?g.lineTo(x,y):g.moveTo(x,y);});g.strokeStyle='rgba(20,22,26,.85)';g.lineWidth=Math.max(3,3*scale)+2;g.stroke();g.strokeStyle='#b8b2a4';g.lineWidth=Math.max(2,2.4*scale);g.stroke();}
   for(const h of I.halts){const p=I.edges[h.edge].pts[Math.round(h.s/STEP)],[x,y]=toPx(p.x,p.z);g.fillStyle='#f4efe2';g.strokeStyle='#1b1d22';g.lineWidth=2;g.beginPath();g.arc(x,y,Math.max(3,4*scale),0,7);g.fill();g.stroke();}
   if(opts.afterLines)opts.afterLines();
   for(const c of I.crossings){const [x,y]=toPx(c.x,c.z);g.strokeStyle='#f4efe2';g.lineWidth=2;g.beginPath();g.moveTo(x-6,y-6);g.lineTo(x+6,y+6);g.moveTo(x+6,y-6);g.lineTo(x-6,y+6);g.stroke();}
-  for(const p of I.pois){const [x,y]=toPx(p.x,p.z),r=Math.max(7,9*scale);if(p.kind==='porto'){g.font=`${Math.max(14,18*scale)|0}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f4efe2';g.fillText('⚓',x-r*2.2,y+r*1.6);continue;}
+  // intercâmbio: elo entre a estação padrão e a estreita
+  for(const n of I.nodes)if(n.town.kind==='intercambio'){const a=toPx(n.x,n.z),s=I.nodes[n.town.inter],b=toPx(s.x,s.z);g.strokeStyle='#1b1d22';g.lineWidth=7;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.strokeStyle='#f4efe2';g.lineWidth=4;g.stroke();}
+  for(const p of I.pois){const [x,y]=toPx(p.x,p.z),r=Math.max(7,9*scale);if(p.kind==='porto'){g.font=`${Math.max(14,18*scale)|0}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f4efe2';g.fillText('⚓',x-r*2.6,y+r*1.8);continue;}
     g.fillStyle='#1b1d22';g.strokeStyle='#f4efe2';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#f4efe2';
     if(p.kind==='farol'){g.fillRect(x-r*.22,y-r*.5,r*.44,r*1.05);g.fillStyle='#ffb21e';g.fillRect(x-r*.32,y-r*.72,r*.64,r*.3);}else{g.fillRect(x-r*.55,y-r*.1,r*1.1,r*.6);for(const dx of [-.55,-.1,.35])g.fillRect(x+r*dx,y-r*.45,r*.2,r*.4);}
     if(opts.labels!==false){g.font=`600 ${Math.max(11,12*scale)|0}px Barlow, system-ui, sans-serif`;g.textAlign='left';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(15,17,20,.8)';g.strokeText(p.name,x+r+4,y);g.fillStyle='#e8e2d2';g.fillText(p.name,x+r+4,y);}}
-  for(const n of I.nodes){if(!n.ports[0].edges.length&&!n.ports[1].edges.length){const [x,y]=toPx(n.x,n.z);g.fillStyle='#d8d0bc';g.strokeStyle='#1b1d22';g.lineWidth=1.5;g.beginPath();g.arc(x,y,3.5,0,7);g.fill();g.stroke();
+  for(const n of I.nodes){const k=n.town.kind,[x,y]=toPx(n.x,n.z),live=n.ports[0].edges.length||n.ports[1].edges.length;
+    if(!live&&k!=='intercambio'){g.fillStyle='#d8d0bc';g.strokeStyle='#1b1d22';g.lineWidth=1.5;g.beginPath();g.arc(x,y,3.5,0,7);g.fill();g.stroke();
       if(opts.labels!==false){g.font=`italic 600 ${Math.max(11,12*scale)|0}px Barlow, system-ui, sans-serif`;g.textAlign='left';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(15,17,20,.75)';g.strokeText(n.town.name,x+7,y);g.fillStyle='#e8e2d2';g.fillText(n.town.name,x+7,y);}continue;}
-    const k=n.town.kind,[x,y]=toPx(n.x,n.z),r=Math.max(k==='lugarejo'?4:6,(k==='cidade'?11:k==='lugarejo'?5.5:8)*scale);g.fillStyle=k==='cidade'?'#ffb21e':k==='pedreira'?'#9aa3ad':'#f4efe2';g.strokeStyle='#1b1d22';g.lineWidth=2.5;
+    const r=Math.max(k==='lugarejo'||k==='aldeia'?4.5:6,(k==='cidade'?11:k==='vila'?8:k==='intercambio'?6:6)*scale);
+    g.fillStyle=k==='cidade'?'#ffb21e':k==='mina'?'#6e645c':k==='pedreira'?'#9aa3ad':k==='serraria'?'#a0703c':'#f4efe2';g.strokeStyle=n.net==='ng'?I.companies[n.town.company!=null?n.town.company:0].color:'#1b1d22';g.lineWidth=n.net==='ng'?3:2.5;
     g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#1b1d22';g.fillRect(x-r*.5,y-r*.15,r,r*.3);
-    if(opts.labels!==false){g.font=`700 ${Math.max(12,14*scale)|0}px Barlow, system-ui, sans-serif`;g.textAlign='left';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(15,17,20,.8)';g.strokeText(n.town.name,x+r+5,y);g.fillStyle='#f4efe2';g.fillText(n.town.name,x+r+5,y);}}
+    if(opts.labels!==false&&k!=='intercambio'){g.font=`700 ${Math.max(12,(k==='cidade'?16:k==='vila'?14:12.5)*scale)|0}px Barlow, system-ui, sans-serif`;g.textAlign='left';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(15,17,20,.8)';g.strokeText(n.town.name,x+r+5,y);g.fillStyle='#f4efe2';g.fillText(n.town.name,x+r+5,y);}}
 }
 // ---------- a ilha como mundo do jogo ----------
 // O trem anda numa corrente de trechos: cada trecho é uma ligação da malha (num sentido) mais o trecho reto da estação de chegada.
@@ -1050,14 +1092,14 @@ function islandWorld(){if(!ISL_CACHE){ISL_CACHE=genIsland(ISLAND_SEED);
     // grades estáticas de pontos de via (todas as ligações, estações e o ramal do galpão) para o relevo abrir o leito de cada linha
     const fine=new Map(),coarse=new Map(),add=p=>{const k=Math.floor(p.x/60)+','+Math.floor(p.z/60);let a=fine.get(k);if(!a){a=[];fine.set(k,a);}a.push(p);};
     const addC=p=>{const k=Math.floor(p.x/160)+','+Math.floor(p.z/160);let a=coarse.get(k);if(!a){a=[];coarse.set(k,a);}a.push(p);};
-    const all=[...ISL_CACHE.edges.map(e=>e.pts),...ISL_CACHE.nodes.map(n=>nodeStraight(n,0)),...(ISL_CACHE.depot?[ISL_CACHE.depot.edge.pts]:[])];
+    const all=[...ISL_CACHE.edges.map(e=>e.pts),...ISL_CACHE.nodes.map(n=>nodeStraight(n,0)),...[ISL_CACHE.depots.sg,...ISL_CACHE.depots.ng].filter(Boolean).map(d=>d.edge.pts)];
     for(const P of all)P.forEach((p,i)=>{if(i%4===0)add(p);if(i%16===0)addC(p);});ISL_FINE=fine;ISL_COARSE=coarse;}
   return ISL_CACHE;}
 function nodeStraight(nd,entrySide){const a=nd.ports[entrySide],b=nd.ports[1-entrySide],h=Math.atan2(b.z-a.z,b.x-a.x),out=[];
   for(let s=STEP;s<=nd.len+.01;s+=STEP)out.push({x:a.x+Math.cos(h)*s,z:a.z+Math.sin(h)*s,y:nd.y,h,zone:0,w:0});return out;}
 // pesos de bioma na ilha: campo, bosque, encosta, pedreiras, charneca
 function islBiomeW(x,z,g){const w=[1,0,0,0,0];if(g==null)g=ISL.H(x,z);const f=ISL.F(x,z),mt=smooth((g-90)/80),moor=smooth((g-210)/60);
-  let q=0;for(const t of ISL.towns)if(t.kind==='pedreira')q=Math.max(q,1-Math.hypot(x-t.x,z-t.z)/650);
+  let q=0;for(const t of ISL.towns)if(t.kind==='pedreira'||t.kind==='mina')q=Math.max(q,1-Math.hypot(x-t.x,z-t.z)/650);
   w[1]=smooth((f-.48)/.1)*(1-mt);w[2]=mt*(1-moor);w[4]=moor;w[3]=clamp(q,0,1)*1.5;const sum=w.reduce((a,b)=>a+b,0);w[0]=Math.max(0,1.2-sum);const t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t);}
 function islBiomeAt(x,z){const w=islBiomeW(x,z);return BIOMES[w.indexOf(Math.max(...w))];}
 function islHeightAt(x,z,out){
@@ -1108,7 +1150,7 @@ function islNearLines(force){if(!ISL)return;nearT-=1;if(nearT>0&&!force)return;n
   const act=new Set();for(const sg of S.segs)if(sg.isl)act.add(sg.isl.edge);const ls=lastSeg();if(ls&&ls.children)for(const c of ls.children)act.add(c.isl.edge);if(S.ghost&&S.ghost.isl)act.add(S.ghost.isl.edge);
   for(const e of ISL.edges){let dmin=1e9;for(let i=0;i<e.pts.length;i+=25){const p=e.pts[i];dmin=Math.min(dmin,Math.hypot(p.x-camW.x,p.z-camW.z));}
     const want=!act.has(e.id)&&dmin<1300,has=NEARL.get(e.id);
-    if(want&&!has){const g=new THREE.Group();addTracks(g,e.pts,0,e.pts.length-1);scene.add(g);NEARL.set(e.id,g);}
+    if(want&&!has){const g=new THREE.Group();addTracks(g,e.pts,0,e.pts.length-1,e.gauge);scene.add(g);NEARL.set(e.id,g);}
     else if(!want&&has&&(act.has(e.id)||dmin>1700)){disposeGroup(has);NEARL.delete(e.id);}}}
 function islClearNear(){for(const g of NEARL.values())disposeGroup(g);NEARL.clear();}
 // ---------- terreno ----------
@@ -1987,7 +2029,7 @@ function drawSign(seg){
   if(seg.blades)for(const b of seg.blades)b.pv.rotation.y=b.pv.rotation.y-(b.cur||0)+(b.cur=(seg.choice===0?1:-1)*.022);
 }
 const offPts=(pts,o)=>pts.map(p=>{const q=LP(p,o,0);return{x:q.x,y:p.y,z:q.z,h:p.h};});
-function addTracks(g,pts,i0,i1){addTrack(g,pts,i0,i1);for(const o of TRACKS.slice(1))addTrack(g,offPts(pts,o),i0,i1);}
+function addTracks(g,pts,i0,i1,gauge){addTrack(g,pts,i0,i1,gauge);if(gauge)return;for(const o of TRACKS.slice(1))addTrack(g,offPts(pts,o),i0,i1);}
 function buildPreview(seg){const g=new THREE.Group();addTracks(g,seg.pts,0,Math.min(seg.pts.length-1,400));scene.add(g);seg.preview=g;}
 function buildFull(seg){const r0=Math.random;Math.random=mulberry((seg.seed*7919)|0);try{buildFullRaw(seg);}finally{Math.random=r0;}}
 function buildFullRaw(seg){
@@ -3117,10 +3159,12 @@ function fuelUpdate(T,dt){
 // ---------- mapa completo da ilha (tecla M) ----------
 // a ilha é gerada uma vez (semente fixa) e a base cartográfica fica em cache; zoom no cursor, arrastar, clique numa estação, destino com trajeto
 const MAP={open:false,I:null,base:null,cx:0,cz:0,sc:.1,fit:.1,sel:null,dest:null,route:null,ptr:new Map(),moved:false};
-try{const d=localStorage.getItem('trilhos.destino');if(d!=null)MAP.dest=+d;}catch(e){console.warn('sem armazenamento local',e);}
-function mapIsland(){if(!MAP.I){MAP.I=islandWorld();MAP.base=islandBase(MAP.I,2400);
+try{const d=localStorage.getItem('trilhos.destino.v2');if(d!=null)MAP.dest=+d;}catch(e){console.warn('sem armazenamento local',e);}
+function mapIsland(){if(!MAP.I){MAP.I=islandWorld();MAP.base=islandBase(MAP.I,3200);
   const lg=$('mapLegend');lg.textContent='';const row=(html)=>{const d=document.createElement('div');d.innerHTML=html;lg.append(d);};
-  for(const L of MAP.I.lines)row(`<i style="background:${L.color}"></i>${L.name}`);
+  row('<b>Bitola padrão · Ferrovia Central da Ilha</b>');for(const L of MAP.I.lines.filter(L=>L.net==='sg'))row(`<i style="background:${L.color}"></i>${L.name}`);
+  row('<b>Bitola estreita · companhias independentes</b>');for(const C of MAP.I.companies.filter(C=>C.net==='ng'))row(`<i style="background:${C.color};height:4px"></i>${C.name}`);
+  row('<span class="sym">⇄</span>Estação de intercâmbio (baldeação entre as bitolas)');
   row('<span class="sym">◉</span>Estação · <span class="sym" style="width:auto;margin:0 4px 0 6px">○</span>parada');row('<span class="sym">┅</span>Túnel · ponte com borda clara');
   if(MAP.dest!=null)MAP.route=mapRoute(MAP.dest);}return MAP.I;}
 const mapStart=()=>{if(ISL&&S.segs.length){const sg=segAt(S.s);if(sg&&sg.isl)return MAP.I.nodes[sg.isl.node];}return MAP.I.nodes.find(n=>n.town.kind==='cidade')||MAP.I.nodes[0];};
@@ -3166,18 +3210,18 @@ function drawMap(){if(!MAP.open)return;const cv=$('mapCv'),dpr=Math.min(2,window
   // o trem: posição e rumo reais
   if(ISL&&S.segs.length){const p=poseAt(S.s),[x,y]=mapToPx(p.x,p.z);g.save();g.translate(x,y);g.rotate(p.h+(S.dir<0?Math.PI:0));g.fillStyle='rgba(255,178,30,.25)';g.beginPath();g.arc(0,0,22,0,7);g.fill();g.fillStyle='#ffb21e';g.strokeStyle='#1b1d22';g.lineWidth=2.5;g.beginPath();g.moveTo(14,0);g.lineTo(-9,-9);g.lineTo(-4,0);g.lineTo(-9,9);g.closePath();g.fill();g.stroke();g.restore();}
   // painel do destino
-  const dd=$('mapDest');if(MAP.dest!=null&&MAP.route){dd.hidden=false;dd.textContent=`Destino: ${MAP.I.nodes[MAP.dest].town.name} · ${(MAP.route.len/1000).toFixed(1).replace('.',',')} km pelo trilho`+(MAP.route.flipNow?' · inverta o reversor agora':'')+(MAP.route.revs?` · inverta em ${MAP.route.revAt.join(', ')}`:'');}else dd.hidden=true;
+  const dd=$('mapDest');if(MAP.dest!=null&&!MAP.route){dd.hidden=false;dd.textContent=`${MAP.I.nodes[MAP.dest].town.name} fica em outra rede: não há trilho até lá a partir daqui (outra bitola ou outra companhia)`;}else if(MAP.dest!=null&&MAP.route){dd.hidden=false;dd.textContent=`Destino: ${MAP.I.nodes[MAP.dest].town.name} · ${(MAP.route.len/1000).toFixed(1).replace('.',',')} km pelo trilho`+(MAP.route.flipNow?' · inverta o reversor agora':'')+(MAP.route.revs?` · inverta em ${MAP.route.revAt.join(', ')}`:'');}else dd.hidden=true;
 
   if(MAP.sel!=null)placeMapInfo();}
 function placeMapInfo(){const n=MAP.I.nodes[MAP.sel],[x,y]=mapToPx(n.x,n.z),box=$('mapInfo');box.style.left=x+'px';box.style.top=y+'px';}
 function openMapInfo(id){const I=MAP.I,n=I.nodes[id],box=$('mapInfo');MAP.sel=id;box.textContent='';
-  const kind={cidade:'Cidade · galpão e porto',vila:'Vila',aldeia:'Aldeia',lugarejo:'Lugarejo',pedreira:'Pedreira de ardósia'}[n.town.kind]||'';
+  const kind=KIND_NAME[n.town.kind]||'';
   const lines=[...new Set(I.edges.filter(e=>e.a.node===id||e.b.node===id).map(e=>e.line))].map(i=>I.lines[i]);
-  const b=document.createElement('b');b.textContent=n.town.name;const sub=document.createElement('span');sub.className='sub';sub.textContent=lines.length?kind+' · estação':kind+' · sem trilho (só estrada)';
+  const b=document.createElement('b');b.textContent=n.town.name;const sub=document.createElement('span');sub.className='sub';sub.textContent=(lines.length?kind+' · estação':kind+' · sem trilho (só estrada)')+(n.net==='ng'?' · bitola estreita · '+I.companies[n.town.company].name:n.net==='sg'?' · bitola padrão':'');
   const ln=document.createElement('div');ln.className='lns';for(const L of lines){const t=document.createElement('span');t.style.background=L.color;t.textContent=L.name;ln.append(t);}
   box.append(b,sub,ln);
   if(lines.length){const bt=document.createElement('button');bt.className=MAP.dest===id?'ghost':'go';bt.textContent=MAP.dest===id?'Remover destino':'Marcar como destino';
-    bt.addEventListener('click',()=>{if(MAP.dest===id){MAP.dest=null;MAP.route=null;}else{MAP.dest=id;MAP.route=mapRoute(id);}try{MAP.dest==null?localStorage.removeItem('trilhos.destino'):localStorage.setItem('trilhos.destino',String(MAP.dest));}catch(e){console.warn(e);}openMapInfo(id);drawMap();});box.append(bt);}
+    bt.addEventListener('click',()=>{if(MAP.dest===id){MAP.dest=null;MAP.route=null;}else{MAP.dest=id;MAP.route=mapRoute(id);}try{MAP.dest==null?localStorage.removeItem('trilhos.destino.v2'):localStorage.setItem('trilhos.destino.v2',String(MAP.dest));}catch(e){console.warn(e);}openMapInfo(id);drawMap();});box.append(bt);}
   box.hidden=false;placeMapInfo();}
 {const cv=$('mapCv');
   cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomMap(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top);},{passive:false});
@@ -3204,8 +3248,8 @@ function drawMinimap(){
   // linhas por perto (contorno escuro e cor da linha), trajeto do destino por cima
   g.lineCap='round';g.lineJoin='round';const near=(q)=>Math.abs(q.x-p.x)<radM*1.5&&Math.abs(q.z-p.z)<radM*1.5;
   const strokeEdge=(e,col,wpx)=>{g.beginPath();let on=false;for(let i=0;i<e.pts.length;i+=3){const q=e.pts[i];if(!near(q)){on=false;continue;}on?g.lineTo(q.x,q.z):g.moveTo(q.x,q.z);on=true;}g.strokeStyle=col;g.lineWidth=wpx/sc;g.stroke();};
-  for(const e of ISL.edges){strokeEdge(e,'rgba(20,22,26,.9)',7);strokeEdge(e,ISL.lines[e.line].color,4);}
-  if(ISL.depot){strokeEdge(ISL.depot.edge,'rgba(20,22,26,.9)',5);strokeEdge(ISL.depot.edge,'#b8b2a4',2.5);}
+  for(const e of ISL.edges){const k=e.net==='sg'?1.25:.8;strokeEdge(e,'rgba(20,22,26,.9)',7*k);strokeEdge(e,ISL.lines[e.line].color,4*k);}
+  for(const dp of [ISL.depots.sg,...ISL.depots.ng].filter(Boolean)){strokeEdge(dp.edge,'rgba(20,22,26,.9)',5);strokeEdge(dp.edge,'#b8b2a4',2.5);}
   if(MAP.route){if(MAP.route.ahead&&MAP.route.ahead.length>1)strokeEdge({pts:MAP.route.ahead},'#ff4fd8',3.2);for(const id of MAP.route.edges)strokeEdge(ISL.edges[id],'#ff4fd8',3.2);}
   // trechos retos das estações
   for(const n of ISL.nodes){if(!n.ports[0].edges.length&&!n.ports[1].edges.length)continue;if(!near(n))continue;g.beginPath();g.moveTo(n.ports[0].x,n.ports[0].z);g.lineTo(n.ports[1].x,n.ports[1].z);g.strokeStyle='rgba(20,22,26,.9)';g.lineWidth=7/sc;g.stroke();g.strokeStyle='#f4efe2';g.lineWidth=3.5/sc;g.stroke();}
@@ -3641,7 +3685,7 @@ function resetWorld(){
   if(S.mode==='play'&&TR().wales)addRake([mkNGCoach(NGLIV.coach),mkNGCoach(NGLIV.coach),mkNGVan(true)],-24);
 }
 // ---------- salvar o progresso (por navegador) ----------
-const SAVE_KEY='trilhos.save.v1';
+const SAVE_KEY='trilhos.save.v2'; // v2: ilha de 14 × 10 km com duas bitolas (jogos da ilha antiga não valem)
 function saveGame(){if(S.mode!=='play'&&S.mode!=='paused')return;if(!ISL||S.over)return;const sg=segAt(S.s);if(!sg||!sg.isl)return;
   const data={key:S.trainKey,edge:sg.isl.edge,dir:sg.isl.dir,sl:S.s-sg.s0,mv:S.dir,water:S.water,coal:S.coal,score:S.score,served:S.served,odo:S.odo,when:Date.now()};
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));}catch(e){console.warn('não foi possível salvar',e);}}
