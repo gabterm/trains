@@ -437,9 +437,14 @@ const TRAINS={
   prince:{...NGT,fuel:{w:1.3,c:.6},gauge:.597,name:'Prince',type:'0-4-0STT · George England, 1863 · Ferrovia Festiniog (597 mm), com tênder',consist:['ng_prince','ngtender'],cabZ:1.78,eye:[.45,2.25,0],preview:[{k:'steam',L:8,c:'#5e1a22'},{k:'coach',L:10,c:'#6a2b20'}]},
   gwr5700:{...SGT,vmax:18,acc:.5,brk:.8,name:'GWR 5700',type:'0-6-0PT · Great Western Railway, 1929 · tanques "pannier"',consist:['sg_gwr5700'],cabZ:cabAt(1.5,.95,2.62),eye:[.6,3.25,0],stat:{v:.5,a:.62,b:.55},preview:[{k:'steam',L:10,c:'#1b1b1e'},{k:'coach',L:13,c:'#7a3a26'}]},
   gwr14xx:{...SGT,vmax:17,acc:.55,brk:.85,name:'GWR 14xx',type:'0-4-2T · Great Western Railway, 1932 · trem de ramal',consist:['sg_gwr14xx'],cabZ:cabAt(1.5,.62,2.38),eye:[.6,3.25,0],stat:{v:.47,a:.66,b:.6},preview:[{k:'steam',L:9,c:'#2c5a2e'},{k:'coach',L:12,c:'#7a3a26'}]},
-  ivatt2:{...SGT,vmax:22,acc:.48,brk:.8,name:'LMS Ivatt 2',type:'2-6-0 · London Midland & Scottish, 1946 · com tênder',consist:['sg_ivatt2','sgt_ivatt2'],cabZ:cabAt(1.6,1.6,3.2),eye:[.65,3.4,0],stat:{v:.62,a:.6,b:.58},preview:[{k:'steam',L:11,c:'#141416'},{k:'coach',L:13,c:'#6a1f1a'}]},
+  ivatt2:{...SGT,vmax:22,acc:.48,brk:.8,name:'LMS Ivatt 2',type:'2-6-0 · London Midland & Scottish, 1946 · com tênder, vermelho "crimson lake"',consist:['sg_ivatt2','sgt_ivatt2'],cabZ:cabAt(1.6,1.6,3.2),eye:[.65,3.4,0],stat:{v:.62,a:.6,b:.58},preview:[{k:'steam',L:11,c:'#6a1418'},{k:'coach',L:13,c:'#6a1f1a'}]},
   black5:{...SGT,vmax:30,acc:.42,brk:.75,name:'Black Five',type:'4-6-0 · LMS Stanier classe 5, 1934 · uso misto',consist:['sg_black5','sgt_black5'],cabZ:cabAt(1.75,1.45,3.0),eye:[.7,3.3,0],stat:{v:.86,a:.55,b:.55},preview:[{k:'steam',L:14,c:'#141416'},{k:'coach',L:14,c:'#6a1f1a'}]},
-  std4:{...SGT,vmax:28,acc:.44,brk:.78,name:'BR Standard 4',type:'4-6-0 · British Railways, 1951 · classe 4MT',consist:['sg_std4','sgt_std4'],cabZ:cabAt(1.72,1.35,2.85),eye:[.7,3.25,0],stat:{v:.8,a:.57,b:.57},preview:[{k:'steam',L:13,c:'#141416'},{k:'coach',L:14,c:'#6a1f1a'}]},
+  std4:{...SGT,vmax:28,acc:.44,brk:.78,name:'BR Standard 4',type:'4-6-0 · British Railways, 1951 · classe 4MT, verde BR e chaminé dupla',consist:['sg_std4','sgt_std4'],cabZ:cabAt(1.72,1.35,2.85),eye:[.7,3.25,0],stat:{v:.8,a:.57,b:.57},preview:[{k:'steam',L:13,c:'#1e4a2e'},{k:'coach',L:14,c:'#6a1f1a'}]},
+  a1:{...SGT,fuel:{w:1.25,c:1.3},vmax:38,acc:.38,brk:.72,name:'LNER A1',type:'4-6-2 · Gresley, 1922 · Pacific de expresso, verde-maçã da LNER',consist:['sg_a1','sgt_a1'],cabZ:cabAt(1.85,1.75,3.35),eye:[.72,3.45,0],stat:{v:.92,a:.52,b:.52},preview:[{k:'steam',L:15,c:'#5a9636'},{k:'coach',L:14,c:'#8a5a2c'}]},
+  a3:{...SGT,fuel:{w:1.25,c:1.25},vmax:40,acc:.4,brk:.72,name:'LNER A3',type:'4-6-2 · Gresley, 1928 · na BR, com domo "banjo" e defletores',consist:['sg_a3','sgt_a3'],cabZ:cabAt(1.85,1.75,3.35),eye:[.72,3.45,0],stat:{v:.95,a:.54,b:.52},preview:[{k:'steam',L:15,c:'#1e4a2e'},{k:'coach',L:14,c:'#6a1f1a'}]},
+  a4:{...SGT,fuel:{w:1.2,c:1.25},vmax:44,acc:.4,brk:.72,name:'LNER A4',type:'4-6-2 · Gresley, 1935 · aerodinâmica, azul "garter"',consist:['sg_a4','sgt_a4'],cabZ:cabAt(1.85,1.75,3.35),eye:[.72,3.45,0],stat:{v:1,a:.54,b:.52},preview:[{k:'steam',L:15,c:'#1f3f7c'},{k:'coach',L:14,c:'#8a5a2c'}]},
+  b9f:{...SGT,fuel:{w:1.2,c:1.25},vmax:25,acc:.6,brk:.85,name:'BR 9F',type:'2-10-0 · British Railways, 1954 · carga pesada, dez rodas motrizes',consist:['sg_9f','sgt_9f'],cabZ:cabAt(1.85,1.75,3.3),eye:[.72,3.35,0],stat:{v:.72,a:.8,b:.64},preview:[{k:'steam',L:15,c:'#141416'},{k:'coach',L:14,c:'#4a3a30'}]},
+  stirling:{...SGT,fuel:{w:.8,c:.8},vmax:34,acc:.3,brk:.6,name:'Stirling Single',type:'4-2-2 · Great Northern, 1870 · uma roda motriz de 2,46 m',consist:['sg_stirling','sgt_stirling'],cabZ:cabAt(1.5,1.6,2.75),eye:[.6,3.15,0],stat:{v:.88,a:.36,b:.45},preview:[{k:'steam',L:12,c:'#5f7f32'},{k:'coach',L:12,c:'#8a5a2c'}]},
   diesel:{name:'Jaguatirica',type:'Diesel de carga com vagão fechado, tanque, contêiner e graneleiro',vmax:36,acc:1.15,brk:1.7,turnR:280,turnLen:210,kmax:1/520,
     consist:['diesel'],cabZ:-5.9,eye:[.6,3.75,0],stat:{v:.43,a:.52,b:.66},
     preview:[{k:'diesel',L:20},{k:'box',L:15,c:'#9a3b26'}]},
@@ -695,7 +700,7 @@ TXB.brick.repeat.set(.42,.42);TXB.stone.repeat.set(.3,.3);
 function meterUV(geo){const {width:W,height:H,depth:D}=geo.parameters,uv=geo.attributes.uv;const dims=[[D,H],[D,H],[W,D],[W,D],[W,H],[W,H]];
   for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*dims[f][0],uv.getY(i)*dims[f][1]);}return geo;}
 M.brick=new THREE.MeshStandardMaterial({map:TXB.brick,roughness:.9});M.ashlar=new THREE.MeshStandardMaterial({map:TXB.stone,roughness:.92});
-M.concrete=lam(0xc9c6bd);M.lantern=new THREE.MeshLambertMaterial({color:0xe9e3c6,emissive:0x000000});M.road=lam(0x4b4a48);M.slate=lam(0x484d55);
+M.concrete=lam(0xc9c6bd);M.lantern=new THREE.MeshLambertMaterial({color:0xe9e3c6,emissive:0x000000});M.road=lam(0x4b4a48);M.slate=lam(0x484d55);M.slate.side=THREE.DoubleSide; // o prisma do telhado tem as águas viradas para dentro: dupla face para aparecer de fora também
 M.armRed=lam(0xb8231c);M.armWhite=lam(0xf2efe6);M.sigPost=lam(0x2a2c30);M.gate=lam(0xf0eee6);M.redDisc=lam(0xc0281e,{side:THREE.DoubleSide});
 M.churn=new THREE.MeshPhongMaterial({color:0xaeb2b6,shininess:60});M.pillar=new THREE.MeshPhongMaterial({color:0xc21f1a,shininess:40});
 const REGION={campo:{paint:'#2e5b3c',cream:'#efe6c8'},floresta:{paint:'#5a3a26',cream:'#eadfc2'},montanha:{paint:'#2f5f8a',cream:'#e9e6da'},deserto:{paint:'#6b2430',cream:'#ece4d0'},neve:{paint:'#b8582a',cream:'#efe7d6'}};
@@ -1672,9 +1677,52 @@ function waterTower(g,at,sl,lat){
     g.add(beamsMesh([[LP(p,lat+side*.2,Y+1.9),v,.05,.05]],WTM.iron));}
 }
 // depósito de locomotivas: galpão de duas vias, carvão, água, pátio e locomotivas paradas
+// parede de fundo do galpão de várias vias: uma empena por nave e um portão em arco por via
+function shedEndGeo(W,H,n,doors,dw,dh,pitch){const sh=new THREE.Shape(),bw=W/n;sh.moveTo(-W/2,-1.2);sh.lineTo(W/2,-1.2);sh.lineTo(W/2,H);
+  for(let k=n-1;k>=0;k--){const x0=-W/2+k*bw;sh.lineTo(x0+bw/2,H+pitch);sh.lineTo(x0,H);}sh.lineTo(-W/2,-1.2);
+  for(const x of doors){const h=new THREE.Path(),r=dw/2;h.moveTo(x-r,-.9);h.lineTo(x+r,-.9);h.lineTo(x+r,dh-r);h.absarc(x,dh-r,r,0,Math.PI,false);h.lineTo(x-r,-.9);sh.holes.push(h);}
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.7,bevelEnabled:false,curveSegments:10});g.translate(0,0,-.35);return g;}
+const sgKeys=()=>Object.keys(TRAINS).filter(k=>TRAINS[k].sg&&k!==S.trainKey);
+// locomotiva parada (com tênder, se tiver), sem fogo nem luz de cabine
+function parkedLoco(key){return TRAINS[key].consist.filter(c=>!/^(ngc|ngslate|coach)/.test(c)).map(c=>{const car=MAKERS[c]();if(car.ngRods)animRods(car,Math.random()*4);if(car.ctl&&car.ctl.glow)car.ctl.glow.visible=false;if(car.fire)car.fire.visible=false;return car;});}
 function buildDepot(seg,g,at){
-  const D=seg.depot,pc=at(D.c),wall=WALES?M.ashlar:M.brick,LEN=WALES?14:24,W=WALES?6.4:7.2,H=WALES?4.6:6,y=WALES?pc.y+.05:pc.y-1.1;
+  const SGD=TR().gauge>1;
+  const D=seg.depot,pc=at(D.c),wall=WALES&&!SGD?M.ashlar:M.brick,LEN=SGD?46:WALES?14:24,W=SGD?17.4:WALES?6.4:7.2,H=SGD?6.8:WALES?4.6:6,y=WALES?pc.y+.05:pc.y-1.1;
   const place=(geo,mat,lat,dy,ds,yaw=0,ref=pc)=>{const m=new THREE.Mesh(geo,mat),q=LP(ref,lat,0);m.position.set(q.x+Math.cos(ref.h)*ds,y+dy,q.z+Math.sin(ref.h)*ds);m.rotation.y=-ref.h+yaw;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+  if(SGD){
+    // galpão de tijolo de três vias, telhado em três naves com lanternins de fumaça e janelas altas em arco
+    const ROADS=[-5.8,0,5.8];
+    for(const lat of [-W/2+.35,W/2-.35]){place(meterUV(new THREE.BoxGeometry(LEN,H,.7)),wall,lat,H/2,0);
+      for(let k=-LEN/2+4;k<LEN/2-2;k+=5.5){const sd=lat<0?-1:1;place(new THREE.BoxGeometry(.8,H,.5),wall,lat+sd*.45,H/2,k-2.75);
+        place(new THREE.BoxGeometry(1.6,3.0,.1),M.win,lat+sd*.37,H*.55,k);place(new THREE.BoxGeometry(1.9,.3,.3),M.stone,lat+sd*.42,H*.55+1.65,k);
+        place(new THREE.BoxGeometry(2.0,.2,.24),M.stone,lat+sd*.42,H*.55-1.6,k);}
+      place(new THREE.BoxGeometry(LEN+.4,.35,.95),M.stone,lat,H-.1,0);}
+    for(const e of [-1,1]){const m=new THREE.Mesh(shedEndGeo(W,H,3,ROADS,4.6,5.9,2.1),wall),q=LP(pc,0,0);
+      m.position.set(q.x+Math.cos(pc.h)*e*LEN/2,y,q.z+Math.sin(pc.h)*e*LEN/2);m.rotation.y=faceTrain(pc.h);m.castShadow=true;m.receiveShadow=true;g.add(m);
+      for(const lat of ROADS)place(new THREE.BoxGeometry(.25,.5,5.4),M.stone,lat,5.95,e*(LEN/2+.2),Math.PI/2);}
+    for(const lat of ROADS){const rf=place(roofGeo(),M.slate,lat,H,0);rf.scale.set(LEN+1.2,2.1,W/3+.35);
+      place(new THREE.BoxGeometry(LEN-6,.7,1.3),M.sigPost,lat,H+2.25,0);place(new THREE.BoxGeometry(LEN-5.6,.12,1.9),M.slate,lat,H+2.65,0);
+      for(const ds of [-LEN/3,0,LEN/3])place(new THREE.CylinderGeometry(.32,.42,1.6,10),M.sigPost,lat+1.4,H+1.9,ds);
+      place(new THREE.BoxGeometry(LEN-2,.04,1.3),M.sigPost,lat,.08,0);}
+    g.add(beamsMesh(ROADS.flatMap(lat=>[-LEN/4,LEN/4].map(k=>[LP(at(D.c+k),lat,H-.6),LP(at(D.c+k),lat,H-.25),.45,.45])),M.bulb,false));
+    // vias laterais dentro do galpão, com locomotivas paradas e para-choque na parede do fundo
+    const others=sgKeys();
+    for(const [i,lat] of [[0,ROADS[0]],[1,ROADS[2]]]){const s0=D.c-LEN/2+1.5,s1=D.c+37-Math.sqrt(10.8**2-lat**2)-.3,pts=[];
+      for(let sl=s0;sl<=s1;sl+=STEP){const p=at(sl),q=LP(p,lat,0);pts.push({x:q.x,y:p.y,z:q.z,h:p.h});}addTrack(g,pts,0,pts.length-1,TR().gauge);
+      const e=at(s0);g.add(beamsMesh([[LP(e,lat-.9,.3),LP(e,lat+.9,.3),.4,.7],[LP(e,lat-1,.85),LP(e,lat+1,.85),.3,.3]],M.armRed));
+      if(others.length){const cars=parkedLoco(others[(i*3+Math.floor(Math.random()*others.length))%others.length]);let sl=s0+2;
+        for(const c of cars.slice().reverse()){const pp=at(sl+c.L/2),q=LP(pp,lat,0);c.g.position.set(q.x,pp.y+RAIL_TOP,q.z);c.g.rotation.set(0,-pp.h-Math.PI/2,0,'YXZ');g.add(c.g);sl+=c.L+.9;}}}
+    // casa do chefe do depósito encostada no galpão, com chaminé
+    {const m=place(meterUV(new THREE.BoxGeometry(8,4.2,4.5)),wall,W/2+2.6,2.1,-LEN/2+6);void m;const rf=place(roofGeo(),M.slate,W/2+2.6,4.2,-LEN/2+6,Math.PI/2);rf.scale.set(4.9,1.4,8.4);
+      place(new THREE.BoxGeometry(.6,1.6,.6),wall,W/2+3.6,5.2,-LEN/2+3.5);for(const k of [-2,2])place(new THREE.BoxGeometry(1.1,1.4,.1),M.win,W/2+4.9,2.4,-LEN/2+6+k,Math.PI/2);}
+    // estação de carvão de tijolo com rampa para os vagões e monte de carvão
+    {const cl=-W/2-6,ds=-LEN/2-14;place(meterUV(new THREE.BoxGeometry(12,5.2,6)),wall,cl,2.6,ds);place(new THREE.BoxGeometry(12.6,.4,6.6),M.stone,cl,5.3,ds);
+      const rf=place(roofGeo(),M.slate,cl,8.2,ds);rf.scale.set(13,1.2,7);for(const k of [-4.5,4.5])for(const sd of [-1,1])place(new THREE.BoxGeometry(.3,2.9,.3),M.sigPost,cl+sd*3,6.9,ds+k);
+      const q=LP(at(D.c+ds),cl,0);coalHeap(g,q.x,y+5.4,q.z,4.8,10,.8,260);
+}
+    waterTower(g,at,D.c-LEN/2-30,-4.6);
+    for(const k of [-LEN/2-6,LEN/2+5]){const q=at(D.c+k);g.add(beamsMesh([[LP(q,-W/2-1.2,0),LP(q,-W/2-1.2,5),.16,.16]],M.sigPost));g.add(beamsMesh([[LP(q,-W/2-1.2,5),LP(q,-W/2-1.2,5.5),.45,.45]],M.lantern,false));}
+  }else{
   // galpão pequeno de uma via (a locomotiva começa aqui dentro)
   for(const lat of [-W/2+.3,W/2-.3]){place(meterUV(new THREE.BoxGeometry(LEN,H,.6)),wall,lat,H/2,0);
     for(const k of [-LEN/4,LEN/4]){place(new THREE.BoxGeometry(1.4,1.9,.1),M.win,lat+(lat<0?-.32:.32),H*.56,k);place(new THREE.BoxGeometry(1.7,.18,.2),M.stone,lat+(lat<0?-.35:.35),H*.56-1.05,k);}}
@@ -1689,6 +1737,7 @@ function buildDepot(seg,g,at){
   {const sp=[];const base=at(D.c-LEN/2-6);for(let l=0;l<5;l++)for(let k=0;k<4;k++){const q=LP(base,W/2+2.5+k*.3,.15+l*.24);const dir=new V3(Math.cos(base.h),0,Math.sin(base.h)).multiplyScalar(1);sp.push([new V3(q.x-dir.x,q.y,q.z-dir.z),new V3(q.x+dir.x,q.y,q.z+dir.z),.24,.14]);}g.add(beamsMesh(sp,M.wood));}
   for(let k=0;k<5;k++){const q=LP(at(D.c-2+(k%3)*1.1),-W/2-1.6-Math.floor(k/3)*1.1,0);const dr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,12),new THREE.MeshStandardMaterial({color:[0x2f4a3a,0x7a2b22,0x26272b][k%3],roughness:.5,metalness:.4}));dr.userData.ownMat=true;dr.position.set(q.x,y+.45,q.z);g.add(dr);}
   for(const k of [-LEN/2-4,LEN/2+3]){const q=at(D.c+k);g.add(beamsMesh([[LP(q,-W/2-1,0),LP(q,-W/2-1,4),.14,.14]],M.sigPost));g.add(beamsMesh([[LP(q,-W/2-1,4),LP(q,-W/2-1,4.45),.4,.4]],M.lantern,false));}
+  }
   if(!WALES||!D.tc)return;
   // plataforma giratória: poço de pedra, trilho de rolamento, ponte com longarinas e trilhos, alavanca de empurrar
   const tp=at(D.tc),Rt=D.rt,ty=tp.y,cyg=new THREE.Group();cyg.position.set(tp.x,0,tp.z);g.add(cyg);
@@ -1697,8 +1746,9 @@ function buildDepot(seg,g,at){
     yard.position.set(0,ty-1.25,0);yard.rotation.y=-tp.h;yard.receiveShadow=true;cyg.add(yard);}
   const rim=new THREE.Mesh(new THREE.RingGeometry(Rt+.05,Rt+.6,48).rotateX(-Math.PI/2),M.ashlar);rim.position.y=ty+.06;cyg.add(rim);
   const wallC=new THREE.Mesh(new THREE.CylinderGeometry(Rt+.05,Rt+.05,.9,48,1,true),new THREE.MeshStandardMaterial({color:0x6a665e,roughness:.95,side:THREE.BackSide}));wallC.userData.ownMat=true;wallC.position.y=ty-.39;cyg.add(wallC);
-  const floor=new THREE.Mesh(new THREE.CircleGeometry(Rt+.05,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2e2c29,roughness:1}));floor.userData.ownMat=true;floor.position.y=ty-.82;cyg.add(floor);
-  const rr=new THREE.Mesh(new THREE.TorusGeometry(Rt-.25,.05,6,64).rotateX(Math.PI/2),M.railTop);rr.position.y=ty-.75;cyg.add(rr);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(Rt+.05,48).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2e2c29,roughness:1}));floor.userData.ownMat=true;floor.position.y=ty+.02; // o relevo do pátio fica em ty: o fundo do poço não pode ficar embaixo dele
+ cyg.add(floor);
+  const rr=new THREE.Mesh(new THREE.TorusGeometry(Rt-.25,.05,6,64).rotateX(Math.PI/2),M.railTop);rr.position.y=ty+.04;cyg.add(rr);
   const deck=new THREE.Group();deck.position.y=ty;cyg.add(deck);const ga=(TR().gauge||.686)/2+.035;
   for(const sx of [-1,1]){const gd=new THREE.Mesh(new THREE.BoxGeometry(.28,.6,Rt*2-.1),M.sigPost);gd.position.set(sx*(ga+.45),-.35,0);gd.castShadow=true;deck.add(gd);
     const rl=new THREE.Mesh(new THREE.BoxGeometry(.07,.16,Rt*2-.1),M.railTop);rl.position.set(sx*ga,RAIL_TOP-.08,0);deck.add(rl);
@@ -1707,16 +1757,16 @@ function buildDepot(seg,g,at){
   {const bar=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,2.2),M.sigPost);bar.position.set(ga+.9,.6,Rt+.6);bar.rotation.x=-.25;deck.add(bar);}
   deck.rotation.y=Math.PI/2-tp.h;
   // ramais radiais: um com outra locomotiva parada, outro com vagões de ardósia (cada um com para-choque)
-  const spurs=[{a:-2.15,len:15},{a:-1.0,len:14}];D.tt={deck,h0:tp.h,angs:[0,...spurs.map(sp=>sp.a)],cur:0,tgt:0};
+  const spurs=SGD?[{a:-2.3,len:24},{a:-.95,len:22}]:[{a:-2.15,len:15},{a:-1.0,len:14}];D.tt={deck,h0:tp.h,angs:[0,...spurs.map(sp=>sp.a)],cur:0,tgt:0};
   spurs.forEach((sp,i)=>{const hh=tp.h+sp.a,dx=Math.cos(hh),dz=Math.sin(hh),pts=[];for(let d=Rt+.3;d<=Rt+sp.len;d+=STEP/2)pts.push({x:tp.x+dx*d,y:ty,z:tp.z+dz*d,h:hh});addTrack(g,pts,0,pts.length-1);
     const e=pts[pts.length-1];const be=new V3(e.x+dx*.3,ty+.55,e.z+dz*.3),nx=-dz,nz=dx;g.add(beamsMesh([[new V3(be.x-nx*.7,be.y,be.z-nz*.7),new V3(be.x+nx*.7,be.y,be.z+nz*.7),.35,.6]],M.armRed));
     const place2=(c,d)=>{c.g.position.set(tp.x+dx*d,ty+RAIL_TOP,tp.z+dz*d);c.g.rotation.set(0,-hh-Math.PI/2,0,'YXZ');g.add(c.g);};
-    if(i===0){const keys=Object.keys(TRAINS).filter(k=>TRAINS[k].wales&&k!==S.trainKey&&k!=='prince');const c=MAKERS[TRAINS[keys[Math.floor(Math.random()*keys.length)]].consist[0]]();
-      animRods(c,2.1);if(c.ctl&&c.ctl.glow)c.ctl.glow.visible=false;if(c.fire)c.fire.visible=false;place2(c,Rt+sp.len-c.L/2-.6);}
-    else{let d=Rt+sp.len-2;for(let k=0;k<3;k++){const c=mkNGSlate();place2(c,d);d-=c.L+.56;}}});
+    if(i===0){const keys=Object.keys(TRAINS).filter(k=>TRAINS[k].wales&&!!TRAINS[k].sg===SGD&&k!==S.trainKey&&k!=='prince');if(keys.length){const cars=parkedLoco(keys[Math.floor(Math.random()*keys.length)]);
+      let d=Rt+sp.len-.6;for(const c of cars){place2(c,d-c.L/2);d-=c.L+.9;}}}
+    else{let d=Rt+sp.len-1;const mk=SGD?[mkHopper,()=>mkBox(TM.rust)]:[mkNGSlate,mkNGSlate,mkNGSlate];for(const f of mk){const c=f();if(SGD&&d-c.L<Rt+.8)break;place2(c,d-(SGD?c.L/2:0));d-=c.L+(SGD?.9:.56);}}});
   buildYard(seg,g,at,ty);
   // plataforma de carvão junto ao ramal da locomotiva
-  {const hh=tp.h+spurs[0].a,dx=Math.cos(hh),dz=Math.sin(hh),nx=-dz,nz=dx,d=Rt+9,x=tp.x+dx*d+nx*-2.6,z=tp.z+dz*d+nz*-2.6;
+  if(!SGD){const hh=tp.h+spurs[0].a,dx=Math.cos(hh),dz=Math.sin(hh),nx=-dz,nz=dx,d=Rt+9,x=tp.x+dx*d+nx*-2.6,z=tp.z+dz*d+nz*-2.6;
     const cs=new THREE.Mesh(meterUV(new THREE.BoxGeometry(2.6,1.2,7)),wall);cs.position.set(x,ty+.6-.45,z);cs.rotation.y=-hh-Math.PI/2+Math.PI/2;cs.rotation.y=Math.atan2(dx,dz);g.add(cs);coalHeap(g,x,ty+1.15-.45,z,2.2,6,.9,200);
     g.add(beamsMesh([[new V3(x-nx*1.4,ty-.4,z-nz*1.4),new V3(x-nx*1.4,ty+3.8,z-nz*1.4),.24,.24],[new V3(x-nx*1.4,ty+3.6,z-nz*1.4),new V3(x+nx*1.2,ty+3.1,z+nz*1.2),.16,.2]],M.sigPost));}
   {const aq=at(D.tc+12),q=LP(aq,-7,0);const ash=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0x5f5c58,roughness:1,flatShading:true}));ash.userData.ownMat=true;ash.position.set(q.x,ty+.1,q.z);ash.scale.set(2.2,.7,1.8);g.add(ash);}
@@ -2064,7 +2114,7 @@ function buildFull(seg){const r0=Math.random;Math.random=mulberry((seg.seed*7919
 function buildFullAsync(seg){if(!seg.preview&&!seg.built)buildPreview(seg);JOBS.unshift({it:buildFullGen(seg),rng:mulberry((seg.seed*7919)|0),dead:()=>!!seg.dead,onDone:()=>{if(!seg.dead)fillTrees(terCenter.x,terCenter.z,focus.x,focus.z);}});}
 function* buildFullGen(seg){
   const g=new THREE.Group(),pts=seg.pts,n=pts.length-1;
-  const TRR=[];if(seg.depot&&WALES){seg.depot.rt=5.4;seg.depot.tc=seg.depot.c+15.6;const i0=Math.floor((seg.depot.tc-seg.depot.rt-.2)/STEP),i1=Math.ceil((seg.depot.tc+seg.depot.rt+.2)/STEP);TRR.push([0,i0],[i1,n]);}
+  const TRR=[];if(seg.depot&&WALES){const sgD=TR().gauge>1;seg.depot.rt=sgD?10.8:5.4;seg.depot.tc=seg.depot.c+(sgD?37:15.6);const i0=Math.floor((seg.depot.tc-seg.depot.rt-.2)/STEP),i1=Math.ceil((seg.depot.tc+seg.depot.rt+.2)/STEP);TRR.push([0,i0],[i1,n]);}
   else TRR.push([0,n]);
   for(const [a0,b0] of TRR)for(let c=a0;c<b0;c+=25){addTracks(g,pts,c,Math.min(b0,c+25));yield;}
   seg.lx=null;if(seg.biome!=='montanha'&&Math.random()<.65){for(let k=0;k<6;k++){const sl=350+Math.random()*(seg.L-800);
@@ -2648,7 +2698,7 @@ function mkNG(o){
   const riv=[];const rivLine=(a,b,n)=>{for(let i=0;i<=n;i++)riv.push(new V3().lerpVectors(a,b,i/n));};
   const pipe=(pts,r,mat)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new V3(...p)));return mk(new THREE.TubeGeometry(c,24,r,8,false),mat,g);};
   // chassi, estrado com cantoneira, testeiras com para-choque central e engate de elo
-  for(const sx of [-.25,.25]){bx(g,.05,.62,o.L+ext-.35,sx,.7,ext/2,LOCO.black);rivLine(new V3(sx*1.12,.95,-half+.4),new V3(sx*1.12,.95,zR-.4),Math.round((o.L+ext)*4));}
+  for(const sx of [-.25,.25]){bx(g,.05,.62,o.L+ext-.35,sx,.7,ext/2,o.frame||LOCO.black);rivLine(new V3(sx*1.12,.95,-half+.4),new V3(sx*1.12,.95,zR-.4),Math.round((o.L+ext)*4));}
   bx(g,W,.06,o.L+ext-.12,0,1.0,ext/2,P);for(const sx of [-1,1]){bx(g,.03,.15,o.L+ext-.12,sx*(W/2-.015),.92,ext/2,P);bx(g,.04,.04,o.L+ext-.12,sx*(W/2-.02),1.04,ext/2,LOCO.black);}
   for(const sz of [-1,1]){const z=sz<0?-(half-.07):zR-.07;bx(g,W,.3,.12,0,.82,z,LOCO.red);liningRect(g,0,.69,.95,z,z,LOCO.black);
     rivLine(new V3(-W/2+.08,.72,z+sz*.065),new V3(W/2-.08,.72,z+sz*.065),10);rivLine(new V3(-W/2+.08,.92,z+sz*.065),new V3(W/2-.08,.92,z+sz*.065),10);
@@ -2663,7 +2713,8 @@ function mkNG(o){
   if(o.lead){const r=o.lead.r;for(const z of o.lead.zs){for(const sx of [-1,1]){car.wheels.push({m:ngWheel(g,r,sx*GA,r,z,LOCO.black,false),r});bx(g,.09,.2,.22,sx*(GA-.12),r,z,LOCO.iron);}cylX(g,.045,GA*2-.06,0,r,z,LOCO.steel,8);}
     if(o.lead.zs.length>1)bx(g,.5,.12,Math.abs(o.lead.zs[1]-o.lead.zs[0])+.5,0,o.lead.r+.05,(o.lead.zs[0]+o.lead.zs[1])/2,LOCO.black);}
   // para-lamas sobre as rodas motrizes que passam do estrado
-  if(o.drv.r*2>.97)for(const z of o.drv.zs)for(const sx of [-1,1]){const sp=new THREE.CylinderGeometry(o.drv.r+.06,o.drv.r+.06,.16,24,1,false,0,Math.PI);sp.rotateZ(Math.PI/2);mk(sp,P,g,sx*GA,o.drv.r,z);}
+  if(o.drv.r*2>.97)for(const z of o.drv.zs)for(const sx of [-1,1]){const sp=new THREE.CylinderGeometry(o.drv.r+.06,o.drv.r+.06,.16,24,1,false,0,Math.PI);sp.rotateZ(Math.PI/2);mk(sp,P,g,sx*GA,o.drv.r,z);
+    if(o.beading)for(const dx of [-.085,.085])mk(new THREE.TorusGeometry(o.drv.r+.06,.014,6,28,Math.PI),LOCO.brass,g,sx*GA+dx,o.drv.r,z).rotation.y=Math.PI/2;}
   // freio: sapatas nas rodas motrizes, suspensórios e tirantes
   for(const sx of [-1,1]){const x=sx*GA,r=o.drv.r;
     for(const z of o.drv.zs){const zb=z+r+.05;const blk=bx(g,.09,.26,.07,x,r*.9,zb,LOCO.iron);blk.rotation.x=-.25;bx(g,.03,.5,.03,x,r+.25,zb+.02,LOCO.iron);}
@@ -2684,6 +2735,7 @@ function mkNG(o){
     car.ngRods.push({sd,x:sd*(GA+.12),lx,lk,coup:bx(g,.045,.1,1,0,0,0,LOCO.steel),con:bx(g,.055,.11,1,0,0,0,LOCO.steel),pr:bx(g,.035,.035,1,0,0,0,LOCO.steel),ch:bx(g,.1,.16,.2,0,0,0,LOCO.steel),vr:bx(g,.025,.025,1,0,0,0,LOCO.steel),
       rc:bx(g,.035,.06,1,0,0,0,LOCO.steel),ecc:bx(g,.03,.05,1,0,0,0,LOCO.steel),rad:bx(g,.03,.05,1,0,0,0,LOCO.steel),cl:bx(g,.03,.06,1,0,0,0,LOCO.steel),die:bx(g,.05,.06,.05,0,0,0,LOCO.iron)});}
   // cilindros internos: só a biela de acoplamento aparece por fora
+  if(o.drv.zs.length<2)for(const r of car.ngRods)r.coup.visible=false;
   if(o.inside)for(const r of car.ngRods){for(const k of ['con','pr','ch','vr','rc','ecc','rad','cl','die'])r[k].visible=false;r.lk.visible=false;}
   // caldeira com cintas, caixa de fumaça rebitada com porta, dobradiças e trinco; chaminé e domo torneados
   const B=o.boil;const bl=B.z1-B.z0,bz=(B.z0+B.z1)/2;
@@ -2693,7 +2745,10 @@ function mkNG(o){
   cylZ(g,SB.r*.88,SB.r*.92,.06,0,B.y,SB.z0-.02,LOCO.smoke,36);cylZ(g,.06,.05,.08,0,B.y,SB.z0-.09,LOCO.steel,10);bx(g,.36,.03,.03,0,B.y,SB.z0-.13,LOCO.steel);
   for(const dy of [-.18,.18])bx(g,SB.r*1.5,.04,.02,-SB.r*.15,B.y+dy,SB.z0-.06,LOCO.steel);
   const ch=o.chim,cb=B.y+SB.r-.05,chH=ch.top-cb;
-  mk(chimneyGeo(ch.r,chH,ch.style),LOCO.smoke,g,0,cb,ch.z);
+  {const cm=mk(chimneyGeo(ch.r,chH,ch.style),LOCO.smoke,g,0,cb,ch.z);if(ch.dbl)cm.scale.z=1.7;}
+  if(o.defl){const d=o.defl,zc=(SB.z0+SB.z1)/2+(d.dz||0);for(const sx of [-1,1]){const x=sx*(SB.r+(d.gap||.1));
+    bx(g,.03,d.h,d.len,x,1.04+d.h/2,zc,d.mat||P);bx(g,.07,.03,d.len,x-sx*.02,1.04+d.h,zc,LOCO.black);
+    for(const dz of [-d.len*.3,d.len*.3])beam(g,new V3(x,1.04+d.h*.7,zc+dz),new V3(sx*SB.r*.7,B.y+.1,zc+dz),.025,.025,LOCO.black);}}
   if(ch.style==='copper')mk(lathe([[ch.r*1.02,0],[ch.r*1.45,.1],[ch.r*1.45,.18],[ch.r*1.2,.2]]),LOCO.copper,g,0,ch.top-.2,ch.z);
   if(ch.style==='capuchon'){const cp=bx(g,ch.r*2.2,.16,.035,0,ch.top+.06,ch.z-ch.r*1.15,LOCO.smoke);cp.rotation.x=.15;}
   // tanque
@@ -2715,7 +2770,7 @@ function mkNG(o){
   // caixa de fogo Belpaire (alto quadrado sobre a fornalha)
   if(o.belp){const [a,b]=o.belp;bx(g,B.r*2.02,B.r*1.05,b-a,0,B.y+B.r*.42,(a+b)/2,P);for(const sx of [-1,1])rivLine(new V3(sx*(B.r*1.01+.003),B.y+B.r*.85,a+.04),new V3(sx*(B.r*1.01+.003),B.y+B.r*.85,b-.04),6);}
   const topAt=z=>T.type==='saddle'&&z>T.z0&&z<T.z1?T.y0+T.h-.04:B.y+B.r-.04;
-  mk(domeGeo(o.dome.r,o.dome.h),LOCO.brass,g,0,topAt(o.dome.z),o.dome.z);
+  if(o.dome){const dm=mk(domeGeo(o.dome.r,o.dome.h),o.dome.paint?P:LOCO.brass,g,0,topAt(o.dome.z),o.dome.z);if(o.dome.banjo)dm.scale.set(1.15,.55,2.1);}
   const sv=o.sv??(B.z1-.15),sY=topAt(sv);mk(lathe([[.13,0],[.1,.04],[.08,.1],[.08,.14],[0,.14]],18),LOCO.brass,g,0,sY,sv);
   for(const dx of [-.06,.06])mk(lathe([[.035,0],[.035,.2],[.05,.24],[.05,.27],[0,.27]],12),LOCO.brass,g,dx,sY+.12,sv);
   mk(lathe([[.03,0],[.03,.12],[.05,.14],[.05,.3],[.035,.33],[0,.33]],14),LOCO.brass,g,.15,sY+.04,sv+.22);
@@ -2789,6 +2844,14 @@ function mkNG(o){
     for(const [lx,ang] of [[-cw*.2,.3],[-cw*.12,-.2]]){const lv=new THREE.Group();lv.position.set(lx,1.06,zb+.6);lv.rotation.x=ang;g.add(lv);bx(lv,.03,.62,.03,0,.31,0,LOCO.steel);bx(lv,.06,.06,.06,0,.63,0,LOCO.black);}
     for(let k=0;k<3;k++){const fi=beam(g,new V3(-cw/2+.12+k*.05,1.07,K.z0+.4),new V3(-cw/2+.12+k*.05,1.12,K.z1-.15),.022,.022,LOCO.iron);void fi;}
     bx(g,.3,.22,.22,cw/2-.22,1.17,K.z1-.2,LOCO.wood);}
+  if(o.stream){const SS=o.stream,y0=1.0,zN=-half-.08,zS=SB.z1+.35,zE=K.z0+.02,NZ=34,NP=22,pos=[],idx=[];
+    for(let i=0;i<=NZ;i++){const z=zN+(zE-zN)*Math.pow(i/NZ,1.7),u=clamp((z-zN)/(zS-zN),0,1),w=SS.w*(.38+.62*Math.pow(u,.45)),t=y0+.1+(SS.top-y0-.1)*Math.pow(u,.55);
+      for(let j=0;j<=NP;j++){const th=-Math.PI/2+Math.PI*j/NP,sn=Math.sin(th),cs=Math.cos(th);pos.push(Math.sign(sn)*w*Math.pow(Math.abs(sn),.6),y0+(t-y0)*Math.pow(Math.abs(cs),.45),z);}}
+    for(let i=0;i<NZ;i++)for(let j=0;j<NP;j++){const a=i*(NP+1)+j,b=a+NP+1;idx.push(a,a+1,b,a+1,b+1,b);}
+    const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));cg.setIndex(idx);cg.computeVertexNormals();
+    const shell=new THREE.Mesh(cg,P.clone());shell.material.side=THREE.DoubleSide;g.add(shell);
+    for(const sx of [-1,1]){const pts=[];for(let i=0;i<=NZ;i+=2){const k=i*(NP+1)+(sx<0?2:NP-2);pts.push(new V3(pos[k*3]+sx*.004,pos[k*3+1],pos[k*3+2]));}
+      mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.012,5,false),LOCO.steel,g);}}
   // carvoeira
   if(ext>0){const z0=K.z1,z1=zR-.13,bw=Math.min(W-.06,cw+.04),bh=.95,yb=1.03,zc=(z0+z1)/2,dz=z1-z0;
     for(const sx of [-1,1]){const x=sx*(bw/2-.02);bx(g,.04,bh,dz,x,yb+bh/2,zc,P);liningRect(g,x+sx*.022,yb+.1,yb+bh-.1,z0+.08,z1-.08,LOCO.lining);
@@ -2870,10 +2933,11 @@ function mkSGTender(o){LINE_BAND=o.band||null;const k=o.k,GA=.7175/k,g=new THREE
   const bh=o.h,y0=.86;body(g,o.W,bh,L-.45,.05,.04,0,y0,.18,o.paint);
   for(const sx of [-1,1]){liningRect(g,sx*(o.W/2+.002),y0+.12,y0+bh-.12,-L/2+.5,L/2-.15,LOCO.lining);bx(g,.05,.14,L-.45,sx*(o.W/2-.02),y0+bh+.06,.18,o.paint);cylY(g,.016,.016,.7,sx*(o.W/2+.04),y0+.45,L/2-.12,LOCO.steel,6);}
   bx(g,o.W-.1,.1,(L-.5)*.6,0,y0+bh-.06,-L*.1,LOCO.coalS);coalHeap(g,0,y0+bh,-L*.1,o.W-.2,(L-.5)*.58,.45,700);
-  bx(g,o.W,.75,.06,0,y0+bh-.3,-L/2+.22,o.paint);bx(g,.5,.18,.5,0,y0+bh+.08,L/2-.7,LOCO.black);cylY(g,.12,.12,.12,0,y0+bh+.22,L/2-.7,LOCO.black,14);
+  bx(g,o.W,.75,.06,0,y0+bh-.3,-L/2+.22,o.paint);bx(g,.5,.18,.5,0,y0+bh+.08,L/2-.7,LOCO.black);
+  if(o.corr){bx(g,.62,.95,1.1,-o.W/2+.36,y0+bh+.1,-L/2+.8,o.paint);bx(g,.5,1.7,.08,0,y0+.85,-L/2+.05,LOCO.black);}cylY(g,.12,.12,.12,0,y0+bh+.22,L/2-.7,LOCO.black,14);
   bx(g,.2,.24,.18,0,1.24,L/2+.02,LOCO.black);cylZ(g,.07,.07,.03,0,1.24,L/2+.08,LOCO.lamp,12);
   g.scale.setScalar(k);car.L=L*k;car.zs=car.zs.map(z=>z*k);for(const w of car.wheels)w.r*=k;return finishCar(car);}
-const SGLIV={gwr:GLOSS(0x2c5a2e),black:GLOSS(0x141416),blackW:GLOSS(0x1b1b1e)};
+const SGLIV={gwr:GLOSS(0x2c5a2e),black:GLOSS(0x141416),blackW:GLOSS(0x1b1b1e),br:GLOSS(0x1e4a2e),lner:GLOSS(0x5a9636),garter:GLOSS(0x1f3f7c),gnr:GLOSS(0x5f7f32),gnrFrame:GLOSS(0x5a2a1a),crimson:GLOSS(0x6a1418),red:GLOSS(0x7c1c18)};
 const SGBUILD={
   // GWR 5700: 0-6-0PT de cilindros internos, tanques "pannier", Belpaire, preta sem forro
   gwr5700:()=>mkSG({k:1.5,ext:.55,name:'5700',num:7714,paint:SGLIV.blackW,inside:true,L:5.8,W:1.74,zs:[-1.55,1.59],drv:{r:.47,zs:[-1.55,-.03,1.59],drive:1},cyl:{z:-2.15,y:.52,r:.2,len:.6},
@@ -2884,22 +2948,47 @@ const SGBUILD={
     boil:{r:.42,y:1.5,z0:-2.0,z1:.6},sbox:{r:.45,z0:-2.5,z1:-2.0},chim:{z:-2.25,top:2.45,r:.12,style:'copper'},tank:{type:'side',z0:-1.25,z1:.55,h:.62},belp:[.2,.62],
     dome:{z:-.7,r:.19,h:.18},sv:.1,cab:{z0:.62,z1:2.38,roofY:2.45,w:1.7,back:'full',sq:true,side:'window'},plate:'none'}),
   // LMS Ivatt classe 2: 2-6-0 de tênder, cilindros externos, estrado alto
-  ivatt2:()=>mkSG({k:1.6,name:'Ivatt 2',num:6400,paint:SGLIV.black,band:LOCO.red,L:6.6,W:1.68,zs:[-2.6,1.75],drv:{r:.475,zs:[-1.0,.4,1.75],drive:1},lead:{r:.29,zs:[-2.6]},cyl:{z:-2.25,y:.62,r:.19,len:.6},
+  ivatt2:()=>mkSG({k:1.6,name:'Ivatt 2',num:6400,paint:SGLIV.crimson,band:LOCO.black,L:6.6,W:1.68,zs:[-2.6,1.75],drv:{r:.475,zs:[-1.0,.4,1.75],drive:1},lead:{r:.29,zs:[-2.6]},cyl:{z:-2.25,y:.62,r:.19,len:.6},
     boil:{r:.4,y:1.55,z0:-2.7,z1:1.15},sbox:{r:.43,z0:-3.15,z1:-2.7},chim:{z:-2.95,top:2.45,r:.12,style:'plain'},tank:{type:'none'},
-    dome:{z:-1.2,r:.18,h:.12},sv:.9,cab:{z0:1.6,z1:3.2,roofY:2.55,w:1.66,back:'open',sq:true,side:'window'},plate:'none'}),
+    dome:{z:-1.2,r:.18,h:.12,paint:1},sv:.9,cab:{z0:1.6,z1:3.2,roofY:2.55,w:1.66,back:'open',sq:true,side:'window'},plate:'none'}),
   // LMS Stanier "Black Five": 4-6-0 de uso misto, Belpaire, cilindros externos
   black5:()=>mkSG({k:1.75,name:'Black Five',num:5025,paint:SGLIV.black,band:LOCO.red,L:7.4,W:1.6,zs:[-3.2,1.91],drv:{r:.523,zs:[-.7,.52,1.91],drive:1},lead:{r:.29,zs:[-3.2,-2.07]},cyl:{z:-2.65,y:.6,r:.2,len:.62},
     boil:{r:.43,y:1.62,z0:-2.95,z1:1.4},sbox:{r:.46,z0:-3.42,z1:-2.95},chim:{z:-3.15,top:2.3,r:.12,style:'plain'},tank:{type:'none'},belp:[.75,1.4],
-    dome:{z:-.6,r:.2,h:.1},sv:1.2,cab:{z0:1.45,z1:3.0,roofY:2.32,w:1.58,back:'open',sq:true,side:'window'},plate:'none'}),
+    dome:{z:-.6,r:.2,h:.1,paint:1},sv:1.2,cab:{z0:1.45,z1:3.0,roofY:2.32,w:1.58,back:'open',sq:true,side:'window'},plate:'none'}),
   // BR Standard classe 4: 4-6-0, cilindros externos, caldeira cônica de topo redondo
-  std4:()=>mkSG({k:1.72,name:'Standard 4',num:75029,paint:SGLIV.black,band:LOCO.red,L:7.1,W:1.6,zs:[-3.0,1.71],drv:{r:.502,zs:[-.65,.53,1.71],drive:1},lead:{r:.27,zs:[-3.0,-1.95]},cyl:{z:-2.47,y:.62,r:.19,len:.6},
-    boil:{r:.42,y:1.62,z0:-2.8,z1:1.3},sbox:{r:.45,z0:-3.27,z1:-2.8},chim:{z:-3.0,top:2.3,r:.13,style:'plain'},tank:{type:'none'},
-    dome:{z:-.8,r:.19,h:.1},sv:1.1,cab:{z0:1.35,z1:2.85,roofY:2.32,w:1.6,back:'open',sq:true,side:'window'},plate:'none'}),
-  ivatt2T:()=>mkSGTender({k:1.6,L:4.4,zs:[-1.4,0,1.4],r:.3,W:1.6,h:.95,paint:SGLIV.black,band:LOCO.red}),
+  std4:()=>mkSG({k:1.72,name:'Standard 4',num:75029,paint:SGLIV.br,band:LOCO.black,L:7.1,W:1.6,zs:[-3.0,1.71],drv:{r:.502,zs:[-.65,.53,1.71],drive:1},lead:{r:.27,zs:[-3.0,-1.95]},cyl:{z:-2.47,y:.62,r:.19,len:.6},
+    boil:{r:.42,y:1.62,z0:-2.8,z1:1.3},sbox:{r:.45,z0:-3.27,z1:-2.8},chim:{z:-3.0,top:2.3,r:.13,style:'plain',dbl:1},tank:{type:'none'},
+    dome:{z:-.8,r:.19,h:.1,paint:1},sv:1.1,cab:{z0:1.35,z1:2.85,roofY:2.32,w:1.6,back:'open',sq:true,side:'window'},plate:'none'}),
+  ivatt2T:()=>mkSGTender({k:1.6,L:4.4,zs:[-1.4,0,1.4],r:.3,W:1.6,h:.95,paint:SGLIV.crimson,band:LOCO.black}),
   black5T:()=>mkSGTender({k:1.75,L:4.6,zs:[-1.3,0,1.3],r:.3,W:1.62,h:1.0,paint:SGLIV.black,band:LOCO.red}),
-  std4T:()=>mkSGTender({k:1.72,L:4.7,zs:[-1.35,0,1.35],r:.29,W:1.6,h:1.05,paint:SGLIV.black,band:LOCO.red}),
+  std4T:()=>mkSGTender({k:1.72,L:4.7,zs:[-1.35,0,1.35],r:.29,W:1.6,h:1.05,paint:SGLIV.br,band:LOCO.black}),
+  // LNER A1 (Gresley, 1922): Pacific 4-6-2 de expresso, caldeira longa e redonda, verde-maçã da LNER, rodas verdes
+  a1:()=>mkSG({k:1.85,name:'A1',num:2550,paint:SGLIV.lner,band:LOCO.black,L:8.0,W:1.6,zs:[-3.55,2.75],drv:{r:.549,zs:[-1.05,.15,1.35],drive:1},lead:{r:.26,zs:[-3.55,-2.6]},trail:{r:.3,z:2.75},cyl:{z:-3.05,y:.62,r:.2,len:.6},
+    boil:{r:.5,y:1.6,z0:-3.35,z1:1.75},sbox:{r:.53,z0:-3.85,z1:-3.35},chim:{z:-3.6,top:2.17,r:.12,style:'plain'},tank:{type:'none'},
+    dome:{z:-1.0,r:.22,h:.07,paint:1},sv:1.5,cab:{z0:1.75,z1:3.35,roofY:2.28,w:1.56,back:'open',sq:true,side:'window'},plate:'none'}),
+  // LNER A3: a mesma Pacific já na British Railways, verde BR, domo "banjo", chaminé dupla e defletores alemães
+  a3:()=>mkSG({k:1.85,name:'A3',num:60052,paint:SGLIV.br,band:LOCO.black,L:8.0,W:1.6,zs:[-3.55,2.75],drv:{r:.549,zs:[-1.05,.15,1.35],drive:1},lead:{r:.26,zs:[-3.55,-2.6]},trail:{r:.3,z:2.75},cyl:{z:-3.05,y:.62,r:.2,len:.6},
+    boil:{r:.5,y:1.6,z0:-3.35,z1:1.75},sbox:{r:.53,z0:-3.85,z1:-3.35},chim:{z:-3.6,top:2.15,r:.12,style:'plain',dbl:1},tank:{type:'none'},defl:{h:.62,len:1.15,gap:.1,dz:.25,mat:SGLIV.br},
+    dome:{z:.95,r:.24,h:.02,paint:1,banjo:1},sv:1.55,cab:{z0:1.75,z1:3.35,roofY:2.28,w:1.56,back:'open',sq:true,side:'window'},plate:'none'}),
+  // LNER A4 (1935): carenagem aerodinâmica em cunha, azul "garter", rodas vermelhas, sem domo à vista
+  a4:()=>mkSG({k:1.85,name:'A4',num:4482,paint:SGLIV.garter,band:SGLIV.garter,wheelMat:SGLIV.red,L:8.2,W:1.6,zs:[-3.55,2.75],drv:{r:.549,zs:[-1.05,.15,1.35],drive:1},lead:{r:.26,zs:[-3.55,-2.6]},trail:{r:.3,z:2.75},cyl:{z:-3.05,y:.62,r:.2,len:.6},
+    boil:{r:.5,y:1.6,z0:-2.8,z1:1.75},sbox:{r:.32,z0:-3.0,z1:-2.8},chim:{z:-2.9,top:2.16,r:.12,style:'plain',dbl:1},tank:{type:'none'},stream:{w:.8,top:2.13},
+    dome:null,sv:1.55,cab:{z0:1.75,z1:3.35,roofY:2.28,w:1.56,back:'open',sq:true,side:'window'},plate:'none'}),
+  // BR Standard 9F (1954): 2-10-0 de carga pesada, dez rodas motrizes pequenas, defletores lisos, preta sem friso
+  b9f:()=>mkSG({k:1.85,name:'9F',num:92203,paint:SGLIV.black,L:7.7,W:1.6,zs:[-3.25,2.0],drv:{r:.41,zs:[-1.56,-.67,.22,1.11,2.0],drive:2},lead:{r:.26,zs:[-3.25]},cyl:{z:-2.45,y:.7,r:.2,len:.62},
+    boil:{r:.46,y:1.7,z0:-2.8,z1:1.7},sbox:{r:.49,z0:-3.3,z1:-2.8},chim:{z:-3.05,top:2.17,r:.12,style:'plain'},tank:{type:'none'},defl:{h:.78,len:1.5,gap:.12,dz:.1},
+    dome:{z:-.6,r:.19,h:.06,paint:1},sv:1.4,cab:{z0:1.75,z1:3.3,roofY:2.18,w:1.58,back:'open',sq:true,side:'window'},plate:'none'}),
+  // GNR Stirling Single (1870): 4-2-2 com uma única roda motriz de 2,46 m, sem domo, chaminé alta, verde GNR e longarinas marrons
+  stirling:()=>mkSG({k:1.5,name:'Stirling',num:1,paint:SGLIV.gnr,band:LOCO.black,frame:SGLIV.gnrFrame,beading:1,L:6.3,W:1.55,zs:[-2.75,2.05],drv:{r:.82,zs:[.15],drive:0},lead:{r:.39,zs:[-2.75,-1.85]},trail:{r:.41,z:2.05},cyl:{z:-1.5,y:.75,r:.19,len:.6},
+    boil:{r:.36,y:1.55,z0:-2.25,z1:1.55},sbox:{r:.39,z0:-2.75,z1:-2.25},chim:{z:-2.5,top:2.62,r:.1,style:'plain'},tank:{type:'none'},
+    dome:null,sv:1.35,cab:{z0:1.6,z1:2.75,roofY:2.5,w:1.5,back:'open',side:'cut'},plate:'none'}),
+  a1T:()=>mkSGTender({k:1.85,L:4.3,zs:[-1.65,-.55,.55,1.65],r:.3,W:1.62,h:1.05,paint:SGLIV.lner,band:LOCO.black}),
+  a3T:()=>mkSGTender({k:1.85,L:4.3,zs:[-1.65,-.55,.55,1.65],r:.3,W:1.62,h:1.05,paint:SGLIV.br,band:LOCO.black}),
+  a4T:()=>mkSGTender({k:1.85,L:4.4,zs:[-1.7,-.57,.57,1.7],r:.3,W:1.62,h:1.2,paint:SGLIV.garter,band:SGLIV.garter,corr:1}),
+  b9fT:()=>mkSGTender({k:1.85,L:4.5,zs:[-1.4,0,1.4],r:.28,W:1.62,h:1.15,paint:SGLIV.black}),
+  stirlingT:()=>mkSGTender({k:1.5,L:3.9,zs:[-1.2,0,1.2],r:.38,W:1.5,h:.78,paint:SGLIV.gnr,band:LOCO.black}),
 };
-const MAKERS={sg_gwr5700:SGBUILD.gwr5700,sg_gwr14xx:SGBUILD.gwr14xx,sg_ivatt2:SGBUILD.ivatt2,sg_black5:SGBUILD.black5,sg_std4:SGBUILD.std4,sgt_ivatt2:SGBUILD.ivatt2T,sgt_black5:SGBUILD.black5T,sgt_std4:SGBUILD.std4T,ng_talyllyn:NGBUILD.talyllyn,ng_dolgoch:NGBUILD.dolgoch,ng_haydn:NGBUILD.haydn,ng_edward:NGBUILD.edward,ng_douglas:NGBUILD.douglas,ng_prince:NGBUILD.prince,
+const MAKERS={sg_gwr5700:SGBUILD.gwr5700,sg_gwr14xx:SGBUILD.gwr14xx,sg_ivatt2:SGBUILD.ivatt2,sg_black5:SGBUILD.black5,sg_std4:SGBUILD.std4,sgt_ivatt2:SGBUILD.ivatt2T,sgt_black5:SGBUILD.black5T,sgt_std4:SGBUILD.std4T,sg_a1:SGBUILD.a1,sg_a3:SGBUILD.a3,sg_a4:SGBUILD.a4,sg_9f:SGBUILD.b9f,sg_stirling:SGBUILD.stirling,sgt_a1:SGBUILD.a1T,sgt_a3:SGBUILD.a3T,sgt_a4:SGBUILD.a4T,sgt_9f:SGBUILD.b9fT,sgt_stirling:SGBUILD.stirlingT,ng_talyllyn:NGBUILD.talyllyn,ng_dolgoch:NGBUILD.dolgoch,ng_haydn:NGBUILD.haydn,ng_edward:NGBUILD.edward,ng_douglas:NGBUILD.douglas,ng_prince:NGBUILD.prince,
   ngc:()=>mkNGCoach(NGLIV.coach),ngtender:()=>mkNGTender(NGLIV.prince),ngslate:mkNGSlate,steam:mkSteam,tender:mkTender,coachR:()=>mkCoach(TM.maroon),coachG:()=>mkCoach(TM.green),diesel:mkDiesel,box:()=>mkBox(TM.rust),boxG:()=>mkBox(TM.olive),tank:mkTank,flat:mkFlat,hopper:mkHopper,bullet:mkBullet,bcar:mkBCar,btail:mkBTail};
 let train=[];
 function buildTrain(){
@@ -3194,8 +3283,8 @@ function chuff(str){
   const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.014);g.gain.exponentialRampToValueAtTime(vol*.32,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0004,t+dur);
   src.connect(hp).connect(pk).connect(pk2).connect(lp).connect(g).connect(chuffBus);src.start(t,Math.random()*1.5);src.stop(t+dur+.05);
 }
-const CHUFFP={talyllyn:1,dolgoch:.92,haydn:1.06,edward:.88,douglas:1.22,prince:1.3,gwr5700:.78,gwr14xx:.9,ivatt2:.8,black5:.66,std4:.7};
-const WHISTLE={gwr5700:[740,1046],gwr14xx:[784,1108],ivatt2:[622,932],black5:[523,784],std4:[554,830],talyllyn:[880,1318],dolgoch:[740,1108],haydn:[659,988,1318],edward:[587,880],douglas:[1046,1568],prince:[784,1175]};
+const CHUFFP={a1:.62,a3:.6,a4:.58,b9f:.72,stirling:.68,talyllyn:1,dolgoch:.92,haydn:1.06,edward:.88,douglas:1.22,prince:1.3,gwr5700:.78,gwr14xx:.9,ivatt2:.8,black5:.66,std4:.7};
+const WHISTLE={a1:[494,740],a3:[466,698],a4:[415,523,622],b9f:[587,880],stirling:[932,1397],gwr5700:[740,1046],gwr14xx:[784,1108],ivatt2:[622,932],black5:[523,784],std4:[554,830],talyllyn:[880,1318],dolgoch:[740,1108],haydn:[659,988,1318],edward:[587,880],douglas:[1046,1568],prince:[784,1175]};
 let whistleUntil=0;
 function horn(){
   if(TR().steam)whistleUntil=S.t+1.3;

@@ -50,19 +50,24 @@ Seis locomotivas a vapor de bitola estreita, inspiradas nas máquinas reais das 
 | Douglas | 0-4-0WT | Andrew Barclay, 1918 |
 | Prince | 0-4-0STT | George England, 1863 |
 
-Na bitola padrão (Linha Principal), o primeiro lote de cinco locomotivas a vapor britânicas, que partem do galpão da cidade-porto:
+Na bitola padrão (Linha Principal), dez locomotivas a vapor britânicas. Elas partem do galpão de tijolo de três vias da cidade-porto, que tem giratória grande e estação de carvão (a bitola estreita parte do galpão de pedra na serra):
 
-| Locomotiva | Arranjo | Origem |
-|---|---|---|
-| GWR 5700 | 0-6-0PT | Great Western Railway, 1929 |
-| GWR 14xx | 0-4-2T | Great Western Railway, 1932 |
-| LMS Ivatt 2 | 2-6-0 com tênder | London Midland & Scottish, 1946 |
-| Black Five | 4-6-0 com tênder | LMS Stanier classe 5, 1934 |
-| BR Standard 4 | 4-6-0 com tênder | British Railways, 1951 |
+| Locomotiva | Arranjo | Origem | Pintura |
+|---|---|---|---|
+| GWR 5700 | 0-6-0PT | Great Western Railway, 1929 | preta |
+| GWR 14xx | 0-4-2T | Great Western Railway, 1932 | verde GWR |
+| LMS Ivatt 2 | 2-6-0 com tênder | London Midland & Scottish, 1946 | vermelho "crimson lake" |
+| Black Five | 4-6-0 com tênder | LMS Stanier classe 5, 1934 | preta com frisos vermelhos |
+| BR Standard 4 | 4-6-0 com tênder | British Railways, 1951 | verde BR, chaminé dupla |
+| LNER A1 | 4-6-2 com tênder de 8 rodas | Gresley, 1922 | verde-maçã LNER |
+| LNER A3 | 4-6-2 com tênder de 8 rodas | Gresley, 1928 | verde BR, domo "banjo" e defletores |
+| LNER A4 | 4-6-2 aerodinâmica | Gresley, 1935 | azul "garter", rodas vermelhas |
+| BR 9F | 2-10-0 com tênder | British Railways, 1954 | preta, defletores |
+| Stirling Single | 4-2-2 com tênder | Great Northern Railway, 1870 | verde GNR, longarinas marrons |
 
 Também há uma diesel de carga e um trem-bala, ainda na linha sem fim antiga.
 
-Os modelos de bitola estreita são aproximações feitas a partir do arranjo de rodas, do tipo de tanque e das proporções conhecidas de cada máquina, sem plantas oficiais. Medidas e pinturas podem diferir das originais.
+Os modelos (das duas bitolas) são aproximações feitas a partir do arranjo de rodas, do tipo de tanque e das proporções conhecidas de cada máquina, sem plantas oficiais. Medidas e pinturas podem diferir das originais.
 
 O que já está modelado:
 - **Mecânica:** bielas e mecanismo de válvulas animados, freios, injetores, areeiros e rebites.
