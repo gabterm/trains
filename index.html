@@ -474,7 +474,7 @@ function runJobs(budget){const t0=performance.now();while(JOBS.length&&performan
 // antes da estação no sentido da viagem; como a estação é montada conforme o sentido, a zona vale nos dois quadrantes opostos
 const isCentral=nd=>!!nd&&nd.net==='sg'&&!!nd.town&&nd.town.kind==='cidade';
 function cenZones(){if(!ISL||!ISL.nodes)return[];if(!ISL._cz)ISL._cz=ISL.nodes.filter(isCentral).map(n=>({x:n.x,z:n.z,y:n.y,h:Math.atan2(n.ports[1].z-n.ports[0].z,n.ports[1].x-n.ports[0].x)}));return ISL._cz;}
-function cenUV(C,x,z){const dx=x-C.x,dz=z-C.z,c=Math.cos(C.h),s=Math.sin(C.h),u=dx*c+dz*s,v=-dx*s+dz*c;return v>=0?[-u,v]:[u,-v];}
+function cenUV(C,x,z){const dx=x-C.x,dz=z-C.z,c=Math.cos(C.h),s=Math.sin(C.h),u=dx*c+dz*s,v=-dx*s+dz*c;return [Math.abs(u),Math.abs(v)];} // as quatro pontas: o galpão em leque pode ficar de qualquer lado
 const CEN_U0=110,CEN_U1=330,CEN_V0=4,CEN_V1=92;
 const inCentral=(x,z,m=0)=>{for(const C of cenZones()){const [U,V]=cenUV(C,x,z);if(U>CEN_U0-m&&U<CEN_U1+m&&V>CEN_V0-m&&V<CEN_V1+m)return true;}return false;};
 function nearPortLink(x,z,r){if(!ISL||!ISL.nodes)return false;if(!ISL._portsDone){ISL._portsDone=1;for(const nd of ISL.nodes)if(nd.town.port)portLayout(nd);}for(const k in ISL._ports){const L=ISL._ports[k];if(!L)continue;const P=portLinkPts(ISL.nodes[k],L);for(let i=0;i<P.length;i+=2){const q=P[i];if(Math.abs(q.x-x)<r&&Math.abs(q.z-z)<r&&Math.hypot(q.x-x,q.z-z)<r)return true;}}return false;}
@@ -1790,12 +1790,18 @@ function* cenStationGen(g,place,LS,at,mid,PT,paint){
 // ramal saindo da linha de cruzamento e oficina com chaminé alta do outro lado da giratória
 function* fanShedGen(seg,g,at,st,y,LOOP,offTrack){
   // tudo medido pela reta da estação (o trecho antes dela pode fazer curva, conforme o lado de onde o trem veio)
-  const Rt=10.8,Lt=34,Tsl=st.p0-160,mid=(st.p0+st.p1)/2,pm=at(mid),h=pm.h,ch=Math.cos(h),sh=Math.sin(h),onS=(sl,lat)=>({x:pm.x+ch*(sl-mid)-sh*lat,z:pm.z+sh*(sl-mid)+ch*lat}),T=onS(Tsl,Lt),gy=y-1.1;
-  const phN=-h,phT=Math.PI/2-h,N=6,dl=.36,Ri=Rt+6,Ro=Ri+25,ph0=phN-N*dl/2,phL=N*dl,H=8;
+  const Rt=10.8,Tsl=st.p0-160,mid=(st.p0+st.p1)/2,pm=at(mid),h=pm.h,ch=Math.cos(h),sh=Math.sin(h),onS=(sl,lat)=>({x:pm.x+ch*(sl-mid)-sh*lat,z:pm.z+sh*(sl-mid)+ch*lat}),gy=y-1.1;
+  // lado do galpão: à direita (ligado à linha de cruzamento) ou, se ali passar algum trilho (o trecho de chegada pode fazer curva), à esquerda,
+  // ligado à linha principal antes da plataforma; se os dois lados esbarrarem em trilho, não há galpão neste sentido
+  nearPortLink(0,0,1);const near=[...ISL.edges.map(e=>e.pts),...[ISL.depots.sg,...ISL.depots.ng].filter(Boolean).map(d=>d.edge.pts),...Object.keys(ISL._ports||{}).filter(k=>ISL._ports[k]).map(k=>portLinkPts(ISL.nodes[k],ISL._ports[k]))].map(P=>P.filter((q,i)=>i%3===0&&Math.hypot(q.x-pm.x,q.z-pm.z)<700)).filter(P=>P.length);
+  const clear=side=>{for(let sl=Tsl-62;sl<=Tsl+46;sl+=9)for(let v=12;v<=82;v+=7){const q=onS(sl,v*side);for(const P of near)for(const r of P)if(Math.abs(r.x-q.x)<9&&Math.abs(r.z-q.z)<9)return false;}return true;};
+  const side=clear(1)?1:clear(-1)?-1:0;seg.fanSide=side;if(!side)return;
+  const Lt=34*side,T=onS(Tsl,Lt),joinLat=side>0?LOOP:0,joinSl=side>0?st.p0-25:st.p0-62;
+  const phN=side>0?-h:Math.PI-h,phT=Math.PI/2-h,N=6,dl=.36,Ri=Rt+6,Ro=Ri+25,ph0=phN-N*dl/2,phL=N*dl,H=8;
   const fg=new THREE.Group();fg.position.set(T.x,0,T.z);g.add(fg);
   const own=m=>{m.userData.ownMat=true;return m;};
   const put=(geo,mat,r,ph,yy,rot=ph)=>{const m=new THREE.Mesh(geo,mat);m.position.set(r*Math.sin(ph),yy,r*Math.cos(ph));m.rotation.y=rot;m.castShadow=true;m.receiveShadow=true;fg.add(m);return m;};
-  {const a=Tsl+Rt+.3,b=st.p0-25,f=sl=>Lt-(Lt-LOOP)*smooth((sl-a)/(b-a)),sp=[];for(let sl=a;sl<=b;sl+=STEP){const q=onS(sl,f(sl));sp.push({x:q.x,y,z:q.z,h:h+Math.atan((f(sl+1)-f(sl-1))/2)});}addTrack(g,sp,0,sp.length-1);}
+  {const a=Tsl+Rt+.3,b=joinSl,f=sl=>Lt-(Lt-joinLat)*smooth((sl-a)/(b-a)),sp=[];for(let sl=a;sl<=b;sl+=STEP){const q=onS(sl,f(sl));sp.push({x:q.x,y,z:q.z,h:h+Math.atan((f(sl+1)-f(sl-1))/2)});}addTrack(g,sp,0,sp.length-1);}
   // pátio de cinza em volta da giratória e na frente das baias
   {const sh=new THREE.Shape();let first=true;const add=(R,ph)=>{const X=R*Math.sin(ph),Y=-R*Math.cos(ph);first?sh.moveTo(X,Y):sh.lineTo(X,Y);first=false;};
     const A=ph0-.12,Bb=ph0+phL+.12;for(let k=0;k<=40;k++)add(Ro+5,A+(Bb-A)*k/40);for(let k=0;k<=40;k++)add(Rt+4,Bb+(A+2*Math.PI-Bb)*k/40);
@@ -1961,6 +1967,31 @@ function buildDepot(seg,g,at){
       const q=LP(at(D.c+ds),cl,0);coalHeap(g,q.x,y+5.4,q.z,4.8,10,.8,260);
 }
     waterTower(g,at,D.c-LEN/2-30,-4.6);
+    // pátio atrás do galpão: escada de quatro desvios com carros de passageiros e vagões, galpão de carros de madeira e armazém de mercadorias
+    {const LADS=[10,15.5,21,26.5],ends=[],gau=TR().gauge;
+      LADS.forEach((L,k)=>{const s0=D.c-215+k*20,s1=D.c-LEN/2-30-k*10,f=x=>L*smooth((x-s0)/70),pts=[];
+        for(let sl=s0;sl<=s1;sl+=STEP){const p=at(sl),q=LP(p,f(sl),0);pts.push({x:q.x,y:p.y,z:q.z,h:p.h+Math.atan((f(sl+1)-f(sl-1))/2)});}
+        addTrack(g,pts,0,pts.length-1,gau);const e=at(s1);g.add(beamsMesh([[LP(e,L-.9,.3),LP(e,L+.9,.3),.4,.7],[LP(e,L-1,.85),LP(e,L+1,.85),.3,.3]],M.armRed));ends.push(s1);
+        const sw=at(s0+6);g.add(beamsMesh([[LP(sw,-2.2,-.1),LP(sw,-2.2,.25),.5,.3],[LP(sw,-2.2,.25),LP(sw,-2.4,1.0),.05,.05]],M.armRed));});
+      const park=(L,s1,list)=>{let sl=s1-2;for(const mkr of list){const c=mkr(),pp=at(sl-c.L/2),q=LP(pp,L,0);c.g.position.set(q.x,pp.y+RAIL_TOP,q.z);c.g.rotation.set(0,-pp.h-Math.PI/2,0,'YXZ');
+        for(const w of c.wheels)if(w.m)w.m.rotation.x=Math.random()*6;g.add(c.g);sl-=c.L+1;}};
+      park(LADS[0],ends[0],[()=>mkCoach(TM.maroon),()=>mkCoach(TM.maroon),()=>mkCoach(TM.green)]);
+      park(LADS[1],ends[1],[mkHopper,mkHopper,mkHopper,mkHopper,mkHopper,mkHopper]);
+      park(LADS[2],ends[2],[()=>mkBox(TM.rust),mkTank,()=>mkBox(TM.olive),mkFlat,()=>mkBox(TM.rust)]);
+      park(LADS[3],ends[3],[mkTank,mkTank,()=>mkBox(TM.olive)]);
+      // galpão de carros (madeira escura, telhado de ardósia) sobre o primeiro desvio
+      {const L0=LADS[0],a=ends[0]-58,b=ends[0]+3,pm=at((a+b)/2),len=b-a,Wd=6.4,Hh=5.6,wood=LMT(0x4f3b2a,.8,0);
+        for(const lat of [L0-Wd/2,L0+Wd/2]){const q=LP(pm,lat,0),w=new THREE.Mesh(new THREE.BoxGeometry(len,Hh,.3),wood);w.position.set(q.x,y+Hh/2,q.z);w.rotation.y=-pm.h;w.castShadow=true;w.receiveShadow=true;g.add(w);}
+        const rq=LP(pm,L0,0),rf=new THREE.Mesh(roofGeo(),M.slate);rf.position.set(rq.x,y+Hh,rq.z);rf.rotation.y=-pm.h;rf.scale.set(len+1,1.8,Wd+1.2);rf.castShadow=true;g.add(rf);
+        const ew=new THREE.Mesh(doorWallGeo(Wd,Hh,[0],4.4,5.2),wood),eq=at(b),q2=LP(eq,L0,0);ew.position.set(q2.x,y,q2.z);ew.rotation.y=faceTrain(eq.h);g.add(ew);}
+      // armazém de mercadorias de tijolo com plataforma, junto ao último desvio
+      {const L3=LADS[3],m=ends[3]-45,pm=at(m),q=LP(pm,L3+9.5,0),sh=new THREE.Mesh(meterUV(new THREE.BoxGeometry(34,6.5,10)),M.brick);sh.position.set(q.x,y+3.25,q.z);sh.rotation.y=-pm.h;sh.castShadow=true;sh.receiveShadow=true;g.add(sh);
+        const rf=new THREE.Mesh(roofGeo(),M.slate);rf.position.set(q.x,y+6.5,q.z);rf.rotation.y=-pm.h;rf.scale.set(35,2.4,11);g.add(rf);
+        const pq=LP(pm,L3+3.4,0),pl=new THREE.Mesh(meterUV(new THREE.BoxGeometry(34,1.1,2.4)),M.ashlar);pl.position.set(pq.x,y+.55,pq.z);pl.rotation.y=-pm.h;g.add(pl);
+        for(let k=-1;k<=1;k++){const dq=LP(at(m+k*10),L3+4.45,0),d=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.6),M.win);d.position.set(dq.x,y+2.9,dq.z);d.rotation.y=-pm.h+Math.PI;g.add(d);}}
+      // pilhas de dormentes, tambores e lampiões entre os desvios
+      for(let k=0;k<6;k++){const q=LP(at(D.c-200+k*26),33+(k%2)*4,0);const st=new THREE.Mesh(new THREE.BoxGeometry(2.6,.9,2.2),M.wood);st.position.set(q.x,y+.45,q.z);st.rotation.y=k;g.add(st);}
+      for(const sl of [D.c-190,D.c-140,D.c-90]){const q=at(sl);g.add(beamsMesh([[LP(q,30,0),LP(q,30,5),.16,.16]],M.sigPost));g.add(beamsMesh([[LP(q,30,5),LP(q,30,5.5),.45,.45]],M.lantern,false));}}
     for(const k of [-LEN/2-6,LEN/2+5]){const q=at(D.c+k);g.add(beamsMesh([[LP(q,-W/2-1.2,0),LP(q,-W/2-1.2,5),.16,.16]],M.sigPost));g.add(beamsMesh([[LP(q,-W/2-1.2,5),LP(q,-W/2-1.2,5.5),.45,.45]],M.lantern,false));}
   }else{
   // galpão pequeno de uma via (a locomotiva começa aqui dentro)
