@@ -26,13 +26,13 @@ Depois acesse `http://localhost:8000`.
 |---|---|
 | ↑ / botão Acelerar | Abre o regulador |
 | ↓ / botão Frear | Freia |
-| ← / → ou clique no mapa | Escolhe o ramal na próxima bifurcação |
+| L / R (ou ← / →, ou clique no mapa) | Escolhe o ramal da esquerda ou da direita na próxima bifurcação; andando de ré, escolhe o ramal do desvio que vem atrás (antes de a traseira chegar a ele) |
 | Arrastar | Olha em volta |
 | Roda do mouse / pinça | Aproxima ou afasta |
 | C | Troca a câmera: cabine, externa, beira da linha |
 | V | Esconde o painel |
-| R | Inverte o reversor (só com o trem parado): frente ou ré |
-| U | Desengata os vagões (só com o trem parado) |
+| F | Inverte o reversor (só com o trem parado): frente ou ré |
+| U | Desengata os vagões (só com o trem parado). Encostar em vagões a 5 km/h ou menos, de ré, engata; mais rápido é choque, e os vagões saem rolando |
 | M | Abre e fecha o mapa da ilha |
 | H | Apito |
 | P | Pausa |

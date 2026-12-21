@@ -273,7 +273,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     </div>
     <div class="tools">
       <button class="ibtn" id="camBtn" title="Trocar a câmera (C)"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><span class="cap" id="camName">Cabine</span></button>
-      <button class="ibtn" id="revBtn" title="Inverter o reversor (R)" aria-label="Inverter o reversor (R)"><svg class="ic" aria-hidden="true"><use href="#i-rev"/></svg><span class="cap" id="revName">Frente</span></button>
+      <button class="ibtn" id="revBtn" title="Inverter o reversor (F)" aria-label="Inverter o reversor (F)"><svg class="ic" aria-hidden="true"><use href="#i-rev"/></svg><span class="cap" id="revName">Frente</span></button>
       <button class="ibtn" id="cplBtn" hidden title="Desengatar os vagões (U)" aria-label="Desengatar os vagões"><svg class="ic" aria-hidden="true"><use href="#i-unlink"/></svg><span class="cap" id="cplName">0</span></button>
       <button class="ibtn" id="mapBtn" title="Mapa da ilha (M)" aria-label="Abrir o mapa da ilha"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></button>
       <button class="ibtn" id="cleanBtn" title="Esconder o painel (V)" aria-label="Esconder o painel"><svg class="ic" aria-hidden="true"><use id="cleanUse" href="#i-eyeoff"/></svg></button>
@@ -323,7 +323,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     <div class="cards" id="cards" role="group" aria-label="Escolha a locomotiva"></div>
     <section class="notice" aria-label="Instruções">
       <h2>Aviso aos maquinistas</h2>
-      <p><b>Condução:</b> ↑ abre o regulador, ↓ freia, ← e → escolhem o ramal na bifurcação. Pare na marca para embarcar passageiros. Pare sob a bica da torre d'água e junto à plataforma de carvão para abastecer. Com o trem parado, R inverte o reversor para andar de ré.</p>
+      <p><b>Condução:</b> ↑ abre o regulador, ↓ freia, L e R (ou ← e →) escolhem o ramal da esquerda ou da direita na bifurcação, também andando de ré. Pare na marca para embarcar passageiros. Pare sob a bica da torre d'água e junto à plataforma de carvão para abastecer. Com o trem parado, F inverte o reversor para andar de ré. Bater em vagões a mais de 5 km/h é choque: eles saem rolando.</p>
       <p><b>Câmera:</b> arraste para olhar em volta, roda do mouse aproxima, C troca entre cabine, externa e beira da linha, V esconde o painel.</p>
       <span class="sig">Por ordem da Gerência · H apita · P pausa</span>
     </section>
@@ -1226,8 +1226,21 @@ function islPrepend(){const f=S.segs[0];if(!f.isl||f.isl.depot||f.noPrev)return 
   const dep=f.isl.dir>0?e.a:e.b,nd=ISL.nodes[dep.node],entry=nd.ports[1-dep.port];
   if(!entry.edges.length){f.noPrev=true;return false;}
   let pick=entry.edges[0];for(const id of entry.edges)if((S.used[id]||0)>(S.used[pick]||0))pick=id;
+  // desvio atrás: os ramais da ponta de entrada são classificados em esquerda/direita para quem anda de ré; L e R escolhem
+  const opts=revOptions(nd,entry);if(opts.length>1){const want=opts.find(o=>o.side===S.revPick);if(want)pick=want.id;}
   const pe=ISL.edges[pick],dir=pe.b.node===nd.id&&pe.b.port===entry.side?1:-1;
-  const prev=makeIslandSeg(pe,dir,0,null);prev.s0=f.s0-prev.L;prev.children=[f];prev.opts=islExits(prev).map(({e,dir})=>({biome:f.biome,label:ISL.nodes[(dir>0?e.b:e.a).node].town.name}));prev.choice=Math.max(0,prev.opts.findIndex(o=>o.label===f.st.name));prev.st.served=true;buildFull(prev);S.segs.unshift(prev);rebuildCandidates();return true;}
+  const prev=makeIslandSeg(pe,dir,0,null);prev.s0=f.s0-prev.L;prev.children=[f];prev.opts=islExits(prev).map(({e,dir})=>({biome:f.biome,label:ISL.nodes[(dir>0?e.b:e.a).node].town.name}));prev.choice=Math.max(0,prev.opts.findIndex(o=>o.label===f.st.name));prev.st.served=true;prev.revJ={node:nd.id,entry:entry.side,J:prev.s0+(prev.L-nd.len),opts};buildFull(prev);S.segs.unshift(prev);rebuildCandidates();
+  if(opts.length>1)revToast(prev);return true;}
+// ramais da ponta de entrada vistos por quem anda de ré (rumo para fora da estação): esquerda ou direita, pelo lado em que cada um segue
+function revOptions(nd,entry){if(entry.edges.length<2)return[];const ox=Math.cos(entry.out),oz=Math.sin(entry.out);
+  const o=entry.edges.map(id=>{const e=ISL.edges[id],P=e.a.node===nd.id&&e.a.port===entry.side?e.pts:[...e.pts].reverse(),q=P[Math.min(P.length-1,180)];
+    const lat=-(q.x-entry.x)*oz+(q.z-entry.z)*ox;return{id,lat,name:ISL.nodes[e.a.node===nd.id&&e.a.port===entry.side?e.b.node:e.a.node].town.name};}).sort((a,b)=>a.lat-b.lat);
+  o[0].side='L';o[o.length-1].side='R';return o;}
+function revToast(prev){const J=prev.revJ,cur=J.opts.find(o=>o.id===prev.isl.edge);toast(`Desvio atrás: ${cur.side==='L'?'esquerda':'direita'} → ${cur.name}`,J.opts.map(o=>`${o.side} → ${o.name}`).join(' · ')+' (troque antes de passar o desvio)');}
+// troca o ramal de ré: só enquanto a traseira do trem ainda não chegou ao desvio
+function revChoose(side){S.revPick=side;const f=S.segs[0];if(!f||!f.revJ||S.dir>0)return false;const J=f.revJ,want=J.opts.find(o=>o.side===side);if(!want)return false;
+  if(want.id===f.isl.edge){revToast(f);return true;}if(S.s-runLen(train)<J.J+20){toast('Tarde demais para trocar','O trem já está passando pelo desvio');return true;}
+  const nxt=S.segs[1];if(!nxt)return false;f.dead=true;disposeGroup(f.g);disposeGroup(f.preview);S.segs.shift();nxt.noPrev=false;rebuildCandidates();islPrepend();leverSound();return true;}
 // linhas vizinhas (fora da corrente atual) aparecem com trilho simples quando a câmera chega perto
 const NEARL=new Map();let nearT=0;
 function islNearLines(force){if(!ISL)return;nearT-=1;if(nearT>0&&!force)return;nearT=40;
@@ -3360,20 +3373,32 @@ function dropRake(r){for(const c of r.cars){scene.remove(c.g);c.g.traverse(o=>{i
 const baseLen=()=>TR().consist.length;
 const wagons=()=>Math.max(0,train.length-baseLen());
 function extraMass(){let m=0;for(let i=baseLen();i<train.length;i++)m+=CARMASS(train[i]);return m;}
+// choque entre o trem e uma composição solta: colisão em linha com restituição; a composição sai rolando e para pelo atrito
+const RAKE_E=.35;
+function bumpRake(r,m0,m1,vt,vr,ahead){
+  const vt2=(m0*vt+m1*vr-m1*RAKE_E*(vt-vr))/(m0+m1),vr2=(m0*vt+m1*vr+m0*RAKE_E*(vt-vr))/(m0+m1),kmh=Math.abs(vt-vr)*3.6;
+  r.v=vr2;S.v=Math.sign(vt2)===S.dir?Math.abs(vt2):0;couplingSound(r.cars.length,'choque');
+  if(kmh>8){S.score-=Math.round(kmh);toast(`Choque a ${Math.round(kmh)} km/h`,ahead?'Os vagões à frente saíram rolando':'Para engatar, encoste a 5 km/h ou menos');}
+  else toast(ahead?'Encostou nos vagões à frente':'Encostou nos vagões',ahead?'Engate só pela traseira: dê a volta de ré':'Para engatar, encoste a 5 km/h ou menos');}
 function couplingCheck(T){
-  if(!S.rakes.length)return;const tl=runLen(train),rear=S.s-tl,gap=T.gap||GAP;
-  for(const r of S.rakes){const rl=runLen(r.cars),rf=r.s,rb=r.s-rl;
-    if(S.dir<0&&rf<=rear+gap+.5&&rear-rf<gap){ // encostou atrás, recuando
-      const kmh=S.v*3.6;
-      if(S.v<.03){S.s=rf+tl+gap;S.v=0;return;}
-      if(kmh<=5.5){const m0=1+extraMass(),m1=r.cars.reduce((a,c)=>a+CARMASS(c),0);
+  if(!S.rakes.length)return;const tl=runLen(train),rear=S.s-tl,gap=T.gap||GAP,vt=S.v*S.dir,m0=1+extraMass();
+  for(const r of [...S.rakes]){const rl=runLen(r.cars),rf=r.s,rb=r.s-rl,vr=r.v||0,m1=r.cars.reduce((a,c)=>a+CARMASS(c),0);
+    // composição atrás do trem: a frente dela encosta na traseira do trem
+    if(rf<=rear+.5&&rear-rf<gap){const closing=vr-vt;
+      if(closing<=.03){if(S.dir<0&&S.v>0)S.s=rf+tl+gap;else r.s=rear-gap;continue;}
+      if(S.dir<0&&closing*3.6<=5.5&&Math.abs(vr)<.2){
         train=train.concat(r.cars);train.cpl=makeCpl(train,train.cpl);if(r.cpl)for(const c of r.cpl)for(const m of c)scene.remove(m);S.rakes=S.rakes.filter(x=>x!==r);
-        S.v*=m0/(m0+m1);S.s=rf+tl+gap;couplingSound(r.cars.length,'engate');toast(`Engatado: ${r.cars.length} ${r.cars.length===1?'vagão':'vagões'}`,'Agora o trem está mais pesado · U desengata');S.score+=20;}
-      else{S.s=rf+tl+gap+.02;if(kmh>1){couplingSound(r.cars.length,'choque');S.score-=20;toast(`Choque a ${Math.round(kmh)} km/h`,'Para engatar, encoste a 5 km/h ou menos · −20');}S.v=0;}
-      return;}
-    if(rb>=S.s-.5&&S.s>rb-gap){S.s=rb-gap;S.v=0;toast('Vagões parados à frente','Engate só pela traseira: dê a volta de ré');return;}
-  }
+        S.v*=m0/(m0+m1);S.s=rf+tl+gap;couplingSound(r.cars.length,'engate');toast(`Engatado: ${r.cars.length} ${r.cars.length===1?'vagão':'vagões'}`,'Agora o trem está mais pesado · U desengata');S.score+=20;continue;}
+      S.s=Math.max(S.s,rf+tl+gap+.02);bumpRake(r,m0,m1,vt,vr,false);continue;}
+    // composição à frente do trem: a traseira dela encosta na frente do trem (engate só pela traseira)
+    if(rb>=S.s-.5&&rb-S.s<gap){const closing=vt-vr;
+      if(closing<=.03){if(S.dir>0&&S.v>0)S.s=rb-gap;else r.s=S.s+gap+rl;continue;}
+      S.s=Math.min(S.s,rb-gap-.02);bumpRake(r,m0,m1,vt,vr,true);}}
 }
+// composições soltas que levaram um choque rolam com atrito até parar (e podem bater de novo no trem)
+function rakeMotion(dt){if(!S.rakes.length||!S.segs.length)return;const ls=lastSeg(),lo=S.segs[0].s0,hi=ls.s0+ls.L-2;
+  for(const r of S.rakes){if(!r.v)continue;const rl=runLen(r.cars);r.s+=r.v*dt;const dec=.2*dt;r.v=Math.abs(r.v)<=dec?0:r.v-Math.sign(r.v)*dec;
+    if(r.s-rl<lo+2){r.s=lo+2+rl;r.v=0;}if(r.s>hi){r.s=hi;r.v=0;}placeRun(r.cars,r.s,r.cpl,r.s,false);}}
 function uncouple(){
   if(S.mode!=='play')return;if(!wagons()){toast('Nenhum vagão engatado','');return;}
   if(S.v>.3){toast('Pare o trem antes de desengatar','');return;}
@@ -3468,6 +3493,8 @@ bindHold($('throttle'),'acc');bindHold($('brake'),'brk');
 // o mapa da bifurcação só aparece perto do garfo: 10 m parado, mais 3 s de reação na velocidade atual
 const JN_NEAR=10;
 function junctionNear(){const s=lastSeg(),jd=s.s0+s.L-S.s;if(!s.children||s.children.length<2)return false;return jd>=0&&jd<=JN_NEAR+S.v*3;}
+// L/R: de frente escolhe o ramal da próxima bifurcação; de ré, o ramal do desvio que vem atrás
+function pickSide(side){if(S.dir<0&&ISL&&revChoose(side))return;choose(side==='L'?0:1);}
 function choose(i){const s=lastSeg();if(S.mode==='play'&&!junctionNear())return;if(S.s<s.s0+s.L){if(s.choice!==i&&S.mode==='play')leverSound();s.choice=i;drawSign(s);updateJunctionUI(true);}}
 $('jL').addEventListener('click',()=>choose(0));$('jR').addEventListener('click',()=>choose(1));
 $('jsvg').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();choose(e.clientX<r.left+r.width/2?0:1);});
@@ -3486,10 +3513,10 @@ window.addEventListener('keydown',e=>{
   if(MAP.open&&e.code==='Escape'){toggleMap(false);e.preventDefault();return;}
   if(S.mode!=='play')return;
   if(keyMap[e.code]){S.input[keyMap[e.code]]=true;e.preventDefault();audioInit();}
-  else if(e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='KeyQ'){choose(0);e.preventDefault();}
-  else if(e.code==='ArrowRight'||e.code==='KeyD'||e.code==='KeyE'){choose(1);e.preventDefault();}
+  else if(e.code==='KeyL'||e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='KeyQ'){pickSide('L');e.preventDefault();}
+  else if(e.code==='KeyR'||e.code==='ArrowRight'||e.code==='KeyD'||e.code==='KeyE'){pickSide('R');e.preventDefault();}
   else if(e.code==='KeyH'){audioInit();horn();}
-  else if(e.code==='KeyR')toggleDir();
+  else if(e.code==='KeyF')toggleDir();
   else if(e.code==='KeyU')uncouple();
   else if(e.code==='KeyC')nextCam();
   else if(e.code==='KeyV')toggleClean();
@@ -3800,8 +3827,8 @@ function update(dt){
   if(S.v<.05&&!S.input.acc&&S.mode==='play')S.v=0;
   S.s+=S.dir*S.v*dt;S.odo+=S.v*dt;
   if(S.mode!=='play'&&S.dir<0&&ISL)S.dir=1;
-  if(S.mode==='play')couplingCheck(T);
-  if(S.dir<0){const tl=train.reduce((a,c)=>a+c.L,0),minS=S.segs[0].s0+tl+6;if(S.s<minS){S.s=minS;S.v=0;if(!S.endWarn){S.endWarn=true;toast('Fim da linha para trás','Inverta o reversor (R) para seguir em frente');}}else if(S.s>minS+20)S.endWarn=false;}
+  if(S.mode==='play'){couplingCheck(T);rakeMotion(dt);}
+  if(S.dir<0){const tl=train.reduce((a,c)=>a+c.L,0),minS=S.segs[0].s0+tl+6;if(S.s<minS){S.s=minS;S.v=0;if(!S.endWarn){S.endWarn=true;toast('Fim da linha para trás','Inverta o reversor (F) para seguir em frente');}}else if(S.s>minS+20)S.endWarn=false;}
   if(S.mode==='play'&&T.fuel)fuelUpdate(T,dt);
   for(const seg of S.segs){
     const sl=S.s-seg.s0,st=seg.st;
@@ -3823,7 +3850,7 @@ function update(dt){
   }
   const ls=lastSeg();
   if(S.mode!=='play'&&!S.autoChoiceDone&&S.s>ls.s0+ls.L-600&&ls.children&&ls.children.length){ls.choice=Math.floor(Math.random()*ls.children.length);drawSign(ls);S.autoChoiceDone=true;}
-  if(ls.isl&&!(ls.children&&ls.children.length)){const end=ls.s0+ls.L-4;if(S.s>end){S.s=end;S.v=0;if(S.mode!=='play'){S.dir=-S.dir;}else if(!S.endWarn){S.endWarn=true;toast('Fim da linha','Inverta o reversor (R) para voltar');}}}
+  if(ls.isl&&!(ls.children&&ls.children.length)){const end=ls.s0+ls.L-4;if(S.s>end){S.s=end;S.v=0;if(S.mode!=='play'){S.dir=-S.dir;}else if(!S.endWarn){S.endWarn=true;toast('Fim da linha','Inverta o reversor (F) para voltar');}}}
   else if(S.s>=ls.s0+ls.L)commit(ls);
   if(ISL&&S.dir<0&&S.s-runLen(train)<S.segs[0].s0+60)islPrepend();
   let removed=false;
@@ -4187,6 +4214,7 @@ function resetWorld(){
   S.s=0;S.v=S.mode==='play'?0:TR().vmax*.3;if(S.mode==='menu')Object.assign(S.orbit,{az:-.95,el:.1,dist:TR().gauge<1?9:22});S.score=0;S.served=0;S.odo=0;S.autoChoiceDone=false;S.side=null;S.water=1;S.coal=1;S.press=1;S.over=false;S.fuelWarn={};S.refill='';S.dir=1;S.endWarn=false;{const F=TR().fuel;S.useW=F?F.w/6000*.7:0;S.useC=F?F.c/10500*.7:0;}
   buildTrain();buildCab();terrainDirty=true;lastJunctionKey='';GF.cx=1e9;GF.job=null;
   if(S.mode==='play'&&TR().wales&&TR().gauge<1)addRake([mkNGCoach(NGLIV.coach),mkNGCoach(NGLIV.coach),mkNGVan(true)],-24);
+  else if(S.mode==='play'&&ISL&&TR().gauge>1)addRake([mkCoach(TM.maroon),mkCoach(TM.maroon),mkBox(TM.rust)],-(runLen(train)+14));
 }
 // ---------- salvar o progresso (por navegador) ----------
 const SAVE_KEY='trilhos.save.v3'; // v3: ilha desenhada de 23 × 19 km (jogos das ilhas antigas não valem)
