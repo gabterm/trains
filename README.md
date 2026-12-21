@@ -1,6 +1,12 @@
 # Trilhos do Horizonte
 
-Jogo de trem em 3D, em primeira pessoa, que roda no navegador. A ambientação é a Grã-Bretanha ferroviária dos anos 40 e 50, numa ilha original de 14 × 10 km: uma linha principal de bitola padrão contorna a costa ligando a cidade-porto, as vilas e as aldeias, e ferrovias independentes de bitola estreita sobem a serra até minas, pedreiras, serrarias e lugarejos, cada uma com sua companhia e uma estação de intercâmbio na linha principal (as bitolas não compartilham trilho). As locomotivas galesas rodam na rede estreita. Um minimapa redondo no canto acompanha o trem, e o mapa da ilha (tecla M ou clique no minimapa) mostra onde ele está e marca um destino; o progresso é salvo no navegador ("Continuar viagem").
+Jogo de trem em 3D, em primeira pessoa, que roda no navegador. A ambientação é a Grã-Bretanha ferroviária dos anos 40 e 50, numa ilha desenhada de 23 × 19 km em forma de losango, com serra no centro-norte. A estrutura segue a de uma ilha ferroviária clássica do Mar da Irlanda, com nomes e desenho originais:
+
+- **Linha Principal** de oeste a leste: de Holmouth (porto, estação central com cobertura em arco e galpão em leque) até Abbotsby, e de lá, por uma ponte levadiça sobre o canal, até Lowfield, no continente. No caminho há uma ladeira forte entre Hartwell e Carrow, um viaduto depois de Ballakeel e um túnel antes de Abbotsby.
+- **Seis ramais**: Fellbeck (ao norte, a partir de Kelbrook), Clayhaven (porto, ao sul, a partir de Hartwell), a Linha da Costa Oeste (Holmouth–Marlsby), Kirkfell (pela serra, com a ponte pênsil sobre o desfiladeiro), Rosscarra e Normouth.
+- **Duas ferrovias de bitola estreita**, cada uma com estação de intercâmbio na rede principal (as bitolas não compartilham trilho): a Ferrovia do Lago, que sobe o vale a partir de Knockrea até a pedreira, e a Ferrovia de Marlsdale, das minas, a partir de Marlsby.
+
+As locomotivas galesas rodam na rede estreita. Um minimapa redondo no canto acompanha o trem, e o mapa da ilha (tecla M ou clique no minimapa) mostra onde ele está e marca um destino; o progresso é salvo no navegador ("Continuar viagem").
 
 A diesel e o trem-bala ainda rodam na linha sem fim antiga.
 
@@ -50,7 +56,7 @@ Seis locomotivas a vapor de bitola estreita, inspiradas nas máquinas reais das 
 | Douglas | 0-4-0WT | Andrew Barclay, 1918 |
 | Prince | 0-4-0STT | George England, 1863 |
 
-Na bitola padrão (Linha Principal), dez locomotivas a vapor britânicas. Elas partem do galpão de tijolo de três vias da cidade-porto, que tem giratória grande e estação de carvão (a bitola estreita parte do galpão de pedra na serra):
+Na bitola padrão (Linha Principal), dez locomotivas a vapor britânicas. Elas partem do galpão de tijolo de três vias de Holmouth, que tem giratória grande e estação de carvão (a bitola estreita parte do galpão de pedra na serra):
 
 | Locomotiva | Arranjo | Origem | Pintura |
 |---|---|---|---|
