@@ -3377,9 +3377,7 @@ function extraMass(){let m=0;for(let i=baseLen();i<train.length;i++)m+=CARMASS(t
 const RAKE_E=.35;
 function bumpRake(r,m0,m1,vt,vr,ahead){
   const vt2=(m0*vt+m1*vr-m1*RAKE_E*(vt-vr))/(m0+m1),vr2=(m0*vt+m1*vr+m0*RAKE_E*(vt-vr))/(m0+m1),kmh=Math.abs(vt-vr)*3.6;
-  r.v=vr2;S.v=Math.sign(vt2)===S.dir?Math.abs(vt2):0;couplingSound(r.cars.length,'choque');
-  if(kmh>8){S.score-=Math.round(kmh);toast(`Choque a ${Math.round(kmh)} km/h`,ahead?'Os vagões à frente saíram rolando':'Para engatar, encoste a 5 km/h ou menos');}
-  else toast(ahead?'Encostou nos vagões à frente':'Encostou nos vagões',ahead?'Engate só pela traseira: dê a volta de ré':'Para engatar, encoste a 5 km/h ou menos');}
+  r.v=vr2;S.v=Math.sign(vt2)===S.dir?Math.abs(vt2):0;crashSound(kmh,r.cars.length);if(kmh>8)S.score-=Math.round(kmh);}
 function couplingCheck(T){
   if(!S.rakes.length)return;const tl=runLen(train),rear=S.s-tl,gap=T.gap||GAP,vt=S.v*S.dir,m0=1+extraMass();
   for(const r of [...S.rakes]){const rl=runLen(r.cars),rf=r.s,rb=r.s-rl,vr=r.v||0,m1=r.cars.reduce((a,c)=>a+CARMASS(c),0);
@@ -3586,6 +3584,17 @@ function leverSound(){if(!AC||muted||!noiseBuf)return;const t=AC.currentTime+.01
   sfxNoise(t+.05,.22,'bandpass',900,1.2,.05);
   sfxNoise(t+.27,.05,'bandpass',1500,2,.16);sfxRing(t+.27,610,.03,.35);sfxTone(t+.27,140,80,.1,.18);}
 // kind: 'engate\' (encosta, gancho cai, corrente chacoalha), 'choque' (pancada forte em cadeia) ou 'solta' (gancho levantado e corrente caindo)
+// choque de verdade: baque grave dos para-choques, chapa de aço rangendo, vigas ressoando, o tranco correndo vagão a vagão e peças chacoalhando;
+// tudo cresce com a velocidade do impacto
+function crashSound(kmh,nCars){
+  if(!AC||muted||!noiseBuf)return;const t0=AC.currentTime+.01,R=Math.random,k=clamp(kmh/22,.4,1.3)*.6;
+  sfxTone(t0,72,26,.55,.95*k);sfxTone(t0,150,55,.09,.3*k,'square');sfxNoise(t0,.45,'lowpass',260,.7,.95*k);
+  sfxNoise(t0+.005,.28,'bandpass',900,1.1,.42*k);sfxNoise(t0+.01,.6*Math.min(1.4,k),'highpass',1900,.5,.18*k,.8);
+  sfxRing(t0+.008,208,.07*k,1.3);sfxRing(t0+.02,157,.05*k,1.6);sfxRing(t0+.03,331,.035*k,.9);
+  for(let i=1;i<=nCars;i++){const dt=.11*i+R()*.04,v=k/(1+i*.55);
+    sfxTone(t0+dt,64,30,.32,.6*v);sfxNoise(t0+dt,.2,'lowpass',300,.7,.55*v);sfxNoise(t0+dt+.004,.09,'bandpass',1300+R()*500,1.8,.2*v);sfxRing(t0+dt,250+R()*120,.03*v,.7);}
+  const nR=Math.round(6+k*10);for(let j=0;j<nR;j++){const tt=t0+.05+j*.05+R()*.05,v=.09*k*(1-j/(nR+2));sfxNoise(tt,.025+R()*.03,'bandpass',1500+R()*3200,4,v);if(R()<.4)sfxTone(tt,1800+R()*2400,1500,.06,v*.3,'triangle');}
+}
 function couplingSound(nCars,kind){
   if(!AC||muted||!noiseBuf)return;const t0=AC.currentTime+.01,R=Math.random,k=kind==='choque'?1.7:1;
   if(kind!=='solta'){
