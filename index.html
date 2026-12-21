@@ -86,6 +86,7 @@ button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 .score .pts{font-family:var(--display);font-weight:800;font-size:30px;line-height:.9;font-variant-numeric:tabular-nums;color:var(--signal)}
 .score .sub{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tools{display:flex;flex-direction:column;gap:6px;margin-left:auto}
+.ibtn.auto-on{background:#2f6b3a;border-color:#5fae6a;color:#fff}
 .ibtn{pointer-events:auto;min-width:40px;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .ibtn .lbl{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 
@@ -274,6 +275,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     <div class="tools">
       <button class="ibtn" id="camBtn" title="Trocar a câmera (C)"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><span class="cap" id="camName">Cabine</span></button>
       <button class="ibtn" id="revBtn" title="Inverter o reversor (F)" aria-label="Inverter o reversor (F)"><svg class="ic" aria-hidden="true"><use href="#i-rev"/></svg><span class="cap" id="revName">Frente</span></button>
+      <button class="ibtn" id="autoBtn" title="Piloto automático (G)" aria-label="Ligar o piloto automático" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-track"/></svg><span class="cap" id="autoName">Manual</span></button>
       <button class="ibtn" id="cplBtn" hidden title="Desengatar os vagões (U)" aria-label="Desengatar os vagões"><svg class="ic" aria-hidden="true"><use href="#i-unlink"/></svg><span class="cap" id="cplName">0</span></button>
       <button class="ibtn" id="mapBtn" title="Mapa da ilha (M)" aria-label="Abrir o mapa da ilha"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></button>
       <button class="ibtn" id="cleanBtn" title="Esconder o painel (V)" aria-label="Esconder o painel"><svg class="ic" aria-hidden="true"><use id="cleanUse" href="#i-eyeoff"/></svg></button>
@@ -323,7 +325,7 @@ h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(46px,9vw,
     <div class="cards" id="cards" role="group" aria-label="Escolha a locomotiva"></div>
     <section class="notice" aria-label="Instruções">
       <h2>Aviso aos maquinistas</h2>
-      <p><b>Condução:</b> ↑ abre o regulador, ↓ freia, L e R (ou ← e →) escolhem o ramal da esquerda ou da direita na bifurcação, também andando de ré. Pare na marca para embarcar passageiros. Pare sob a bica da torre d'água e junto à plataforma de carvão para abastecer. Com o trem parado, F inverte o reversor para andar de ré. Bater em vagões a mais de 5 km/h é choque: eles saem rolando.</p>
+      <p><b>Condução:</b> ↑ abre o regulador, ↓ freia, L e R (ou ← e →) escolhem o ramal da esquerda ou da direita na bifurcação, também andando de ré. Pare na marca para embarcar passageiros. Pare sob a bica da torre d'água e junto à plataforma de carvão para abastecer. Com o trem parado, F inverte o reversor para andar de ré. G liga o piloto automático: ele para nas estações, abastece quando precisa e segue a rota marcada no mapa. Bater em vagões a mais de 5 km/h é choque: eles saem rolando.</p>
       <p><b>Câmera:</b> arraste para olhar em volta, roda do mouse aproxima, C troca entre cabine, externa e beira da linha, V esconde o painel.</p>
       <span class="sig">Por ordem da Gerência · H apita · P pausa</span>
     </section>
@@ -3482,7 +3484,7 @@ const snow=snowSystem(reduced?500:1600,0xffffff,.28),dust=snowSystem(reduced?200
 
 // ---------- entrada ----------
 function bindHold(el,key){
-  const on=e=>{e.preventDefault();S.input[key]=true;el.classList.add('on');if(e.pointerId!==undefined){try{el.setPointerCapture(e.pointerId);}catch(err){/* ponteiro já liberado */}}audioInit();};
+  const on=e=>{e.preventDefault();if(S.auto)setAuto(false,'Você assumiu os comandos');S.input[key]=true;el.classList.add('on');if(e.pointerId!==undefined){try{el.setPointerCapture(e.pointerId);}catch(err){/* ponteiro já liberado */}}audioInit();};
   const off=()=>{S.input[key]=false;el.classList.remove('on');};
   el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
   el.addEventListener('contextmenu',e=>e.preventDefault());
@@ -3493,11 +3495,12 @@ const JN_NEAR=10;
 function junctionNear(){const s=lastSeg(),jd=s.s0+s.L-S.s;if(!s.children||s.children.length<2)return false;return jd>=0&&jd<=JN_NEAR+S.v*3;}
 // L/R: de frente escolhe o ramal da próxima bifurcação; de ré, o ramal do desvio que vem atrás
 function pickSide(side){if(S.dir<0&&ISL&&revChoose(side))return;choose(side==='L'?0:1);}
-function choose(i){const s=lastSeg();if(S.mode==='play'&&!junctionNear())return;if(S.s<s.s0+s.L){if(s.choice!==i&&S.mode==='play')leverSound();s.choice=i;drawSign(s);updateJunctionUI(true);}}
+function choose(i){const s=lastSeg();if(!s.children||s.children.length<2)return;if(S.s<s.s0+s.L){if(s.choice!==i&&S.mode==='play'){leverSound();const o=s.opts&&s.opts[i];toast(`Ramal da ${i===0?'esquerda':'direita'}`,o?'→ '+o.label:'');}s.choice=i;drawSign(s);updateJunctionUI(true);}}
 $('jL').addEventListener('click',()=>choose(0));$('jR').addEventListener('click',()=>choose(1));
 $('jsvg').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();choose(e.clientX<r.left+r.width/2?0:1);});
 $('hornBtn').addEventListener('click',()=>{audioInit();horn();});
 $('revBtn').addEventListener('click',toggleDir);
+$('autoBtn').addEventListener('click',()=>setAuto(!S.auto));
 $('cplBtn').addEventListener('click',uncouple);
 function setCam(id){S.cam=id;const c=CAMS.find(x=>x.id===id);$('camName').textContent=c.name;S.side=null;
   if(id==='cab'){S.look.yaw=0;S.look.pitch=-.04;}else if(id==='orbit'){S.orbit.az=0;S.orbit.el=.3;S.orbit.dist=46;}}
@@ -3510,7 +3513,9 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyM'&&(S.mode==='play'||MAP.open)){toggleMap();e.preventDefault();return;}
   if(MAP.open&&e.code==='Escape'){toggleMap(false);e.preventDefault();return;}
   if(S.mode!=='play')return;
-  if(keyMap[e.code]){S.input[keyMap[e.code]]=true;e.preventDefault();audioInit();}
+  if(keyMap[e.code]){if(S.auto)setAuto(false,'Você assumiu os comandos');S.input[keyMap[e.code]]=true;e.preventDefault();audioInit();}
+  else if(e.code==='KeyG')setAuto(!S.auto);
+  else if(e.code==='KeyD'&&e.shiftKey){setDev(!DEV);e.preventDefault();}
   else if(e.code==='KeyL'||e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='KeyQ'){pickSide('L');e.preventDefault();}
   else if(e.code==='KeyR'||e.code==='ArrowRight'||e.code==='KeyD'||e.code==='KeyE'){pickSide('R');e.preventDefault();}
   else if(e.code==='KeyH'){audioInit();horn();}
@@ -3759,7 +3764,8 @@ function openMapInfo(id){const I=MAP.I,n=I.nodes[id],box=$('mapInfo');MAP.sel=id
   const ln=document.createElement('div');ln.className='lns';for(const L of lines){const t=document.createElement('span');t.style.background=L.color;t.textContent=L.name;ln.append(t);}
   box.append(b,sub,ln);
   if(lines.length){const bt=document.createElement('button');bt.className=MAP.dest===id?'ghost':'go';bt.textContent=MAP.dest===id?'Remover destino':'Marcar como destino';
-    bt.addEventListener('click',()=>{if(MAP.dest===id){MAP.dest=null;MAP.route=null;}else{MAP.dest=id;MAP.route=mapRoute(id);}try{MAP.dest==null?localStorage.removeItem('trilhos.destino.v3'):localStorage.setItem('trilhos.destino.v3',String(MAP.dest));}catch(e){console.warn(e);}openMapInfo(id);drawMap();});box.append(bt);}
+    bt.addEventListener('click',()=>{if(MAP.dest===id){MAP.dest=null;MAP.route=null;}else{MAP.dest=id;MAP.route=mapRoute(id);}try{MAP.dest==null?localStorage.removeItem('trilhos.destino.v3'):localStorage.setItem('trilhos.destino.v3',String(MAP.dest));}catch(e){console.warn(e);}openMapInfo(id);drawMap();});box.append(bt);
+    if(DEV&&S.mode==='play'){const tp=document.createElement('button');tp.className='ghost';tp.textContent='Teletransportar (dev)';tp.addEventListener('click',()=>teleportTo(id));box.append(tp);}}
   box.hidden=false;placeMapInfo();}
 {const cv=$('mapCv');
   cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomMap(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top);},{passive:false});
@@ -3820,10 +3826,41 @@ function endRun(why){
   $('pauseInfo').textContent=`${TR().name} parou a ${(S.odo/1000).toFixed(1).replace('.',',')} km do galpão · ${S.score} pontos · ${S.served} paradas. Na próxima, pare nas caixas-d'água e nas plataformas de carvão.`;$('menuBtn').focus();
 }
 
+// ---------- piloto automático (tecla G) ----------
+// acelera até a velocidade de cruzeiro, respeita o limite das pontes, para na marca das estações (espera o embarque),
+// para na água e no carvão quando estão acabando, segue a rota do mapa nas bifurcações e para antes de vagões e do fim da linha;
+// mexer no regulador ou no freio devolve o comando
+function setAuto(on,why){if(on&&(S.mode!=='play'||S.over))return;if(on&&S.dir<0){toast('Piloto automático só anda para a frente','Vire o reversor (F) e tente de novo');return;}
+  S.auto=!!on;S.autoWait=0;S.autoAt=null;S.autoServed=S.served;if(!on){S.input.acc=false;S.input.brk=false;}
+  $('autoBtn').classList.toggle('auto-on',S.auto);$('autoBtn').setAttribute('aria-pressed',String(S.auto));setText($('autoName'),S.auto?'Piloto':'Manual');
+  toast(S.auto?'Piloto automático ligado':'Piloto automático desligado',S.auto?(MAP.dest!=null&&MAP.route?'Seguindo a rota até '+ISL.nodes[MAP.dest].town.name:'Para em cada estação · G ou regulador devolvem o comando'):(why||''));}
+function autoPilot(T,dt){
+  if(!S.auto)return;if(S.mode!=='play'||S.over||S.dir<0){if(S.dir<0)setAuto(false,'Reversor em ré');return;}
+  const xm=extraMass(),brk=T.brk/(1+.5*xm)*.5,fuel=!!T.fuel,ls=lastSeg();
+  const hold=()=>{S.input.acc=false;S.input.brk=true;};
+  if(S.served!==S.autoServed){S.autoServed=S.served;S.autoWait=6;} // estação atendida: espera o embarque parado
+  if(S.refill)return hold();                                  // abastecendo: espera encher
+  if(S.autoWait>0){S.autoWait-=dt;return hold();}             // embarque na estação
+  // bifurcação: segue a rota do mapa, se houver
+  if(ls.children&&ls.children.length>1&&MAP.route&&MAP.route.steps&&MAP.route.steps[0]){const nx=MAP.route.steps[0],ri=ls.children.findIndex(c=>c.isl&&c.isl.edge===nx.edge&&c.isl.dir===nx.dir);
+    if(ri>=0&&ls.choice!==ri&&S.s<ls.s0+ls.L){ls.choice=ri;drawSign(ls);updateJunctionUI(true);}}
+  // próximo ponto de parada: estação não atendida, e água ou carvão quando estão acabando
+  let stopD=1e9,stopK='';for(const t of targets()){if(t.d<-1)continue;if(t.k==='s'||(fuel&&t.k==='w'&&S.water<.55)||(fuel&&t.k==='c'&&S.coal<.45)){stopD=t.d;stopK=t.k;break;}}
+  for(const r of S.rakes){const rb=r.s-runLen(r.cars);if(rb>S.s-.5&&rb-S.s-8<stopD){stopD=rb-S.s-8;stopK='r';}}
+  if(!(ls.children&&ls.children.length)&&ls.isl){const e=ls.s0+ls.L-10-S.s;if(e<stopD){stopD=e;stopK='f';}}
+  // chegou: para e espera (na estação, o embarque; na água e no carvão, o fuelUpdate abastece)
+  if(stopD<1.2&&S.v<.35){S.v=0;hold();if(stopK==='f'||stopK==='r')setAuto(false,stopK==='f'?'Fim da linha':'Vagões parados à frente');return;}
+  // velocidade-alvo: cruzeiro, curva de frenagem até a parada e limite das pontes que vêm
+  let vt=T.vmax*.85;vt=Math.min(vt,Math.max(stopD<25?1.1:0,Math.sqrt(2*brk*Math.max(0,stopD-.4))));if(stopD<.6)vt=0;
+  const segs=[...S.segs];if(ls.children&&ls.children.length)segs.push(ls.children[ls.choice||0]);
+  for(const sg of segs){const s0=sg===segs[segs.length-1]&&sg!==ls&&!S.segs.includes(sg)?ls.s0+ls.L:sg.s0;for(const f of (sg.feats||[sg.feat])){if(!f||f.type!=='bridge'||!f.limit)continue;const a=s0+f.a-S.s,b=s0+f.b-S.s;if(b<0)continue;
+    const lim=f.limit/3.6*.95;vt=Math.min(vt,a<=0?lim:Math.sqrt(lim*lim+2*brk*a));}}
+  if(S.v<vt-.35){S.input.acc=true;S.input.brk=false;}else if(S.v>vt+.25){S.input.acc=false;S.input.brk=true;}else{S.input.acc=false;S.input.brk=false;}}
 // ---------- simulação ----------
 function slopeAt(s){const a=poseAt(s-3),b=poseAt(s+3);return (b.y-a.y)/6;}
 function update(dt){
   const T=TR();
+  autoPilot(T,dt);
   S.t+=dt;S.day=(S.day+dt/300)%1;
   let a=0;
   if(S.mode==='play'){
@@ -4107,7 +4144,7 @@ function hud(){
   setText($('stName'),stTxt);setText($('stDist'),stD);$('lampSt').className='ico '+lamp;
   setText($('jnName'),!ls.opts||!ls.opts.length?'Fim da linha':ls.opts.length===1?'→ '+optName(ls.opts[0]):'← '+optName(ls.opts[0])+' · '+optName(ls.opts[1])+' →');
   const jd=ls.s0+ls.L-S.s;setText($('jnDist'),fmtDist(jd));setText($('jlabel'),'Bifurcação em '+fmtDist(jd));
-  {const near=junctionNear();if($('jpanel').hidden===near)$('jpanel').hidden=!near;}
+  if(!$('jpanel').hidden)$('jpanel').hidden=true; // painel da bifurcação removido: L e R escolhem a qualquer momento antes do desvio
   {const y=Math.round(clamp(jd/Math.max(1,JN_NEAR+S.v*3),0,1)*16);$('jTrain').setAttribute('transform',`translate(0,${y-16})`);}
   const f=seg.feat;const showLim=f.type==='bridge'&&sl<f.b&&f.a-sl<Math.max(600,bd*1.4);
   $('rowLim').hidden=!showLim;const tick=$('limTick');
@@ -4220,6 +4257,7 @@ function resetWorld(){
   const DEP=ISL?(TR().gauge>1?ISL.depots.sg:ISL.depot):null;
   const first=DEP?makeIslandSeg(DEP.edge,-1,-400,null):createSeg({x:0,z:0,h:0},-400,'campo',null,0);
   S.segs.push(first);spawnChildren(first);rebuildCandidates();buildFull(first);
+  S.auto=false;S.autoWait=0;{const b=$('autoBtn');if(b){b.classList.remove('auto-on');setText($('autoName'),'Manual');}}
   S.s=0;S.v=S.mode==='play'?0:TR().vmax*.3;if(S.mode==='menu')Object.assign(S.orbit,{az:-.95,el:.1,dist:TR().gauge<1?9:22});S.score=0;S.served=0;S.odo=0;S.autoChoiceDone=false;S.side=null;S.water=1;S.coal=1;S.press=1;S.over=false;S.fuelWarn={};S.refill='';S.dir=1;S.endWarn=false;{const F=TR().fuel;S.useW=F?F.w/6000*.7:0;S.useC=F?F.c/10500*.7:0;}
   buildTrain();buildCab();terrainDirty=true;lastJunctionKey='';GF.cx=1e9;GF.job=null;
   if(S.mode==='play'&&TR().wales&&TR().gauge<1)addRake([mkNGCoach(NGLIV.coach),mkNGCoach(NGLIV.coach),mkNGVan(true)],-24);
@@ -4239,6 +4277,18 @@ function restoreGame(d){S.trainKey=d.key;startGame();if(!ISL)return;
   Object.assign(S,{water:d.water,coal:d.coal,score:d.score,served:d.served,odo:d.odo});terrainDirty=true;GF.cx=1e9;GF.job=null;
   toast(`${TR().name} de volta à linha`,`Perto de ${sg.st.name}`);}
 setInterval(()=>{if(S.mode==='play')saveGame();},5000);
+// ---------- modo de desenvolvimento: ?dev no endereço ou Shift+D (fica guardado); no mapa, cada estação ganha "Teletransportar" ----------
+let DEV=/[?&#]dev\b/.test(location.href);try{if(localStorage.getItem('trilhos.dev')==='1')DEV=true;}catch(e){console.warn(e);}
+function setDev(on){DEV=on;try{on?localStorage.setItem('trilhos.dev','1'):localStorage.removeItem('trilhos.dev');}catch(e){console.warn(e);}toast(on?'Modo de desenvolvimento ligado':'Modo de desenvolvimento desligado',on?'No mapa (M), clique numa estação e use Teletransportar':'');if(MAP.open&&MAP.sel!=null)openMapInfo(MAP.sel);}
+// põe o trem parado na marca da estação (mesma bitola), sem pontuar a chegada; os vagões soltos ficam para trás
+function teleportTo(nid){if(!ISL||S.mode!=='play')return;const nd=ISL.nodes[nid],net=TR().gauge>1?'sg':'ng';
+  if(nd.net!==net){toast('Outra bitola',`${nd.town.name} fica na rede de bitola ${nd.net==='sg'?'padrão':'estreita'}`);return;}
+  const e=ISL.edges.find(e=>e.b.node===nid)||ISL.edges.find(e=>e.a.node===nid);if(!e)return;const dir=e.b.node===nid?1:-1;
+  if(S.auto)setAuto(false);for(const sg of S.segs){sg.dead=true;disposeGroup(sg.g);disposeGroup(sg.preview);if(sg.children)for(const c of sg.children){c.dead=true;disposeGroup(c.preview);}}
+  if(S.ghost){S.ghost.dead=true;disposeGroup(S.ghost.preview);}S.ghost=null;JOBS.length=0;for(const r of [...S.rakes])dropRake(r);islClearNear();
+  const seg=makeIslandSeg(e,dir,0,null);S.segs=[seg];spawnChildren(seg);rebuildCandidates();buildFull(seg);seg.st.served=true;
+  S.s=seg.s0+seg.st.marker;S.v=0;S.dir=1;S.endWarn=false;setText($('revName'),'Frente');$('dirTag').hidden=true;
+  terrainDirty=true;farDirty=true;GF.cx=1e9;GF.job=null;if(MAP.dest!=null)MAP.route=mapRoute(MAP.dest);toggleMap(false);toast('Teletransportado',`${nd.town.name} · ${KIND_NAME[nd.town.kind]||'estação'}`);}
 window.addEventListener('pagehide',saveGame);
 function startGame(){
   audioInit();try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){console.warn(e);}

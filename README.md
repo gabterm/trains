@@ -26,12 +26,14 @@ Depois acesse `http://localhost:8000`.
 |---|---|
 | ↑ / botão Acelerar | Abre o regulador |
 | ↓ / botão Frear | Freia |
-| L / R (ou ← / →, ou clique no mapa) | Escolhe o ramal da esquerda ou da direita na próxima bifurcação; andando de ré, escolhe o ramal do desvio que vem atrás (antes de a traseira chegar a ele) |
+| L / R (ou ← / →) | Escolhe o ramal da esquerda ou da direita na próxima bifurcação, a qualquer momento antes dela; andando de ré, escolhe o ramal do desvio que vem atrás (antes de a traseira chegar a ele) |
 | Arrastar | Olha em volta |
 | Roda do mouse / pinça | Aproxima ou afasta |
 | C | Troca a câmera: cabine, externa, beira da linha |
 | V | Esconde o painel |
 | F | Inverte o reversor (só com o trem parado): frente ou ré |
+| Shift+D | Liga o modo de desenvolvimento (ou `?dev` no endereço): no mapa, cada estação ganha o botão Teletransportar |
+| G | Piloto automático: acelera, respeita as pontes, para em cada estação, abastece água e carvão quando estão acabando e segue a rota marcada no mapa. Regulador ou freio devolvem o comando |
 | U | Desengata os vagões (só com o trem parado). Encostar em vagões a 5 km/h ou menos, de ré, engata; mais rápido é choque, e os vagões saem rolando |
 | M | Abre e fecha o mapa da ilha |
 | H | Apito |
